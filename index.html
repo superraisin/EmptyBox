@@ -2822,6 +2822,25 @@ body.soloHome #boxwrap{display:none!important}
   100%{transform:translate(2px,1px) skewX(.8deg)}
 }
 
+
+/* ==========================================================================
+   V13 精修：去整体晃动改局部单字独立抽搐乱码 + 5频段加速打字刷屏 + 无弹窗护Load脸
+   ========================================================================== */
+#spTypeFlood .spTfInner{
+  animation:none!important;
+}
+.spTfG{
+  display:inline-block;
+  will-change:transform;
+  animation:spCharTwitch var(--gd, .34s) steps(2,end) var(--gl, 0s) infinite;
+}
+@keyframes spCharTwitch{
+  0%,54%,100%{transform:translate(0,0) skewX(0deg)}
+  64%{transform:translate(var(--gx1, -3px), var(--gy1, 2px)) skewX(var(--gs, -7deg));text-shadow:-2px 0 rgba(255,30,68,.95), 2px 0 rgba(145,56,255,.85)}
+  76%{transform:translate(var(--gx2, 3px), var(--gy2, -2px)) skewX(calc(var(--gs, -7deg) * -1));opacity:.82}
+  88%{transform:translate(0,0) skewX(0deg);opacity:1}
+}
+
 </style>
 </head>
 <body>
@@ -5699,7 +5718,7 @@ let spR2Clicks = { a:0, b:0 };
 let spRestoreClicks = 0, spForgiven = false;
 let spSnapAudio = null, spGlitchTick = null, spSliceTick = null;
 let spCrushZ = 520;
-let spXTriggered = false, spTypeTimer = null, spTypeFadeT = null;
+let spXTriggered = false, spTypeTimer = null, spTypeFadeT = null, spTypeGlitchTick = null;
 
 function spPlayBgm(round){
   if(localStorage.getItem('eb_bgm')==='0') return;
@@ -5754,10 +5773,11 @@ function spWinHtml(title, msgHtml, btnsHtml){
 function spClearTypeFlood(){
   clearTimeout(spTypeTimer); spTypeTimer = null;
   clearTimeout(spTypeFadeT); spTypeFadeT = null;
+  clearInterval(spTypeGlitchTick); spTypeGlitchTick = null;
   const tf = document.getElementById('spTypeFlood');
   const inner = document.getElementById('spTfInner');
   if(tf) tf.classList.remove('on','fadeOut');
-  if(inner) inner.textContent = '';
+  if(inner) inner.innerHTML = '';
 }
 function spTriggerXFlood(){
   const sp = document.getElementById('ebSplash');
@@ -5773,21 +5793,68 @@ function spTriggerXFlood(){
   const charPx = Math.max(16, Math.min(22, vw * 0.044));
   const cols = Math.max(14, Math.ceil((vw + 24) / charPx));
   const rows = Math.max(18, Math.ceil((vh + 32) / (charPx * 1.42)));
-  const totalChars = Math.min(980, cols * rows);
+  const totalChars = Math.min(920, cols * rows);
   const glitchPool = '█▓▒░#@%';
-  let idx = 0, delay = 58, chunk = 1, acc = '';
+  const glitchSpans = [];
+  let idx = 0;
+
+  // 定时对已抽中的局部单字进行随机乱码字符闪变与复原
+  spTypeGlitchTick = setInterval(()=>{
+    if(!glitchSpans.length) return;
+    const n = Math.min(glitchSpans.length, 3 + Math.floor(Math.random() * 5));
+    for(let k = 0; k < n; k++){
+      const el = glitchSpans[Math.floor(Math.random() * glitchSpans.length)];
+      if(Math.random() < 0.48){
+        el.textContent = glitchPool[Math.floor(Math.random() * glitchPool.length)];
+      }else{
+        el.textContent = el.dataset.orig || '不';
+      }
+    }
+  }, 115);
+
+  function appendChunk(count){
+    const frag = document.createDocumentFragment();
+    let plainBuf = '';
+    const flushPlain = ()=>{
+      if(plainBuf){ frag.appendChild(document.createTextNode(plainBuf)); plainBuf = ''; }
+    };
+    for(let c = 0; c < count && idx < totalChars; c++){
+      const ch = phrase[idx % phrase.length];
+      idx++;
+      // 随机抽取约 14% 的单字套独立不同方向抽搐 + 字符乱码
+      if(Math.random() < 0.14){
+        flushPlain();
+        const span = document.createElement('span');
+        span.className = 'spTfG';
+        span.dataset.orig = ch;
+        span.textContent = (Math.random() < 0.25) ? glitchPool[Math.floor(Math.random() * glitchPool.length)] : ch;
+        const rOff = ()=>(Math.random() < 0.5 ? -1 : 1) * (1 + Math.floor(Math.random() * 4));
+        const rSk = (Math.random() < 0.5 ? -1 : 1) * (4 + Math.floor(Math.random() * 8));
+        span.style.cssText = '--gx1:'+rOff()+'px;--gy1:'+rOff()+'px;--gx2:'+rOff()+'px;--gy2:'+rOff()+'px;--gs:'+rSk+'deg;'
+          + '--gd:'+(0.22 + Math.random()*0.38).toFixed(2)+'s;--gl:'+(Math.random()*0.42).toFixed(2)+'s;';
+        frag.appendChild(span);
+        glitchSpans.push(span);
+      }else{
+        plainBuf += ch;
+      }
+    }
+    flushPlain();
+    inner.appendChild(frag);
+  }
 
   function step(){
     if(!sp.classList.contains('on')){ spClearTypeFlood(); return; }
-    for(let c = 0; c < chunk && idx < totalChars; c++){
-      let ch = phrase[idx % phrase.length];
-      if(Math.random() < 0.055) ch = glitchPool[Math.floor(Math.random() * glitchPool.length)];
-      acc += ch;
-      idx++;
-    }
-    inner.textContent = acc;
+    // 5个清晰加速频段：前10字极慢一字一顿 → 轻快 → 明显提速 → 失控连打 → 崩溃冲刺
+    let chunk = 1, delay = 110;
+    if(idx < 10){ chunk = 1; delay = 112; }
+    else if(idx < 32){ chunk = 1; delay = 52; }
+    else if(idx < 85){ chunk = 1; delay = 21; }
+    else if(idx < 230){ chunk = 3; delay = 18; }
+    else { chunk = 12; delay = 16; }
+
+    appendChunk(chunk);
     if(idx >= totalChars){
-      // 铺满后加重当前乱码一档，停顿一拍慢慢淡化到消失
+      // 铺满后加重当前乱码一档，停顿半秒后慢慢淡化消失
       const isRed = sp.classList.contains('r2RedMode') || spRound >= 2;
       let curLv = 1;
       for(let lv = 5; lv >= 1; lv--){ if(sp.classList.contains('g' + lv)){ curLv = lv; break; } }
@@ -5804,17 +5871,10 @@ function spTriggerXFlood(){
       spTypeFadeT = setTimeout(()=>{
         tf.classList.add('fadeOut');
         spTypeFadeT = setTimeout(()=>{
-          tf.classList.remove('on','fadeOut');
-          inner.textContent = '';
+          spClearTypeFlood();
         }, 1250);
-      }, 380);
+      }, 480);
       return;
-    }
-    // 越打越快：先缩短间隔，再指数增大每次吐字量
-    if(delay > 16){
-      delay = Math.max(16, Math.round(delay * 0.90));
-    }else{
-      chunk = Math.min(28, Math.ceil(chunk * 1.18) + (idx > 60 ? 1 : 0));
     }
     spTypeTimer = setTimeout(step, delay);
   }
@@ -5866,9 +5926,20 @@ function spMakeGlitchSvg(w, h, isRedMix){
   return '<svg viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none">' + rects + '</svg>';
 }
 
+function spProtectLoadFace(){
+  const wl = document.getElementById('spWarnLayer');
+  return !(wl && wl.querySelector('.spWarnBox'));
+}
+function spHitsLoadFacePx(x, y, w, h, vw, vh){
+  const fx1 = vw * 0.32, fx2 = vw * 0.68;
+  const fy1 = vh * 0.13, fy2 = vh * 0.36;
+  return (x < fx2) && ((x + w) > fx1) && (y < fy2) && ((y + h) > fy1);
+}
+
 function spSpawnGlitchClusters(container, count, isRedMix, zBase){
   if(!container) return;
   const vw = window.innerWidth || 390, vh = window.innerHeight || 844;
+  const guardFace = spProtectLoadFace();
   for(let i=0; i<count; i++){
     const el = document.createElement('div');
     el.className = 'spGlitchCluster';
@@ -5888,9 +5959,13 @@ function spSpawnGlitchClusters(container, count, isRedMix, zBase){
       cw = Math.round(150 + Math.random()*130);
       ch = Math.round(34 + Math.random()*42);
     }
-    // 允许溢出屏幕四周边缘显示一半，整体更散乱
-    const lx = Math.round(-cw * 0.52 + Math.random() * (vw + cw * 0.06));
-    const ty = Math.round(-ch * 0.35 + Math.random() * (vh - ch * 0.15));
+    // 允许溢出屏幕四周边缘显示一半；无弹窗时严格避开 Load 的脸（别人不管）
+    let lx = 0, ty = 0;
+    for(let t = 0; t < 26; t++){
+      lx = Math.round(-cw * 0.52 + Math.random() * (vw + cw * 0.06));
+      ty = Math.round(-ch * 0.35 + Math.random() * (vh - ch * 0.15));
+      if(!guardFace || !spHitsLoadFacePx(lx, ty, cw, ch, vw, vh)) break;
+    }
     const cdur = (0.65 + Math.random()*1.25).toFixed(2) + 's';
     const cdel = (Math.random()*0.95).toFixed(2) + 's';
     const rShift = ()=>(Math.random()<0.5?-1:1)*Math.round(3 + Math.random()*9);
@@ -5921,15 +5996,22 @@ function spFillGlitch(level, isRedMix){
     s.className = 'spGlitchTxt ' + (isRedTok ? 'redTok' : 'purTok');
     s.textContent = orig;
     s.dataset.orig = orig;
-    let lx, ty;
+    const fsz = Math.round(10 + Math.random()*(level >= 4 ? 12 : 8));
+    const guardFace = spProtectLoadFace();
+    const vw0 = window.innerWidth || 390, vh0 = window.innerHeight || 844;
+    const estW = Math.min(vw0 * 0.42, orig.length * fsz * 0.78);
+    let lx = 4, ty = 74;
     const zone = i % 4;
-    if(zone === 0){ lx = Math.round(1 + Math.random()*22); ty = Math.round(6 + Math.random()*84); }
-    else if(zone === 1){ lx = Math.round(64 + Math.random()*26); ty = Math.round(6 + Math.random()*84); }
-    else if(zone === 2){ lx = Math.round(8 + Math.random()*74); ty = Math.round(3 + Math.random()*14); }
-    else { lx = Math.round(8 + Math.random()*74); ty = Math.round(70 + Math.random()*20); }
+    for(let tries = 0; tries < 22; tries++){
+      if(zone === 0){ lx = Math.round(1 + Math.random()*22); ty = Math.round(6 + Math.random()*84); }
+      else if(zone === 1){ lx = Math.round(66 + Math.random()*26); ty = Math.round(6 + Math.random()*84); }
+      else if(zone === 2){ lx = Math.round(6 + Math.random()*74); ty = Math.round(2 + Math.random()*10); }
+      else { lx = Math.round(6 + Math.random()*74); ty = Math.round(40 + Math.random()*50); }
+      if(!guardFace || !spHitsLoadFacePx(vw0 * lx / 100, vh0 * ty / 100, estW, fsz * 1.4, vw0, vh0)) break;
+    }
     s.style.left = lx + '%';
     s.style.top = ty + '%';
-    s.style.fontSize = Math.round(10 + Math.random()*(level >= 4 ? 12 : 8)) + 'px';
+    s.style.fontSize = fsz + 'px';
     s.style.animationDelay = (Math.random()*1.4).toFixed(2) + 's';
     gl.appendChild(s);
     nodes.push(s);
@@ -5970,10 +6052,18 @@ function spFillGlitch(level, isRedMix){
         sl.className = 'spSlice';
         const w = Math.round(64 + Math.random()*110);
         const h = Math.round(10 + Math.random()*14);
+        const svw = window.innerWidth || 390, svh = window.innerHeight || 844;
+        const guardFaceSl = spProtectLoadFace();
+        let slx = 4, sly = 72;
+        for(let t = 0; t < 18; t++){
+          slx = Math.round(-w * 0.35 + Math.random() * (svw - w * 0.3));
+          sly = Math.round(16 + Math.random() * Math.max(40, svh - h - 72));
+          if(!guardFaceSl || !spHitsLoadFacePx(slx, sly, w, h, svw, svh)) break;
+        }
         sl.style.width = w + 'px';
         sl.style.height = h + 'px';
-        sl.style.left = Math.round(2 + Math.random()*76) + '%';
-        sl.style.top = Math.round(6 + Math.random()*82) + '%';
+        sl.style.left = slx + 'px';
+        sl.style.top = sly + 'px';
         sl.style.setProperty('--sx', ((Math.random()<0.5?-1:1)*Math.round(5+Math.random()*12)) + 'px');
         sl.innerHTML = spMakeGlitchSvg(w, h, true);
         gl.appendChild(sl);
@@ -6368,8 +6458,8 @@ function spTriggerRestoreAll(){
   spCrushZ = 520;
   sp.classList.remove('g1','g2','g3','g4','sev2','sev3');
   sp.classList.add('r2','r2RedMode','g5','sev4');
-  spFillGlitch(5, true);
   wl.innerHTML = '';
+  spFillGlitch(5, true);
 
   const ic = document.getElementById('spImgC'), spC = sp.querySelector('.spC');
   if(spC){ spC.classList.remove('cold','purpleCalm'); spC.classList.add('purpleDeep'); }
@@ -11332,6 +11422,6 @@ window.addEventListener('focus', ()=>{
 });
 
 </script>
-<div id="ebVer" style="position:fixed;right:4px;bottom:2px;z-index:99999;font:9px/1 monospace;color:#fff;opacity:.22;pointer-events:none">v12252155-pro</div>
+<div id="ebVer" style="position:fixed;right:4px;bottom:2px;z-index:99999;font:9px/1 monospace;color:#fff;opacity:.22;pointer-events:none">v12252215-pro</div>
 </body>
 </html>
