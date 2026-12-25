@@ -2884,12 +2884,19 @@ body.soloHome #boxwrap{display:none!important}
   transition:opacity .32s ease, filter .32s ease;
 }
 #spBlackout .sbWallLayer.dim{
-  opacity:.74;
-  filter:brightness(.76) contrast(1.08);
+  opacity:.78;
+  filter:blur(1.8px) contrast(1.22) brightness(.72);
 }
 #spBlackout .sbWallLayer.deepDim{
-  opacity:.58;
-  filter:brightness(.64) contrast(1.12);
+  opacity:.66;
+  filter:blur(2.6px) contrast(1.28) brightness(.62);
+}
+#spBlackout .sbWallLayer.dim::after,
+#spBlackout .sbWallLayer.deepDim::after{
+  content:'';position:absolute;inset:0;pointer-events:none;z-index:999;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(0,0,0,.38) 0 2px, transparent 2px 6px),
+    repeating-linear-gradient(90deg, rgba(0,0,0,.34) 0 2px, transparent 2px 6px);
 }
 .sbStackWord{
   position:absolute;
@@ -2920,66 +2927,71 @@ body.soloHome #boxwrap{display:none!important}
 }
 #spBlackout .sbCenterLine{
   position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
-  width:96vw;text-align:center;pointer-events:none;user-select:none;z-index:12;
+  width:auto;max-width:none;white-space:nowrap;text-align:center;
+  pointer-events:none;user-select:none;z-index:12;
   font-family:"Songti SC","STSong","Noto Serif SC","SimSun",Georgia,serif;
-  font-size:clamp(38px, 10.5vw, 58px);
-  font-weight:900;letter-spacing:.08em;line-height:1.08;
-  color:#ff2a3c;
-  -webkit-text-stroke:1.5px rgba(18,0,3,.92);
+  font-size:clamp(38px, 11vw, 62px);
+  font-weight:900;letter-spacing:.08em;line-height:1;
+  color:#c81628;
   text-shadow:
-    0 0 6px rgba(0,0,0,.98),
-    0 0 16px rgba(0,0,0,.96),
-    0 4px 12px rgba(0,0,0,.95),
-    0 0 24px rgba(255,30,52,.78),
-    0 0 44px rgba(190,10,28,.62);
+    -4px 0 0 rgba(165,10,28,.72),
+    4px 0 0 rgba(92,4,18,.78),
+    -8px 3px 2px rgba(120,6,22,.48),
+    8px -3px 2px rgba(72,2,14,.55),
+    0 3px 10px rgba(0,0,0,.92),
+    0 0 22px rgba(130,6,18,.68);
   opacity:0;
 }
 #spBlackout .sbCenterLine.lv1In{
-  font-size:clamp(38px, 10.8vw, 60px);
-  animation:sbFlashLine .22s ease-out forwards;
+  font-size:clamp(40px, 11.5vw, 64px);
+  animation:sbFlashLine .22s ease-out forwards, sbGhostShift1 .28s steps(2,end) .22s infinite;
 }
 #spBlackout .sbCenterLine.lv2In{
-  font-size:clamp(46px, 13.4vw, 74px);
-  letter-spacing:.04em;
-  color:#ff3346;
-  animation:sbFlashLine .20s ease-out forwards, sbTxtJit2 .20s steps(2,end) .20s infinite;
+  font-size:clamp(54px, 15.5vw, 88px);
+  letter-spacing:.05em;
+  color:#d0182a;
+  animation:sbFlashLine .20s ease-out forwards, sbGhostShift2 .20s steps(2,end) .20s infinite;
 }
 #spBlackout .sbCenterLine.lv3In{
-  font-size:clamp(66px, 20.5vw, 112px);
+  font-size:clamp(76px, 23vw, 128px);
   letter-spacing:.08em;
-  color:#ff4254;
-  animation:sbFlashLine .18s ease-out forwards, sbTxtJit3 .14s steps(2,end) .18s infinite;
+  color:#d61628;
+  animation:sbFlashLine .18s ease-out forwards, sbGhostShift3 .15s steps(2,end) .18s infinite;
 }
 @keyframes sbFlashLine{
   0%{opacity:0;transform:translate(-50%,-50%) scale(1.16)}
   60%{opacity:1;transform:translate(calc(-50% - 2px), calc(-50% + 1px)) scale(1.02)}
   100%{opacity:1;transform:translate(-50%,-50%) scale(1)}
 }
-@keyframes sbTxtJit2{
-  0%,65%,100%{transform:translate(-50%,-50%)}
-  75%{transform:translate(calc(-50% - 2px), calc(-50% + 1px))}
-  88%{transform:translate(calc(-50% + 2px), calc(-50% - 1px))}
+@keyframes sbGhostShift1{
+  0%,60%,100%{transform:translate(-50%,-50%);text-shadow:-4px 0 0 rgba(165,10,28,.72),4px 0 0 rgba(92,4,18,.78),0 3px 10px rgba(0,0,0,.92)}
+  75%{transform:translate(calc(-50% - 2px), -50%);text-shadow:-7px 2px 1px rgba(185,12,32,.78),6px -2px 1px rgba(82,4,18,.82),0 3px 10px rgba(0,0,0,.92)}
 }
-@keyframes sbTxtJit3{
-  0%,50%,100%{transform:translate(-50%,-50%);filter:none}
-  62%{transform:translate(calc(-50% - 4px), calc(-50% + 1px)) skewX(-3deg);filter:contrast(1.25)}
-  78%{transform:translate(calc(-50% + 3px), calc(-50% - 2px)) skewX(2.5deg);filter:blur(.4px)}
+@keyframes sbGhostShift2{
+  0%,55%,100%{transform:translate(-50%,-50%);text-shadow:-5px 0 0 rgba(175,10,28,.75),5px 0 0 rgba(96,4,18,.82),-10px 3px 2px rgba(130,6,22,.5),0 4px 12px rgba(0,0,0,.94)}
+  70%{transform:translate(calc(-50% - 3px), calc(-50% + 1px));text-shadow:-9px -2px 1px rgba(195,12,34,.82),8px 3px 1px rgba(76,2,16,.84),12px -3px 3px rgba(140,8,26,.45),0 4px 12px rgba(0,0,0,.94)}
+  85%{transform:translate(calc(-50% + 3px), calc(-50% - 1px))}
+}
+@keyframes sbGhostShift3{
+  0%,48%,100%{transform:translate(-50%,-50%);text-shadow:-6px 0 0 rgba(185,12,30,.78),6px 0 0 rgba(98,4,18,.84),-12px 4px 2px rgba(145,8,24,.55),12px -4px 2px rgba(78,2,14,.58),0 5px 14px rgba(0,0,0,.95)}
+  64%{transform:translate(calc(-50% - 5px), calc(-50% + 2px)) skewX(-3deg);text-shadow:-12px -3px 1px rgba(210,14,36,.84),11px 3px 1px rgba(84,2,18,.86),-16px 5px 3px rgba(155,8,28,.5),0 5px 14px rgba(0,0,0,.95)}
+  80%{transform:translate(calc(-50% + 4px), calc(-50% - 2px)) skewX(2.5deg)}
 }
 #spBlackout .sbCenterLine.slam{
-  font-size:clamp(98px, 30vw, 168px)!important;
-  letter-spacing:.10em!important;
-  color:#ff263a!important;
-  -webkit-text-stroke:2px rgba(12,0,2,.96)!important;
+  font-size:clamp(112px, 34vw, 192px)!important;
+  letter-spacing:.08em!important;
+  color:#cc1224!important;
   text-shadow:
-    0 0 8px rgba(0,0,0,1),
-    0 0 22px rgba(0,0,0,.98),
-    0 6px 18px rgba(0,0,0,.96),
-    0 0 34px rgba(255,24,48,.9),
-    0 0 64px rgba(195,8,28,.72)!important;
-  animation:sbSlamIn .24s cubic-bezier(.18,.89,.32,1.12) forwards, sbTxtJit3 .16s steps(2,end) .28s infinite!important;
+    -7px 0 0 rgba(195,12,32,.82),
+    7px 0 0 rgba(96,4,18,.88),
+    -15px 5px 2px rgba(150,8,24,.6),
+    15px -5px 2px rgba(76,2,14,.65),
+    0 6px 16px rgba(0,0,0,.96),
+    0 0 32px rgba(155,6,22,.76)!important;
+  animation:sbSlamIn .24s cubic-bezier(.18,.89,.32,1.12) forwards, sbGhostShift3 .16s steps(2,end) .28s infinite!important;
 }
 @keyframes sbSlamIn{
-  0%{opacity:0;transform:translate(-50%,-50%) scale(1.65)}
+  0%{opacity:0;transform:translate(-50%,-50%) scale(1.62)}
   70%{opacity:1;transform:translate(-50%,-50%) scale(.96)}
   100%{opacity:1;transform:translate(-50%,-50%) scale(1)}
 }
@@ -5854,7 +5866,7 @@ setInterval(updateLocPill, 30000);
 })();
 
 /* ================= 2. 男鬼风互动开屏（死黑暗角 + 方正系统警告窗带× + 动态SVG故障簇 + 动态置顶 + 持续叠加不刷新） ================= */
-let spAttempts = 0, spRound = 1, spNoLoveCount = 0;
+let spAttempts = 0, spRound = 1, spNoLoveCount = 0, spPickedLoad = false, spBetrayDelCount = 0;
 let spR2Red = false;
 let spDeleted = { a:false, b:false };
 let spR2Clicks = { a:0, b:0 };
@@ -6185,7 +6197,7 @@ function spFillGlitch(level, isRedMix, mildMode, appendMode){
   const toksPur = ['0x4C4F4144','ERR::LOVE_LOCK','亲爱的','为什么不选我','CHAPTER_01','MEMORY_LEAK','ACCESS_DENIED','不要走','我爱你','NULL_PTR','[OVERRIDE]'];
   const toksRed = ['ERR::DELETE_DATA','为什么不选我','不要离开我','爱我吧','FATAL_OVERRIDE','PURGE_ENTITY','求求你','NULL_ENTITY','只看着我','[ERASED]','我爱你','选我'];
   const cntMap = mildMode ? [0, 5, 9, 13, 18, 22] : [0, 9, 16, 24, 34, 46];
-  const cnt = appendMode ? 4 : (cntMap[Math.min(5, level)] || (mildMode ? 12 : 24));
+  const cnt = appendMode ? (mildMode ? 4 : 12) : (cntMap[Math.min(5, level)] || (mildMode ? 12 : 24));
   const nodes = [];
   for(let i=0; i<cnt; i++){
     const s = document.createElement('div');
@@ -6236,6 +6248,8 @@ function spFillGlitch(level, isRedMix, mildMode, appendMode){
   if(mildMode){
     const clCnt = appendMode ? 3 : Math.max(2, level * 2);
     spSpawnGlitchClusters(gl, clCnt, isRedMix, 14);
+  }else if(appendMode){
+    spSpawnGlitchClusters(gl, 8, isRedMix, 14);
   }else if(spRound >= 2){
     const clCnt = isRedMix ? Math.min(28, 12 + level * 3) : 13;
     spSpawnGlitchClusters(gl, clCnt, isRedMix, 14);
@@ -6244,7 +6258,7 @@ function spFillGlitch(level, isRedMix, mildMode, appendMode){
   }
 
   // 第二轮红紫阶段叠加短促 0.14s 紫红信号撕裂瞬闪
-  if(isRedMix && !appendMode){
+  if(isRedMix && (!appendMode || !spSliceTick)){
     spSliceTick = setInterval(()=>{
       const sp = document.getElementById('ebSplash');
       if(!sp || !sp.classList.contains('on')) return;
@@ -6288,6 +6302,8 @@ function openSplash(force, roundNum){
   spR2Red = false;
   spAttempts = 0;
   spNoLoveCount = 0;
+  spPickedLoad = false;
+  spBetrayDelCount = 0;
   spDeleted = { a:false, b:false };
   spR2Clicks = { a:0, b:0 };
   spRestoreClicks = 0;
@@ -6534,18 +6550,15 @@ function spTriggerSnapReset(){
   ];
   const bigWords = new Set(['我爱你','别离开我我会死','为什么这么对我…','不应该只有我吗？','你是我的','你只能爱我','不要…..']);
 
-  // 约 204 句超密分层铺满全屏（上下左右均允许溢出裁切露半句，塞到快要满爆炸）
-  const rows = 24, cols = 8;
+  // 300 句超密分层铺满全屏（上下左右均允许溢出裁切露半句，塞到快要满爆炸）
+  const rows = 30, cols = 10;
   const slots = [];
   for(let r = 0; r < rows; r++){
     for(let c = 0; c < cols; c++){
-      const baseX = -20 + (c / (cols - 1)) * 102 + (Math.random() - 0.5) * 14;
-      const baseY = -4 + (r / (rows - 1)) * 100 + (Math.random() - 0.5) * 4.5;
+      const baseX = -20 + (c / (cols - 1)) * 104 + (Math.random() - 0.5) * 13;
+      const baseY = -4 + (r / (rows - 1)) * 102 + (Math.random() - 0.5) * 4.2;
       slots.push({ x: baseX, y: baseY });
     }
-  }
-  for(let k = 0; k < 12; k++){
-    slots.push({ x: -16 + Math.random() * 98, y: Math.random() * 94 });
   }
   for(let i = slots.length - 1; i > 0; i--){
     const j = Math.floor(Math.random() * (i + 1));
@@ -6586,9 +6599,9 @@ function spTriggerSnapReset(){
       tAcc += 22;
       spSnapTimers.push(setTimeout(()=>batch.forEach(s=>stampOne(s)), tAcc));
     }else{
-      const batch = slots.slice(iSlot, iSlot + 4);
-      iSlot += 4;
-      tAcc += 18;
+      const batch = slots.slice(iSlot, iSlot + 6);
+      iSlot += 6;
+      tAcc += 17;
       spSnapTimers.push(setTimeout(()=>batch.forEach(s=>stampOne(s)), tAcc));
     }
   }
@@ -6650,12 +6663,13 @@ function showLoadConfirmModal(){
   spClearPopTimers();
   spStopFxLoops();
   spNoLoveCount = 0;
+  spPickedLoad = true;
 
-  // 记录进入确认框前的乱码状态与颜色（第一轮纯紫；第二轮未点别人为纯紫，点过别人为红紫）
+  // 记录进入确认框前的乱码状态与颜色（第一轮纯紫；二轮点过别人或背叛删人后为暗红紫）
   let prevLv = 0;
   for(let lv = 5; lv >= 1; lv--){ if(sp.classList.contains('g' + lv)){ prevLv = lv; break; } }
-  const hadOther = (spRound >= 2) || (spAttempts > 0) || (prevLv > 0);
-  const keepRed = (spRound >= 2) && (spR2Red || sp.classList.contains('r2RedMode'));
+  const hadOther = (spRound >= 2) || (spAttempts > 0) || (prevLv > 0) || (spBetrayDelCount > 0);
+  const keepRed = (spBetrayDelCount > 0) || ((spRound >= 2) && (spR2Red || sp.classList.contains('r2RedMode')));
   let curLoadLv = hadOther ? Math.max(1, prevLv - 1) : 0;
 
   sp.classList.remove('g1','g2','g3','g4','g5','r2','r2RedMode','glitch','sev2','sev3','sev4','sev5','spShakeMild');
@@ -6684,7 +6698,7 @@ function showLoadConfirmModal(){
       return;
     }
     const clamped = Math.min(4, lv);
-    if(spRound >= 2) sp.classList.add('r2');
+    if(spRound >= 2 || keepRed) sp.classList.add('r2');
     if(keepRed) sp.classList.add('r2RedMode');
     sp.classList.add('g' + clamped, 'spShakeMild');
     const doAppend = !!(isAppend && loadGlitchInit);
@@ -7116,6 +7130,75 @@ function spawnSplashWarn(targetKey, level, bringTop){
   };
 }
 
+function spBetrayDelete(targetKey){
+  const sp = document.getElementById('ebSplash'), wl = document.getElementById('spWarnLayer');
+  if(!sp || !wl || spDeleted[targetKey]) return;
+  spBetrayDelCount++;
+  spDeleted[targetKey] = true;
+  spR2Red = true;
+  spPlaySnap();
+  spTriggerRgbSnap();
+
+  // 直接从深紫裂变成暗红紫，在现有乱码上叠加暗红紫而不刷新清空
+  const gl = document.getElementById('spGlitchLayer');
+  const hasExisting = !!(gl && gl.children.length > 0);
+  const lv = spBetrayDelCount >= 2 ? 5 : 4;
+  sp.classList.remove('glitch','g1','g2','g3','g4','g5','sev2','sev3','sev4','sev5','spShakeMild');
+  void sp.offsetWidth;
+  sp.classList.add('glitch','r2','r2RedMode','g' + lv,'sev' + lv);
+  spFillGlitch(lv, true, false, hasExisting);
+
+  const ic = document.getElementById('spImgC'), spC = sp.querySelector('.spC');
+  if(spC){ spC.classList.remove('cold','purpleCalm'); spC.classList.add('purpleDeep'); }
+  if(ic) ic.src = 'sprites/c_closed.webp';
+
+  const charEl = sp.querySelector(targetKey==='a' ? '.spA' : '.spB');
+  const btnEl = sp.querySelector('.spBtn[data-k="'+targetKey+'"]');
+  if(charEl){
+    charEl.classList.add('spDeleting');
+    setTimeout(()=>{ charEl.classList.remove('spDeleting'); charEl.classList.add('spGone'); }, 660);
+  }
+  if(btnEl) btnEl.classList.add('spGone');
+
+  let main = wl.querySelector('.spMainModal');
+  if(!main){
+    main = document.createElement('div');
+    main.className = 'spWarnBox spMainModal';
+    main.style.cssText = 'left:50%;top:50%;transform:translate(-50%,-50%)';
+    wl.appendChild(main);
+  }
+  spSetModalTop(main, true);
+
+  const B_TAGS = ['系统警告','[BETRAYAL]','[ERR::0x4C]','[PURGE_ENTITY]','[ONLY_LOAD]'];
+  const B_LINES = [
+    '你只能有我你只能有我…',
+    '为什么还要点别人？！',
+    '明明已经选了我…',
+    '删掉他删掉他删掉他',
+    '你后悔了？为什么为什么为什么…',
+    '不要离开我不要离开我'
+  ];
+  spSpawnGhostBurst(wl, B_TAGS, B_LINES, spBetrayDelCount >= 2 ? 10 : 6, 55, true, B_LINES, spBetrayDelCount >= 2 ? 1.8 : 1.3);
+
+  if(spBetrayDelCount === 1){
+    main.innerHTML = spWinHtml(
+      'ENTITY ERASED · ' + (targetKey==='a'?'SAKEN':'RINSO'),
+      '你只能有我你只能有我…',
+      '<button type="button" class="pri" id="swBetrayLoad">选择 Load</button>'
+    );
+  }else{
+    const sub = document.getElementById('spSub');
+    if(sub) sub.textContent = '现在，你真的只能有我了。';
+    main.innerHTML = spWinHtml(
+      'WORLD_LOCKED · ONLY LOAD',
+      '你后悔了？为什么为什么为什么…',
+      '<button type="button" class="pri" id="swBetrayLoad">选择 Load</button>'
+    );
+  }
+  spBindUnclosableX(main);
+  main.querySelector('#swBetrayLoad').onclick = ()=>{ spClearPopTimers(); showLoadConfirmModal(); };
+}
+
 function pickSplashChar(k, source){
   const sp = document.getElementById('ebSplash'); if(!sp) return;
   const fromBtn = (source === 'btn');
@@ -7124,11 +7207,15 @@ function pickSplashChar(k, source){
     showLoadConfirmModal();
     return;
   }
+  if(spDeleted[k]) return;
+  if(spPickedLoad){
+    spBetrayDelete(k);
+    return;
+  }
   if(spForgiven){
     showOtherConfirmModal(k, fromBtn);
     return;
   }
-  if(spRound >= 2 && spDeleted[k]) return;
   const targetImg = document.getElementById(k==='a'?'spImgA':'spImgB');
   const targetBox = sp.querySelector(k==='a'?'.spA':'.spB');
   if(targetBox) targetBox.classList.add('lit');
@@ -11943,6 +12030,6 @@ window.addEventListener('focus', ()=>{
 });
 
 </script>
-<div id="ebVer" style="position:fixed;right:4px;bottom:2px;z-index:99999;font:9px/1 monospace;color:#fff;opacity:.22;pointer-events:none">v12260035-pro</div>
+<div id="ebVer" style="position:fixed;right:4px;bottom:2px;z-index:99999;font:9px/1 monospace;color:#fff;opacity:.22;pointer-events:none">v12260130-pro</div>
 </body>
 </html>
