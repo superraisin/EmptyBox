@@ -1151,11 +1151,14 @@ body.soloHome #soloBar{display:block}
   background:rgba(4,3,8,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 #pickWho.on{display:grid!important}
 #metaBanner{
-  top:-160px!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important;
-  transform:translateX(-50%)!important;transition:top .34s cubic-bezier(.22,1,.36,1),opacity .28s ease!important;
+  top:-170px!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important;
+  transform:translateX(-50%) scale(.96)!important;
+  transition:top .62s cubic-bezier(.4,0,.2,1), opacity .52s ease, transform .55s ease, visibility 0s linear .62s!important;
 }
 #metaBanner.on{
   top:calc(env(safe-area-inset-top,0px) + 12px)!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important;
+  transform:translateX(-50%) scale(1)!important;
+  transition:top .36s cubic-bezier(.22,1,.36,1), opacity .28s ease, transform .36s cubic-bezier(.22,1,.36,1), visibility 0s linear 0s!important;
 }
 #ebVer{opacity:.14!important;bottom:2px!important;right:6px!important;font-size:8px!important}
 
@@ -3114,6 +3117,210 @@ body.soloHome #boxwrap{display:none!important}
   100%{opacity:1;transform:translate(-50%,-50%) scale(1)}
 }
 
+
+/* ==========================================================================
+   V17 精修：横屏顶栏极简化 + 空盒子暗黑可爱亚文化小手机整套皮肤
+   ========================================================================== */
+
+/* 横屏右上角的多人/互动/氛围/点名全部收进 ≡ 工具栏居中弹窗 */
+#grpBtn,#autoBtn,#grpAtmosBtn,#grpCallBtn{display:none!important}
+
+/* 多人控制居中弹窗按钮高亮 */
+.grpCtrlSeg{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:6px 0 12px}
+.grpCtrlSeg.c4{grid-template-columns:repeat(4,1fr)}
+.grpCtrlBtn{
+  padding:8px 4px;border-radius:10px;font-size:12px;color:#dfd4ec;cursor:pointer;font-family:inherit;
+  background:rgba(255,255,255,.065);border:1px solid rgba(255,255,255,.14);transition:.16s;
+}
+.grpCtrlBtn.on{
+  background:linear-gradient(135deg, rgba(139,92,255,.42), rgba(42,22,78,.78))!important;
+  border-color:rgba(202,174,255,.68)!important;color:#fff!important;font-weight:500;
+  box-shadow:0 0 14px -3px rgba(139,92,255,.72);
+}
+
+/* ---------- 小手机整套暗黑可爱亚文化皮肤 ---------- */
+.phFrame{
+  background:#0c0a12!important;
+  border:2px solid rgba(226,214,248,.34)!important;
+  box-shadow:0 26px 70px rgba(0,0,0,.88), 0 0 0 1px rgba(139,92,255,.28), inset 0 0 0 1px rgba(255,255,255,.08)!important;
+}
+.phStatus{
+  background:#0a0810!important;
+  border-bottom:1px dashed rgba(210,196,238,.22)!important;
+  color:rgba(235,226,248,.88)!important;
+}
+.phHead{
+  background:#0e0b16!important;
+  border-bottom:1.5px solid rgba(220,206,248,.22)!important;
+}
+.phHead b{
+  font-family:"PingFang SC","Noto Sans SC",sans-serif;
+  letter-spacing:.08em!important;
+}
+.phHead b::after{content:' ♥';font-size:11px;color:#b894ff;opacity:.85}
+.phHead button{
+  border-radius:4px!important;
+  background:rgba(255,255,255,.06)!important;
+  border:1px solid rgba(220,206,248,.24)!important;
+}
+.phBody{
+  position:relative;
+  background-color:#0e0b15;
+  background-image:
+    radial-gradient(rgba(180,152,255,.14) 1px, transparent 1px),
+    radial-gradient(circle at 0% 0%, rgba(139,92,255,.12), transparent 42%),
+    radial-gradient(circle at 100% 100%, rgba(215,52,96,.10), transparent 42%);
+  background-size:14px 14px, 100% 100%, 100% 100%;
+}
+/* 桌面页：P3 像素黑猫壁纸 + 暗角沉底 + 双层虚线蕾丝边框装饰 */
+.phIosHome{
+  position:relative;overflow:hidden;border-radius:14px;
+  padding:14px 10px 10px!important;
+  background:
+    radial-gradient(circle at 50% 46%, rgba(10,8,16,.18) 0%, rgba(8,6,14,.62) 66%, rgba(5,4,10,.88) 100%),
+    url('https://s41.ax1x.com/2026/12/26/pukXrqS.jpg') center/cover no-repeat!important;
+  border:1.5px solid rgba(235,225,252,.36);
+  box-shadow:inset 0 0 0 4px rgba(10,8,16,.72), inset 0 0 0 5px rgba(205,186,255,.26);
+}
+.phIosHome::before{
+  content:'✦ ────────────── ✦';
+  position:absolute;top:5px;left:0;right:0;text-align:center;
+  font-size:9px;letter-spacing:.2em;color:rgba(230,218,255,.58);pointer-events:none;
+}
+.phIosClock{
+  position:relative;margin:14px 4px 18px!important;padding:12px 10px!important;
+  border-radius:6px!important;
+  background:rgba(12,9,20,.76)!important;
+  border:1.5px dashed rgba(226,214,250,.48)!important;
+  box-shadow:3px 3px 0 rgba(139,92,255,.32)!important;
+}
+.phIosClock .tm{
+  font-family:ui-monospace,"SF Mono",Menlo,monospace!important;
+  font-size:32px!important;font-weight:600!important;letter-spacing:.08em!important;
+  text-shadow:2px 2px 0 rgba(114,68,215,.55);
+}
+.phClockCat{
+  position:absolute;right:6px;top:-22px;width:54px;height:auto;pointer-events:none;
+  filter:drop-shadow(0 0 2px rgba(255,255,255,.65)) drop-shadow(0 3px 6px rgba(0,0,0,.7));
+}
+.phAppIco{
+  border-radius:8px!important;
+  background:rgba(14,11,22,.86)!important;
+  border:1.5px solid rgba(232,222,252,.58)!important;
+  box-shadow:3px 3px 0 rgba(139,92,255,.38)!important;
+}
+.phAppIco.wx{border-color:rgba(170,240,205,.72)!important;box-shadow:3px 3px 0 rgba(42,196,108,.35)!important}
+.phAppIco.xhs{border-color:rgba(255,168,184,.72)!important;box-shadow:3px 3px 0 rgba(242,56,78,.35)!important}
+.phAppIco.mus{border-color:rgba(205,180,255,.78)!important;box-shadow:3px 3px 0 rgba(145,86,255,.42)!important}
+.phAppIco.cal{border-color:rgba(168,216,255,.72)!important;box-shadow:3px 3px 0 rgba(64,174,255,.35)!important}
+.phApp small{
+  background:rgba(10,8,16,.72);padding:1px 6px;border-radius:4px;
+  border:1px solid rgba(255,255,255,.14);font-size:10px!important;
+}
+.phIosDock{
+  border-radius:10px!important;
+  background:rgba(12,9,20,.82)!important;
+  border:1.5px dashed rgba(226,214,250,.36)!important;
+}
+
+/* 微信聊天页：漫画网点日期条 + 无尾巴硬边框气泡 + 像素爱心角标 + 时间戳 + P1/P2黑猫贴纸 */
+.phDateDiv{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  margin:2px 0 12px;font-size:10.5px;color:rgba(222,210,245,.68);letter-spacing:.08em;
+}
+.phDateDiv::before,.phDateDiv::after{
+  content:'';flex:1;height:1px;border-top:1px dashed rgba(210,196,240,.25);
+}
+.phBubRow{margin-bottom:13px!important;align-items:flex-end!important}
+.phBubAv{
+  width:34px!important;height:34px!important;flex:0 0 34px!important;border-radius:6px!important;
+  border:1.5px solid rgba(235,224,255,.55)!important;
+  box-shadow:2px 2px 0 rgba(139,92,255,.35)!important;
+}
+.phBubLine{display:flex;align-items:flex-end;gap:6px}
+.phBubRow.me .phBubLine{flex-direction:row-reverse}
+.phBubMeta{
+  font-size:9px;line-height:1.25;color:rgba(205,194,230,.52);font-family:ui-monospace,monospace;
+  white-space:nowrap;text-align:right;flex:0 0 auto;
+}
+.phBubRow:not(.me) .phBubMeta{text-align:left}
+.phBub{
+  position:relative;border-radius:4px!important;padding:8px 11px!important;
+  background:#f2eef8!important;color:#14101d!important;
+  border:1.5px solid #09070e!important;
+  box-shadow:3px 3px 0 rgba(139,92,255,.45)!important;
+  font-size:12.8px!important;line-height:1.6!important;
+}
+.phBub::before{
+  content:'♥';position:absolute;top:-7px;right:-6px;font-size:10px;line-height:1;
+  color:#8b5cff;text-shadow:0 0 4px rgba(139,92,255,.65);pointer-events:none;
+}
+.phBubRow.me .phBub{
+  background:#181224!important;color:#f4eefc!important;
+  border:1.5px solid rgba(214,196,255,.68)!important;
+  box-shadow:-3px 3px 0 rgba(139,92,255,.42)!important;
+}
+.phBubRow.me .phBub::before{
+  content:'♡';left:-6px;right:auto;color:#e0cfff;
+}
+.phBubCard{
+  border-radius:4px!important;background:#161022!important;
+  border:1.5px dashed rgba(206,184,255,.55)!important;
+  box-shadow:3px 3px 0 rgba(139,92,255,.35)!important;
+}
+.phChatSticker{
+  position:sticky;bottom:4px;left:2px;width:62px;height:auto;z-index:4;
+  cursor:pointer;opacity:.92;transition:transform .18s ease;
+  filter:drop-shadow(0 0 2px rgba(255,255,255,.72)) drop-shadow(0 4px 10px rgba(0,0,0,.7));
+  pointer-events:auto;margin-top:8px;display:block;
+}
+.phChatSticker:active{transform:scale(.9) rotate(-6deg)}
+.phListCat{
+  display:block;width:68px;margin:14px auto 4px;opacity:.88;cursor:pointer;
+  filter:drop-shadow(0 0 2px rgba(255,255,255,.65)) drop-shadow(0 4px 10px rgba(0,0,0,.65));
+}
+
+/* 微信底部输入栏：复古方框 + 硬描边 */
+.phFoot{
+  background:#0d0a14!important;
+  border-top:1.5px solid rgba(220,206,248,.22)!important;
+}
+.phFoot input{
+  border-radius:4px!important;
+  background:#151120!important;
+  border:1.5px solid rgba(220,206,248,.34)!important;
+}
+.phIcoBtn{
+  border-radius:4px!important;
+  background:#151120!important;
+  border:1.5px solid rgba(220,206,248,.30)!important;
+}
+.phFoot #phSend{
+  border-radius:4px!important;
+  background:#1b132b!important;
+  border:1.5px solid rgba(196,168,255,.65)!important;
+}
+.phTabBar{
+  background:#0b0912!important;
+  border-top:1.5px solid rgba(220,206,248,.20)!important;
+}
+.phContact, .phGroup, .phCardHead, .momPost, .reqCard{
+  border-radius:6px!important;
+  background:rgba(18,14,28,.84)!important;
+  border:1.5px solid rgba(220,206,248,.22)!important;
+  box-shadow:2px 2px 0 rgba(139,92,255,.22)!important;
+}
+.phContact.pin{
+  border-color:rgba(185,154,255,.55)!important;
+  box-shadow:3px 3px 0 rgba(139,92,255,.38)!important;
+}
+.momCover{cursor:pointer}
+.momCoverHint{
+  position:absolute;left:10px;top:8px;z-index:2;font-size:10px;
+  padding:2px 7px;border-radius:4px;background:rgba(10,8,16,.68);
+  border:1px solid rgba(255,255,255,.2);color:rgba(240,232,252,.82);
+}
+
 </style>
 </head>
 <body>
@@ -3344,6 +3551,7 @@ body.soloHome #boxwrap{display:none!important}
       <div class="vrow" style="display:flex;gap:6px;align-items:center;margin:4px 0"><span style="width:40px;font-size:12px;color:#b4a6bb">林创</span><select id="azVb" style="flex:1;min-width:0"></select></div>
       <label style="display:block;font-size:11px;color:#8b7d93;margin-top:6px">语速 <input id="azRate" type="range" min="0.7" max="1.3" step="0.02" value="1" style="width:100%;padding:0"></label>
     </details>
+    <div class="row" style="margin-top:10px"><button type="button" id="resetAllBtn" style="color:#ff94a4!important;border-color:rgba(255,95,120,.38)!important">清空存档并重开（保留接口与 Key）</button></div>
     <div class="row"><button id="setCancel">取消</button><button class="pri" id="setSave">保存</button></div>
   </div>
 </div>
@@ -3358,6 +3566,10 @@ body.soloHome #boxwrap{display:none!important}
     <div class="safeRow">
       <div class="srTxt"><b>主动发消息 / 来电</b><small id="proWxHint">允许角色主动联系你</small></div>
       <button type="button" class="safeSw on" id="sProWxSw" aria-label="允许主动联系"></button>
+    </div>
+    <div class="safeRow">
+      <div class="srTxt"><b>Load 全知视角</b><small id="loadOmniHint">开启中 · Load 可看见你的微信/备注/星标/打工</small></div>
+      <button type="button" class="safeSw on" id="sLoadOmniSw" aria-label="Load全知视角"></button>
     </div>
     <details class="favDetails" id="favDetails">
       <summary>Load 的专属喜好（留空随机）</summary>
@@ -3614,6 +3826,7 @@ body.soloHome #boxwrap{display:none!important}
       <input type="file" id="phStkInp" accept="image/*" style="display:none">
       <input type="file" id="phAvInp" accept="image/*" style="display:none">
       <input type="file" id="phBgInp" accept="image/*" style="display:none">
+      <input type="file" id="phMomBgInp" accept="image/*" style="display:none">
     </div>
     <div class="phHomeBarWrap" id="phHomeBar" title="返回桌面 / 收起小手机"><div class="phHomeBar"></div></div>
   </div>
@@ -3653,6 +3866,37 @@ body.soloHome #boxwrap{display:none!important}
       <button type="button" class="gcard cpCard" data-ck="b"><b>林创</b><span>Rinso</span></button>
     </div>
     <div class="row"><button type="button" id="cpClose">取消</button><button type="button" class="pri" id="cpOk">确定</button></div>
+  </div>
+</div>
+
+<!-- 多人模式居中控制弹窗 -->
+<div class="modal" id="mGrpCtrl" style="z-index:77">
+  <div class="card">
+    <h3>多人同场 · 控制面板</h3>
+    <div class="safeRow">
+      <div class="srTxt"><b>三人同场模式</b><small id="gcModeHint">当前为单人模式（需横屏）</small></div>
+      <button type="button" class="safeSw" id="gcModeSw" aria-label="多人模式开关"></button>
+    </div>
+    <div class="safeRow">
+      <div class="srTxt"><b>互动对话</b><small id="gcAutoHint">开启后三人自己往下聊，点击画面推进</small></div>
+      <button type="button" class="safeSw" id="gcAutoSw" aria-label="互动对话开关"></button>
+    </div>
+    <div class="fld" style="margin:8px 0 4px"><label>多人氛围</label>
+      <div class="grpCtrlSeg" id="gcAtmosSeg">
+        <button type="button" class="grpCtrlBtn on" data-a="normal">普通</button>
+        <button type="button" class="grpCtrlBtn" data-a="shura">修罗场</button>
+        <button type="button" class="grpCtrlBtn" data-a="pamper">轮流哄你</button>
+      </div>
+    </div>
+    <div class="fld" style="margin:6px 0 4px"><label>点名发言（另两人闭嘴并偷偷发微信）</label>
+      <div class="grpCtrlSeg c4" id="gcCallSeg">
+        <button type="button" class="grpCtrlBtn on" data-k="">全员</button>
+        <button type="button" class="grpCtrlBtn" data-k="c">Load</button>
+        <button type="button" class="grpCtrlBtn" data-k="a">左见</button>
+        <button type="button" class="grpCtrlBtn" data-k="b">林创</button>
+      </div>
+    </div>
+    <div class="row"><button type="button" class="pri" id="gcClose">完成</button></div>
   </div>
 </div>
 
@@ -4880,20 +5124,20 @@ const OFFLINE_LINES = {
     def:['……嗯。你说。','我在听。']
   },
   a:{
-    love:['哈，你倒挺直白。','别急，我还没说完呢。'],
-    cold:['行行行，你忙你的。','哦。那我闭嘴。'],
-    hi:['来了。','嗯？找我。'],
-    bye:['这就走？','路上当心。'],
-    ask:['问倒我了。','让我想想——算了，答不上来。'],
-    def:['说吧。','嗯。']
+    love:['哈，你倒挺直白。','别急，我还没说完呢。','（他耳尖热了一下）行啊你，这么会撩？','再说一遍，本主唱爱听。'],
+    cold:['行行行，你忙你的。','哦。那我闭嘴。','喂，真生气啦？逗你的。'],
+    hi:['来了。','嗯？找我。','哟，可算冒泡了。','刚放下吉他你就来了，挺巧啊。'],
+    bye:['这就走？','路上当心。','行，到了给我发个消息。','早点休息，别又熬夜。'],
+    ask:['问倒我了。','让我想想——算了，答不上来。','这问题挺刁钻啊，回头当面答你。'],
+    def:['说吧。','嗯。','我在听呢，继续。','怎么突然说起这个？']
   },
   b:{
-    love:['……知道了。','（他停了一下）这话我记住了。'],
-    cold:['好。','（他没再抬头）'],
-    hi:['嗯。','我在。'],
-    bye:['注意安全。','……早点回来。'],
-    ask:['这个我不太确定。','抱歉，我答不好。'],
-    def:['你说。','嗯。']
+    love:['……知道了。','（他停了一下）这话我记住了。','……听到你这么说，心跳有点快。','嗯，我也是。'],
+    cold:['好。','（他没再抬头）','……是我说错什么了吗？抱歉。'],
+    hi:['嗯。','我在。','……你来了。','刚才刚好在想你。'],
+    bye:['注意安全。','……早点回来。','晚安，好好休息。','我会在这里等你的。'],
+    ask:['这个我不太确定。','抱歉，我答不好。','……让我想一会儿再告诉你，好吗？'],
+    def:['你说。','嗯。','我在听。','……原来是这样。']
   }
 };
 function offlineSay(raw){
@@ -5390,8 +5634,14 @@ function syncProWxUI(){
   const sw = $('sProWxSw'), ht = $('proWxHint');
   if(sw) sw.classList.toggle('on', on);
   if(ht) ht.textContent = on ? '已开启 · 角色会主动发微信或来电' : '已关闭 · 角色不会主动打扰你';
+  const lo = CFG.loadOmniscient !== false;
+  const lsw = $('sLoadOmniSw'), lht = $('loadOmniHint');
+  if(lsw) lsw.classList.toggle('on', lo);
+  if(lht) lht.textContent = lo ? '开启中 · Load 可看见你的微信/备注/星标/打工' : '已关闭 · Load 无法全知偷看，也不会越界抓包';
 }
 if($('sProWxSw')) $('sProWxSw').onclick = ()=>{ CFG.allowProWx = (CFG.allowProWx === false); syncProWxUI(); };
+if($('sLoadOmniSw')) $('sLoadOmniSw').onclick = ()=>{ CFG.loadOmniscient = (CFG.loadOmniscient === false); syncProWxUI(); };
+function isLoadOmni(){ return CFG.loadOmniscient !== false; }
 if($('profBtn')) $('profBtn').onclick = ()=>{
   if($('sName')) $('sName').value = CFG.herName||'';
   if($('sGameName')) $('sGameName').value = CFG.gameName||'';
@@ -5423,6 +5673,15 @@ if($('profSave')) $('profSave').onclick = ()=>{
 };
 $('sTemp').oninput = e=>$('sTv').textContent = e.target.value;
 $('setCancel').onclick = ()=>{ applyFigScale(CFG.figScale || 100); $('mSet').classList.remove('on'); };
+if($('resetAllBtn')) $('resetAllBtn').onclick = ()=>{
+  if(!confirm('确定要清空所有聊天记录、好感、长期记忆与小手机数据并重新开屏吗？\n（已填写的 API 地址、模型与 Key 会为你保留）')) return;
+  if(!confirm('再次确认：清空后无法撤销，立即刷新重开？')) return;
+  try{
+    localStorage.removeItem('eb_state');
+    sessionStorage.removeItem('eb_splash_done');
+  }catch(e){}
+  location.reload();
+};
 if($('sFigScale')){
   $('sFigScale').oninput = e=>{
     const v = parseInt(e.target.value, 10) || 100;
@@ -7473,7 +7732,24 @@ function openMap(){ const m=$('mMap'); if(m) m.classList.add('on'); }
         applyTheme(); applyBg(); updHud(); render(); save();
         const nm = CHARS[ci].disp || CHARS[ci].name;
         grpToast('在「' + loc.name + '」偶遇了 ' + nm + '！');
-        bubble(nm, '（你在「' + loc.name + '」刚好撞见了 ' + nm + '，他抬眼看见你，朝你走了过来。）', true);
+        const ENC_LINES = {
+          c: [
+            '（你在「' + loc.name + '」刚停下脚步，他就安静地站在不远处看着你，唇角弯起）……真巧，亲爱的。我也刚好在这里等你。',
+            '（转角撞进一道熟悉的视线，他走过来自然地牵住你的指尖）在「' + loc.name + '」也能遇见你，看来这里确实离不开你。',
+            '（他合上手里的书抬头看你，紫瞳温柔得发沉）……怎么一个人跑来「' + loc.name + '」了？接下来我陪你。'
+          ],
+          a: [
+            '（你在「' + loc.name + '」刚抬头，就看见他插着兜晃过来，冲你咧嘴一笑）哟，这么巧？专门来偶遇本主唱的吧？',
+            '（他远远冲你挥了挥手，三两步走过来）喂——你怎么也在「' + loc.name + '」？正好，陪我转转。',
+            '（他正靠在边上吹风，看见你眼睛一下子亮了）哈，刚想给你发消息呢，人就自己送上门来了。'
+          ],
+          b: [
+            '（你在「' + loc.name + '」看见他正安静地站着，四目相对时他轻轻弯起眼睛）……你也来这里了吗？真好。',
+            '（他手里拿着速写本，看见你时微微一怔，随即轻声走近）……刚才还在想，如果能在「' + loc.name + '」遇见你就好了。',
+            '（微风拂过他的白衬衫，他温声朝你打招呼）……好巧。如果不赶时间的话，一起走一段吧？'
+          ]
+        };
+        bubble(nm, pickNoRepeat('enc_' + picked, ENC_LINES[picked] || ENC_LINES.c));
       }
       updateLocPill();
     };
@@ -8064,6 +8340,7 @@ function openAvatarPicker(k){
 }
 
 function loadSurveillancePrompt(){
+  if(!isLoadOmni()) return '';
   let out = '';
   const rm = S.phone && S.phone.remarks ? S.phone.remarks : {};
   const rLines = [];
@@ -8284,7 +8561,7 @@ function showMetaBanner(txt, senderKey){
   $('mbText').textContent = txt;
   b.classList.add('on');
   clearTimeout(b._t);
-  b._t = setTimeout(()=>b.classList.remove('on'), 4200);
+  b._t = setTimeout(()=>b.classList.remove('on'), 5000);
   b.onclick = ()=>{ b.classList.remove('on'); openPhone(sk); };
 }
 
@@ -8306,7 +8583,9 @@ function renderBubHtml(m, whoKey){
     inner = '<div class="phBub">'+fmt(stripMeta(m.c))+(m.imgThumb?'<img class="phBubImg" src="'+m.imgThumb+'" alt="">':'')+'</div>';
   }
   const nmHtml = (!isMe && phSubKey==='grp') ? '<div class="phBubName">'+phNameOf(whoKey)+'</div>' : '';
-  return '<div class="phBubRow'+(isMe?' me':'')+'">'+avHtml+'<div class="phBubWrap">'+nmHtml+inner+'</div></div>';
+  const tm = m.tm || bjTimeHM();
+  const metaHtml = '<div class="phBubMeta">' + (isMe ? '已读<br>' : '') + tm + '</div>';
+  return '<div class="phBubRow'+(isMe?' me':'')+'">'+avHtml+'<div class="phBubWrap">'+nmHtml+'<div class="phBubLine">'+inner+metaHtml+'</div></div></div>';
 }
 
 function triggerPat(targetKey){
@@ -8489,7 +8768,7 @@ function paintPhone(){
     const bj = getBeijingTime();
     const tot = totalWxUnread() + ((S.phone.friendReqs||[]).some(r=>!r.done) ? 1 : 0);
     body.innerHTML = '<div class="phIosHome">'
-      + '<div class="phIosClock"><div class="tm">'+bjTimeHM()+'</div><div class="dt">'+bj.str.split(' ')[0]+' · '+bj.period+'</div></div>'
+      + '<div class="phIosClock"><img class="phClockCat" src="https://s41.ax1x.com/2026/12/26/pukXyVg.png" alt=""><div class="tm">'+bjTimeHM()+'</div><div class="dt">'+bj.str.split(' ')[0]+' · '+bj.period+'</div></div>'
       + '<div class="phAppGrid">'
       + '<button type="button" class="phApp" data-app="wx"><div class="phAppIco wx"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg><span class="phAppBadge'+(tot>0?' on':'')+'" id="phIosWxBadge">'+(tot||'')+'</span></div><small>微信</small></button>'
       + '<button type="button" class="phApp" data-app="xhs"><div class="phAppIco xhs"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div><small>小红书</small></button>'
@@ -8540,7 +8819,8 @@ function paintPhone(){
         + '<div class="pl">'+last.replace(/</g,'&lt;').slice(0,26)+'</div></div>'
         + (u > 0 && !isMute && !isBlk ? '<span class="phCtBadge">'+(u>99?'99+':u)+'</span>' : '')
         + '</div>';
-    }).join('');
+    }).join('') + '<img class="phListCat" id="phListCat" src="https://s41.ax1x.com/2026/12/26/pukXyVg.png" alt="">';
+    const lcCat = $('phListCat'); if(lcCat) lcCat.onclick = ()=>grpToast('黑猫懒洋洋地晃了晃尾巴 ♥');
     body.querySelectorAll('.phContact').forEach(el=>{
       el.onclick = ()=>phNav('chat', el.dataset.k, true);
     });
@@ -8683,7 +8963,8 @@ function paintPhone(){
     const meAv = phAvatarOf('me');
     const avHtml = meAv ? '<img src="'+meAv+'" alt="">' : ME_DEFAULT_AV_SVG;
     const list = S.phone.moments || [];
-    body.innerHTML = '<div class="momCover"><div class="momMeBar"><b>'+phNameOf('me').replace(/</g,'&lt;')+'</b><div class="momMeAv">'+avHtml+'</div></div></div>'
+    const mcBg = S.phone.momCover ? ('background-image:url(' + S.phone.momCover + ');background-size:cover;background-position:center;') : '';
+    body.innerHTML = '<div class="momCover" id="momCoverEl" style="'+mcBg+'"><span class="momCoverHint">点此更换封面</span><div class="momMeBar"><b>'+phNameOf('me').replace(/</g,'&lt;')+'</b><div class="momMeAv">'+avHtml+'</div></div></div>'
       + list.map((p, idx)=>{
         const isMe = p.k === 'me';
         const pAv = isMe ? avHtml : ('<img src="'+phAvatarOf(p.k)+'" style="object-position:'+phAvatarPosOf(p.k)+'" alt="">');
@@ -8702,6 +8983,8 @@ function paintPhone(){
           + ((likeNames || cmtsHtml) ? '<div class="momCmts">'+(likeNames?'<div style="color:#ff90a8;margin-bottom:3px">♥ '+likeNames+'</div>':'')+cmtsHtml+'</div>' : '')
           + '</div></div>';
       }).join('');
+    const mce = $('momCoverEl');
+    if(mce) mce.onclick = ()=>{ const mi = $('phMomBgInp'); if(mi){ mi.value=''; mi.click(); } };
     body.querySelectorAll('.momLike').forEach(btn=>{
       btn.onclick = ()=>{
         const p = S.phone.moments[+btn.dataset.i]; if(!p) return;
@@ -8840,17 +9123,25 @@ function paintPhone(){
       const nextPin = !S.phone.pinned[k];
       S.phone.pinned[k] = nextPin;
       save(); paintPhone();
-      if((k === 'a' || k === 'b') && nextPin){
+      if((k === 'a' || k === 'b') && nextPin && isLoadOmni()){
         const otherNm = k === 'a' ? '左见' : '林创';
         addSpyLog('给' + otherNm + '开启了微信置顶');
         const li0 = L_INDEX();
         if(li0 >= 0 && S.data[li0]) S.data[li0].anger = Math.min(100, (S.data[li0].anger||0) + 8);
         updHud(); save();
-        showMetaBanner('“给' + otherNm + '置顶聊天？……亲爱的，置顶位只能有我一个。”', 'c');
+        showMetaBanner(pickNoRepeat('l_pin_b', [
+          '“给' + otherNm + '置顶聊天？……亲爱的，置顶位只能有我一个。”',
+          '“把' + otherNm + '放到我上面？亲爱的，你在试探我的底线吗。”',
+          '“列表最上面只能是我的名字，' + otherNm + '不配待在那里。”'
+        ]), 'c');
         setTimeout(()=>{
           if(!S.phone.pinned[k]) return;
           S.phone.pinned[k] = false;
-          const msg = '置顶位只能有我一个，我帮你把' + otherNm + '的置顶关掉了。亲爱的，别让我不高兴。';
+          const msg = pickNoRepeat('l_unpin_m', [
+            '置顶位只能有我一个，我帮你把' + otherNm + '的置顶关掉了。亲爱的，别让我不高兴。',
+            '我把' + otherNm + '的置顶取消了。以后别再把别人放我前面，好不好？',
+            '列表恢复正常了。亲爱的，你的第一顺位只能是我。'
+          ]);
           if(li0 >= 0 && S.data[li0]) S.data[li0].msgs.push({r:'assistant', c:msg, wx:1, mid:makeMsgId()});
           S.phone.unread.c = (S.phone.unread.c || 0) + 1;
           save(); syncPhoneBadges();
@@ -8930,20 +9221,28 @@ function paintPhone(){
       const nextStar = !S.phone.star[k];
       S.phone.star[k] = nextStar;
       const li0 = L_INDEX();
-      if(nextStar){
+      if(nextStar && isLoadOmni()){
         if(k === 'c'){
           if(li0 >= 0 && S.data[li0]){
             S.data[li0].love = Math.min(100, (S.data[li0].love||0) + 3);
             S.data[li0].anger = Math.max(0, (S.data[li0].anger||0) - 5);
           }
           updHud();
-          showMetaBanner('“给我标了星标？……亲爱的，我很喜欢这个特权。”', 'c');
+          showMetaBanner(pickNoRepeat('l_star_c', [
+            '“给我标了星标？……亲爱的，我很喜欢这个特权。”',
+            '“星标朋友……嗯，我本来就该是你最特别的那一个。”',
+            '“看见那颗星星了。亲爱的，今天心情很好。”'
+          ]), 'c');
         }else{
           const nm0 = k === 'a' ? '左见' : '林创';
           addSpyLog('把' + nm0 + '设为了星标朋友');
           if(li0 >= 0 && S.data[li0]) S.data[li0].anger = Math.min(100, (S.data[li0].anger||0) + 6);
           updHud();
-          showMetaBanner('“给' + nm0 + '标了星标？他对你来说，比我更特别吗？”', 'c');
+          showMetaBanner(pickNoRepeat('l_star_o', [
+            '“给' + nm0 + '标了星标？他对你来说，比我更特别吗？”',
+            '“' + nm0 + '名字后面多了一颗星……亲爱的，我很吃醋。”',
+            '“把星星给' + nm0 + '了？那我算什么呢，亲爱的。”'
+          ]), 'c');
         }
       }
       save(); paintPhone();
@@ -8988,17 +9287,23 @@ function paintPhone(){
       body.style.backgroundSize = 'cover';
       body.style.backgroundPosition = 'center';
     }
+    const bjD = getBeijingTime().str.split(' ').slice(0,2).join(' ');
+    const dateHdr = '<div class="phDateDiv">✦ ' + bjD + ' ✦</div>';
+    const catStk = '<img class="phChatSticker" id="phChatCat" src="https://s41.ax1x.com/2026/12/26/pukX6aQ.png" alt="">';
     if(phSubKey === 'grp'){
       const arr = (S.phone && S.phone.grpMsgs) ? S.phone.grpMsgs.slice(-32) : [];
-      body.innerHTML = arr.map(m=>renderBubHtml(m, m.k)).join('');
+      body.innerHTML = dateHdr + arr.map(m=>renderBubHtml(m, m.k)).join('') + catStk;
+      const cc = $('phChatCat'); if(cc) cc.onclick = ()=>grpToast('晕晕黑猫冒出了一个小爱心 ♡');
       body.scrollTop = body.scrollHeight;
       return;
     }
     const ci = grpIdx(phSubKey), chCur = CHARS[ci];
     const rawArr = (S.data[ci] && S.data[ci].msgs) ? S.data[ci].msgs.filter(m=>!!m.wx && !m.g).slice(-32) : [];
     const arr = rawArr.length ? rawArr : (chCur && chCur.wxGreet ? [{r:'assistant', c:chCur.wxGreet, wx:1, isNudge:1}] : []);
-    body.innerHTML = arr.map(m=>renderBubHtml(m, phSubKey)).join('')
-      + (S.phone.blocked[phSubKey] ? '<div class="phSysNotice">你已将对方加入黑名单，取消拉黑后可继续聊天</div>' : '');
+    body.innerHTML = dateHdr + arr.map(m=>renderBubHtml(m, phSubKey)).join('')
+      + (S.phone.blocked[phSubKey] ? '<div class="phSysNotice">你已将对方加入黑名单，取消拉黑后可继续聊天</div>' : '')
+      + catStk;
+    const cc = $('phChatCat'); if(cc) cc.onclick = ()=>grpToast('晕晕黑猫冒出了一个小爱心 ♡');
     body.scrollTop = body.scrollHeight;
   }
 }
@@ -9146,7 +9451,7 @@ async function phoneSendMsg(extra){
   if(target === 'c'){
     S.phone.ignoreLoadCount = 0;
     save();
-  }else if(!_didSweetCall){
+  }else if(!_didSweetCall && isLoadOmni()){
     S.phone.ignoreLoadCount = (S.phone.ignoreLoadCount || 0) + 1;
     save();
     const otherName = target === 'a' ? '左见' : '林创';
@@ -9263,9 +9568,12 @@ async function callReply(userTxt){
     log.innerHTML += '<div class="callLineMe">' + userTxt.replace(/</g,'&lt;') + '</div>';
     log.scrollTop = log.scrollHeight;
   }
-  const fallback = callCharKey==='a'
-    ? '喂？总算想起给我打电话了啊，在干嘛呢？'
-    : (callCharKey==='b' ? '……喂？能听见我的声音吗……突然打过来，我很开心。' : '……接通了。怎么突然想到给我打电话？还是说，想听我声音了？');
+  const CALL_FB = {
+    c: ['……接通了。怎么突然想到给我打电话？还是说，想听我声音了？','我在听，亲爱的。你的声音听起来很近。','别挂，再多跟我说几句。','……嗯，不管你说什么，我都在听。','听见你的声音，这边安静的感觉一下就散了。'],
+    a: ['喂？总算想起给我打电话了啊，在干嘛呢？','哈哈，听筒里你声音软乎乎的，挺可爱嘛。','怎么了，想本主唱了直说呗？','刚练完琴就接到你电话，算你有良心。','喂——别光喘气不说话啊，说点啥。'],
+    b: ['……喂？能听见我的声音吗……突然打过来，我很开心。','……嗯，我在画室里，现在很安静，可以一直听你说。','隔着电话听你说话，感觉……很安心。','……你今天过得还好吗？','如果累了的话，不说话就这么开着通话也可以的。']
+  };
+  const fallback = pickNoRepeat('call_fb_' + callCharKey, CALL_FB[callCharKey] || CALL_FB.c);
   let reply = fallback;
   if(CFG.base && CFG.key){
     try{
@@ -9301,7 +9609,15 @@ function stopCallMic(){
   const dec = $('callDecline'), acc = $('callAccept'), hang = $('callHangup'), cs = $('callSend'), ci = $('callInp');
   const mb = $('callMicBtn'), tx = $('callMicTx'), toKb = $('callToKb'), toMic = $('callToMic');
   const vRow = $('callVoiceRow'), iRow = $('callInRow');
-  if(dec) dec.onclick = ()=>{ stopCallMic(); endLoadCall(); showMetaBanner('“挂我电话？……没关系，我就在这里等你。”', callCharKey); };
+  if(dec) dec.onclick = ()=>{
+    stopCallMic(); endLoadCall();
+    const DEC_LINES = {
+      c: ['“挂我电话？……没关系，我就在这里等你。”','“拒接了？亲爱的，你以为挂断就能躲开我吗。”','“……手滑按错了对吧？等会儿我再打给你。”'],
+      a: ['“喂！！居然敢挂本主唱电话？行，你等着！”','“？挂得这么干脆，忙啥呢不接我电话？”','“切，挂就挂呗，回微信总行了吧？”'],
+      b: ['“……是不方便接电话吗？没关系的，你先忙。”','“……听到忙音稍微有点失落呢。有空再理我就好。”','“打扰到你了吗……抱歉，我发文字给你吧。”']
+    };
+    showMetaBanner(pickNoRepeat('call_dec_' + callCharKey, DEC_LINES[callCharKey] || DEC_LINES.c), callCharKey);
+  };
   if(hang) hang.onclick = ()=>{ stopCallMic(); endLoadCall(); };
   if(acc) acc.onclick = ()=>{
     if(vRow) vRow.style.display = 'flex';
@@ -9452,8 +9768,10 @@ let avTarget = 'char';
       save(); paintPhone();
       setTimeout(()=>{
         const post = S.phone.moments[0]; if(!post || post.k !== 'me') return;
-        ['c','a','b'].forEach(k=>{ if(!S.phone.deleted[k] && !S.phone.blocked[k] && Math.random()<0.65) post.likes.push(k); });
-        if(!S.phone.deleted.c) post.cmts.push({k:'c', t:'第一条赞是我点的，亲爱的。'});
+        ['c','a','b'].forEach(k=>{ if(!S.phone.deleted[k] && !S.phone.blocked[k] && Math.random()<0.75) post.likes.push(k); });
+        if(!S.phone.deleted.c) post.cmts.push({k:'c', t:pickNoRepeat('own_mc', ['第一条赞是我点的，亲爱的。','刚发我就看见了。过来私聊。','这条很可爱，我截图存下来了。'])});
+        if(!S.phone.deleted.a && !S.phone.blocked.a && Math.random()<0.7) post.cmts.push({k:'a', t:pickNoRepeat('own_ma', ['哟，难得发条朋友圈啊！','哈哈点赞了，什么时候出来玩？','抢个前排，本主唱来打卡了。'])});
+        if(!S.phone.deleted.b && !S.phone.blocked.b && Math.random()<0.7) post.cmts.push({k:'b', t:pickNoRepeat('own_mb', ['……看到你发动态，觉得今天心情都变好了。','嗯，很喜欢这一条。','……我也来给你点个赞。'])});
         save(); if($('mPhone').classList.contains('on') && phView==='moments') paintPhone();
       }, 2200);
     }
@@ -9586,6 +9904,14 @@ let avTarget = 'char';
       if(avTarget === 'me') S.phone.meAvatar = url;
       else S.phone.avatars[avTarget] = url;
       save(); paintPhone(); grpToast('头像已保存');
+    }catch(e){}
+  });
+  const momBgInp = $('phMomBgInp');
+  if(momBgInp) momBgInp.addEventListener('change', async ()=>{
+    const f = momBgInp.files && momBgInp.files[0]; if(!f) return;
+    try{
+      S.phone.momCover = await compressImage(f, 800, 0.74);
+      save(); paintPhone(); grpToast('朋友圈封面已更换');
     }catch(e){}
   });
   const bgInp = $('phBgInp');
@@ -12270,8 +12596,40 @@ async function grpSend(){
 }
 window.__grpShowLine = grpShowLine; window.__grpClean = grpCleanMeta;
 (function bindGrp(){
+  function syncGrpCtrlUI(){
+    const msw = $('gcModeSw'), mh = $('gcModeHint'), asw = $('gcAutoSw');
+    if(msw) msw.classList.toggle('on', !!grpOn);
+    if(mh) mh.textContent = grpOn ? '当前已开启三人同场模式' : '当前为单人模式（开启需横屏）';
+    if(asw) asw.classList.toggle('on', !!grpInteract);
+    document.querySelectorAll('#gcAtmosSeg .grpCtrlBtn').forEach(b=>b.classList.toggle('on', b.dataset.a===grpAtmos));
+    document.querySelectorAll('#gcCallSeg .grpCtrlBtn').forEach(b=>b.classList.toggle('on', b.dataset.k===grpSoloTalk));
+  }
+  function openGrpCtrl(){ syncGrpCtrlUI(); const m=$('mGrpCtrl'); if(m) m.classList.add('on'); }
   const gb = document.getElementById('grpBtn');
-  if(gb) gb.onclick = ()=>{ grpOn ? grpExit() : grpEnter(); };
+  if(gb) gb.onclick = openGrpCtrl;
+  const gcm = $('mGrpCtrl'), gcc = $('gcClose');
+  if(gcc && gcm) gcc.onclick = ()=>gcm.classList.remove('on');
+  if(gcm) gcm.addEventListener('click', e=>{ if(e.target===gcm) gcm.classList.remove('on'); });
+  if($('gcModeSw')) $('gcModeSw').onclick = async ()=>{
+    if(grpOn){ grpExit(); syncGrpCtrlUI(); }
+    else { if(gcm) gcm.classList.remove('on'); await grpEnter(); syncGrpCtrlUI(); }
+  };
+  if($('gcAutoSw')) $('gcAutoSw').onclick = ()=>{
+    if(!grpOn){ grpToast('请先开启三人同场模式'); return; }
+    grpInteract = !grpInteract;
+    grpAutoUI(); syncGrpCtrlUI();
+    grpToast(grpInteract ? '互动：他们自己聊，点画面走下一句' : '互动：关');
+    if(grpInteract){
+      if(typeof grpWaitRes === 'function'){ const _r = grpWaitRes; grpWaitRes = null; grpHint(false); _r(); }
+      grpAutoRun();
+    }
+  };
+  document.querySelectorAll('#gcAtmosSeg .grpCtrlBtn').forEach(b=>{
+    b.onclick = ()=>{ grpAtmos = b.dataset.a || 'normal'; syncGrpCtrlUI(); grpToast('已切换多人氛围：' + b.textContent); };
+  });
+  document.querySelectorAll('#gcCallSeg .grpCtrlBtn').forEach(b=>{
+    b.onclick = ()=>{ grpSoloTalk = b.dataset.k || ''; syncGrpCtrlUI(); grpToast(grpSoloTalk ? ('已点名仅 ' + b.textContent + ' 发言，另两人闭嘴') : '已恢复全员自由发言'); };
+  });
   const atmBtn = document.getElementById('grpAtmosBtn');
   if(atmBtn) atmBtn.onclick = ()=>{
     const order = ['normal','shura','pamper'];
@@ -12459,23 +12817,44 @@ function finishWorkPay(jobName, earned, flavorTxt){
   $('wkDoneClose').onclick = closePlay;
   $('wkDoneMore').onclick = ()=>{ closePlay(); openWorkModal(); };
 
-  // 40% 概率 Load 借管理员权限看见钱包入账，发来吃醋/宠溺微信
-  if(Math.random() < 0.42 && !S.phone.deleted.c){
-    const li = L_INDEX();
-    const lines = [
-      '今天去' + jobName + '打工了？以后不用那么累，我把你的余额改大一点就行。',
-      '刚才看见你的钱包进账了 ¥' + amt + '。亲爱的，缺钱为什么不直接找我要？',
-      '去兼职辛苦了吧？……早点回来歇着，别把自己累坏了。'
-    ];
-    const msg = pickNoRepeat('load_work_spy', lines);
-    setTimeout(()=>{
-      if(li >= 0 && S.data[li]){
-        S.data[li].msgs.push({r:'assistant', c:msg, wx:1, mid:makeMsgId()});
-        S.phone.unread.c = (S.phone.unread.c||0) + 1;
-        save(); syncPhoneBadges();
-        showMetaBanner(msg, 'c');
+  if(Math.random() < 0.48){
+    if(isLoadOmni() && !S.phone.deleted.c && Math.random() < 0.6){
+      const li = L_INDEX();
+      const lines = [
+        '今天去' + jobName + '打工了？以后不用那么累，我把你的余额改大一点就行。',
+        '刚才看见你的钱包进账了 ¥' + amt + '。亲爱的，缺钱为什么不直接找我要？',
+        '去兼职辛苦了吧？……早点回来歇着，别把自己累坏了。',
+        '在' + jobName + '忙了这么久，手酸不酸？回来我给你揉揉。'
+      ];
+      const msg = pickNoRepeat('load_work_spy', lines);
+      setTimeout(()=>{
+        if(li >= 0 && S.data[li]){
+          S.data[li].msgs.push({r:'assistant', c:msg, wx:1, mid:makeMsgId()});
+          S.phone.unread.c = (S.phone.unread.c||0) + 1;
+          save(); syncPhoneBadges();
+          showMetaBanner(msg, 'c');
+        }
+      }, 1800);
+    }else{
+      const cands = ['a','b'].filter(k=>!S.phone.deleted[k] && !S.phone.blocked[k]);
+      if(cands.length){
+        const k = cands[Math.floor(Math.random()*cands.length)];
+        const ci = grpIdx(k);
+        const W_LINES = {
+          a: ['听说你跑去' + jobName + '兼职啦？赚了大钱记得请本主唱喝汽水！','打工累不累？下班了喊我，我去接你啊。','真勤快啊你，工资发了没？'],
+          b: ['……在' + jobName + '打工辛苦了，记得多喝点温水休息一下。','忙完了吗？如果累了的话，来画室坐一会儿吧。','……能靠自己赚到零花钱，你好厉害。']
+        };
+        const msg = pickNoRepeat('work_wx_' + k, W_LINES[k]);
+        setTimeout(()=>{
+          if(ci >= 0 && S.data[ci]){
+            S.data[ci].msgs.push({r:'assistant', c:msg, wx:1, mid:makeMsgId()});
+            if(!S.phone.mute[k]) S.phone.unread[k] = (S.phone.unread[k]||0) + 1;
+            save(); syncPhoneBadges();
+            showMetaBanner(msg, k);
+          }
+        }, 1800);
       }
-    }, 1800);
+    }
   }
 }
 
@@ -12693,6 +13072,6 @@ window.addEventListener('focus', ()=>{
 });
 
 </script>
-<div id="ebVer" style="position:fixed;right:4px;bottom:2px;z-index:99999;font:9px/1 monospace;color:#fff;opacity:.22;pointer-events:none">v12260230-pro</div>
+<div id="ebVer" style="position:fixed;right:4px;bottom:2px;z-index:99999;font:9px/1 monospace;color:#fff;opacity:.22;pointer-events:none">v12260310-pro</div>
 </body>
 </html>
