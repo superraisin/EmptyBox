@@ -2843,7 +2843,7 @@ body.soloHome #boxwrap{display:none!important}
 
 
 /* ==========================================================================
-   V15 精修：纯黑男鬼暗血红宋体叠字墙(去红光/去扫描线/流血泪阴影) + 三句踩点连闪 + 响指落点「重来。」
+   V16 精修：极暗血红竖排代码雨 + 110句密排暗血红宋体叠字墙 + 逐级加重老电视雪花乱码 + 5.4s拉慢节奏
    ========================================================================== */
 #spBlackout{
   background:#000000!important;
@@ -2854,53 +2854,57 @@ body.soloHome #boxwrap{display:none!important}
   animation:none!important;
 }
 #spBlackout.slamHit{
-  animation:spSlamShake .28s cubic-bezier(.36,.07,.19,.97) both!important;
+  animation:spSlamShake .32s cubic-bezier(.36,.07,.19,.97) both!important;
 }
 @keyframes spSlamShake{
   0%{transform:translate(0,0)}
-  18%{transform:translate(-7px,5px)}
-  36%{transform:translate(7px,-5px)}
-  54%{transform:translate(-5px,-3px)}
-  72%{transform:translate(4px,3px)}
+  16%{transform:translate(-8px,6px)}
+  34%{transform:translate(8px,-5px)}
+  52%{transform:translate(-6px,-3px)}
+  70%{transform:translate(5px,3px)}
   100%{transform:translate(0,0)}
 }
+#sbRainCanvas{
+  position:absolute;inset:0;width:100%;height:100%;
+  pointer-events:none;z-index:1;opacity:.88;
+}
 #spBlackout .sbWallLayer{
-  position:absolute;inset:0;pointer-events:none;overflow:hidden;
-  transition:opacity .28s ease, filter .28s ease;
+  position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:4;
+  transition:opacity .32s ease, filter .32s ease;
 }
 #spBlackout .sbWallLayer.dim{
-  opacity:.26;
+  opacity:.28;
   filter:brightness(.62);
 }
 #spBlackout .sbWallLayer.deepDim{
-  opacity:.12;
+  opacity:.14;
   filter:brightness(.48);
 }
 .sbStackWord{
   position:absolute;
   font-family:"Songti SC","STSong","Noto Serif SC","SimSun",Georgia,serif;
   font-weight:700;
-  line-height:1.05;
-  letter-spacing:.03em;
+  line-height:1.02;
+  letter-spacing:.02em;
   white-space:nowrap;
   user-select:none;
   pointer-events:none;
-  animation:sbStampIn .09s ease-out forwards;
+  animation:sbStampIn .08s ease-out forwards;
 }
 .sbStackWord.lv1{
   color:#4f060d;
-  text-shadow:0 2px 3px rgba(42,0,5,.88), 0 6px 8px rgba(28,0,4,.65);
+  text-shadow:0 2px 3px rgba(42,0,5,.9), 0 6px 8px rgba(26,0,4,.68);
 }
 .sbStackWord.lv2{
   color:#850b18;
-  text-shadow:0 2px 3px rgba(86,4,12,.9), 0 6px 9px rgba(58,2,8,.72), 0 12px 13px rgba(34,0,5,.48);
+  text-shadow:0 2px 3px rgba(86,4,12,.92), 0 6px 9px rgba(56,2,8,.74), 0 12px 13px rgba(32,0,5,.5);
 }
 .sbStackWord.lv3{
   color:#b61424;
-  text-shadow:0 2px 2px rgba(120,6,16,.94), 0 6px 8px rgba(88,3,11,.8), 0 12px 14px rgba(58,1,8,.6), 0 19px 18px rgba(36,0,5,.38);
+  text-shadow:0 2px 2px rgba(120,6,16,.95), 0 6px 8px rgba(86,3,11,.82), 0 12px 14px rgba(56,1,8,.62), 0 19px 18px rgba(34,0,5,.4);
 }
 @keyframes sbStampIn{
-  0%{opacity:0;transform:scale(1.08)}
+  0%{opacity:0;transform:scale(1.07)}
   100%{opacity:var(--wop, .95);transform:scale(1)}
 }
 #spBlackout .sbCenterLine{
@@ -2913,25 +2917,45 @@ body.soloHome #boxwrap{display:none!important}
   text-shadow:0 2px 3px rgba(130,6,16,.96), 0 7px 10px rgba(92,3,11,.86), 0 14px 16px rgba(58,1,8,.68), 0 22px 22px rgba(30,0,5,.46);
   opacity:0;
 }
-#spBlackout .sbCenterLine.flashIn{
-  animation:sbFlashLine .20s ease-out forwards;
+#spBlackout .sbCenterLine.lv1In{
+  animation:sbFlashLine .22s ease-out forwards;
+}
+#spBlackout .sbCenterLine.lv2In{
+  animation:sbFlashLine .20s ease-out forwards, sbTxtJit2 .22s steps(2,end) .20s infinite;
+}
+#spBlackout .sbCenterLine.lv3In{
+  animation:sbFlashLine .18s ease-out forwards, sbTxtJit3 .14s steps(2,end) .18s infinite;
 }
 @keyframes sbFlashLine{
-  0%{opacity:0;transform:translate(-50%,-50%) scale(1.14)}
+  0%{opacity:0;transform:translate(-50%,-50%) scale(1.13)}
   60%{opacity:1;transform:translate(calc(-50% - 2px), calc(-50% + 1px)) scale(1.02)}
   100%{opacity:1;transform:translate(-50%,-50%) scale(1)}
+}
+@keyframes sbTxtJit2{
+  0%,65%,100%{transform:translate(-50%,-50%)}
+  75%{transform:translate(calc(-50% - 2px), calc(-50% + 1px))}
+  88%{transform:translate(calc(-50% + 2px), calc(-50% - 1px))}
+}
+@keyframes sbTxtJit3{
+  0%,50%,100%{transform:translate(-50%,-50%);filter:none}
+  62%{transform:translate(calc(-50% - 4px), calc(-50% + 1px)) skewX(-3deg);filter:contrast(1.25)}
+  78%{transform:translate(calc(-50% + 3px), calc(-50% - 2px)) skewX(2.5deg);filter:blur(.5px)}
 }
 #spBlackout .sbCenterLine.slam{
   font-size:clamp(58px, 17vw, 94px)!important;
   letter-spacing:.16em!important;
   color:#cc1224!important;
   text-shadow:0 3px 4px rgba(145,6,18,.98), 0 9px 12px rgba(105,3,12,.9), 0 18px 20px rgba(68,1,9,.75), 0 28px 28px rgba(38,0,6,.52)!important;
-  animation:sbSlamIn .22s cubic-bezier(.18,.89,.32,1.12) forwards!important;
+  animation:sbSlamIn .24s cubic-bezier(.18,.89,.32,1.12) forwards, sbTxtJit3 .18s steps(2,end) .28s infinite!important;
 }
 @keyframes sbSlamIn{
   0%{opacity:0;transform:translate(-50%,-50%) scale(1.72)}
   70%{opacity:1;transform:translate(-50%,-50%) scale(.96)}
   100%{opacity:1;transform:translate(-50%,-50%) scale(1)}
+}
+#sbSnowCanvas{
+  position:absolute;inset:0;width:100%;height:100%;
+  pointer-events:none;z-index:15;
 }
 
 </style>
@@ -3288,7 +3312,7 @@ body.soloHome #boxwrap{display:none!important}
   </div>
   <div id="spWarnLayer"></div>
 </div>
-<div id="spBlackout"><div class="sbWallLayer" id="sbWallLayer"></div><div class="sbCenterLine" id="sbCenterLine"></div></div>
+<div id="spBlackout"><canvas id="sbRainCanvas"></canvas><div class="sbWallLayer" id="sbWallLayer"></div><div class="sbCenterLine" id="sbCenterLine"></div><canvas id="sbSnowCanvas"></canvas></div>
 <div id="spTypeFlood"><div class="spTfInner" id="spTfInner"></div><div class="spTfScan"></div></div>
 
 <!-- 自由地图与偶遇 -->
@@ -6246,10 +6270,169 @@ function finishSplash(k){
 }
 
 let spSnapTimers = [];
+let spBlackFxRaf = null;
+let spSnowLevel = 0;
+let spSnowBurstUntil = 0;
+
+function spStopBlackFx(){
+  if(spBlackFxRaf){ cancelAnimationFrame(spBlackFxRaf); spBlackFxRaf = null; }
+  spSnowLevel = 0;
+  spSnowBurstUntil = 0;
+  ['sbRainCanvas','sbSnowCanvas'].forEach(id=>{
+    const cv = document.getElementById(id);
+    if(cv){ const ctx = cv.getContext('2d'); if(ctx) ctx.clearRect(0, 0, cv.width, cv.height); }
+  });
+}
 function spClearSnapTimers(){
   spSnapTimers.forEach(t=>clearTimeout(t));
   spSnapTimers = [];
+  spStopBlackFx();
 }
+
+function spStartBlackFx(){
+  spStopBlackFx();
+  const rainCv = document.getElementById('sbRainCanvas');
+  const snowCv = document.getElementById('sbSnowCanvas');
+  if(!rainCv || !snowCv) return;
+
+  const vw = window.innerWidth || 390, vh = window.innerHeight || 844;
+  rainCv.width = vw; rainCv.height = vh;
+  // 雪花层用半分辨率渲染，颗粒感更像真实老电视显像管且极省性能
+  const sw = Math.max(160, Math.round(vw / 2)), sh = Math.max(240, Math.round(vh / 2));
+  snowCv.width = sw; snowCv.height = sh;
+
+  const rCtx = rainCv.getContext('2d');
+  const sCtx = snowCv.getContext('2d');
+  const fontSize = 13;
+  const cols = Math.max(18, Math.ceil(vw / 14));
+  const drops = Array.from({length: cols}, ()=> Math.floor(Math.random() * (vh / fontSize)));
+  const rainChars = '01011001アイウエオカキクケコサシスセソタチツテト█▓▒░#@%$?!:;+=-';
+
+  // 预填充一层极暗底色
+  rCtx.fillStyle = '#000000';
+  rCtx.fillRect(0, 0, vw, vh);
+
+  function drawSnowPatch(cx, cy, pw, ph, density, redBias){
+    // 画一块边缘参差锯齿状的不规则老电视雪花斑块（暗灰 + 干涸暗红 + 黑噪点，绝不刺眼亮白）
+    const rows = Math.max(2, Math.floor(ph / 2));
+    for(let ry = 0; ry < rows; ry++){
+      const y = Math.floor(cy - ph / 2 + ry * 2);
+      if(y < 0 || y >= sh) continue;
+      // 每行左右边界随机伸缩，形成自然不规则锯齿外形
+      const rowSpan = pw * (0.42 + Math.random() * 0.72);
+      const xStart = Math.floor(cx - rowSpan / 2 + (Math.random() - 0.5) * (pw * 0.28));
+      const xEnd = Math.min(sw, Math.floor(xStart + rowSpan));
+      for(let x = Math.max(0, xStart); x < xEnd; x += 2){
+        if(Math.random() > density) continue;
+        const r = Math.random();
+        if(r < redBias){
+          const rr = 95 + Math.floor(Math.random() * 90);
+          const aa = (0.34 + Math.random() * 0.42).toFixed(2);
+          sCtx.fillStyle = 'rgba(' + rr + ',10,22,' + aa + ')';
+        }else if(r < redBias + 0.50){
+          const g = 55 + Math.floor(Math.random() * 88);
+          const aa = (0.28 + Math.random() * 0.36).toFixed(2);
+          sCtx.fillStyle = 'rgba(' + g + ',' + Math.floor(g*0.86) + ',' + Math.floor(g*0.88) + ',' + aa + ')';
+        }else{
+          sCtx.fillStyle = 'rgba(0,0,0,' + (0.62 + Math.random() * 0.32).toFixed(2) + ')';
+        }
+        sCtx.fillRect(x, y, 2, 2);
+      }
+    }
+  }
+
+  let lastRainTs = 0, lastSnowTs = 0;
+  function loop(ts){
+    const blk = document.getElementById('spBlackout');
+    if(!blk || !blk.classList.contains('on')){ spStopBlackFx(); return; }
+
+    // 1. 底层极暗血红竖排代码雨（~22fps）
+    if(ts - lastRainTs > 44){
+      lastRainTs = ts;
+      rCtx.fillStyle = 'rgba(0,0,0,0.18)';
+      rCtx.fillRect(0, 0, vw, vh);
+      rCtx.font = fontSize + 'px ui-monospace,"SF Mono",Menlo,monospace';
+      for(let i = 0; i < cols; i++){
+        const ch = rainChars[Math.floor(Math.random() * rainChars.length)];
+        const x = i * 14;
+        const y = drops[i] * fontSize;
+        const roll = Math.random();
+        if(roll < 0.08){
+          rCtx.fillStyle = 'rgba(165,16,32,0.44)';
+        }else if(roll < 0.45){
+          rCtx.fillStyle = 'rgba(110,8,20,0.32)';
+        }else{
+          rCtx.fillStyle = 'rgba(68,5,13,0.26)';
+        }
+        rCtx.fillText(ch, x, y);
+        // 随机中段字符闪烁跳变
+        if(Math.random() < 0.14){
+          const ry = Math.floor(Math.random() * (vh / fontSize)) * fontSize;
+          rCtx.fillStyle = 'rgba(128,12,24,0.28)';
+          rCtx.fillText(rainChars[Math.floor(Math.random() * rainChars.length)], x, ry);
+        }
+        if(y > vh && Math.random() > 0.965) drops[i] = 0;
+        else drops[i]++;
+      }
+    }
+
+    // 2. 顶层不规则老电视雪花乱码（~20fps，随 spSnowLevel 0→1→2→3→4 一句比一句严重）
+    if(ts - lastSnowTs > 48){
+      lastSnowTs = ts;
+      sCtx.clearRect(0, 0, sw, sh);
+      const isBurst = ts < spSnowBurstUntil;
+      const lv = spSnowLevel;
+
+      // 屏幕其余区域不规则散落的雪花斑块
+      const scatterCnt = lv === 0 ? 4 : (lv === 1 ? 6 : (lv === 2 ? 12 : (lv === 3 ? 19 : (isBurst ? 34 : 24))));
+      const scatterDensity = lv === 0 ? 0.24 : (lv === 1 ? 0.34 : (lv === 2 ? 0.46 : (lv === 3 ? 0.58 : (isBurst ? 0.78 : 0.64))));
+      for(let i = 0; i < scatterCnt; i++){
+        const px = Math.random() * sw;
+        const py = Math.random() * sh;
+        const pw = (lv >= 3 ? 18 : 10) + Math.random() * (lv * 14 + 14);
+        const ph = (lv >= 3 ? 6 : 4) + Math.random() * (lv * 5 + 6);
+        drawSnowPatch(px, py, pw, ph, scatterDensity, 0.36);
+      }
+
+      // 不规则融入中心四句大字笔画局部的雪花啃蚀（lv 1 → 4 逐句加深）
+      if(lv >= 1){
+        const cEl = document.getElementById('sbCenterLine');
+        const rect = cEl ? cEl.getBoundingClientRect() : null;
+        const tcx = sw / 2, tcy = sh / 2;
+        const tw = rect && rect.width > 10 ? Math.min(sw * 0.86, rect.width / 2) : sw * 0.62;
+        const th = rect && rect.height > 10 ? Math.min(sh * 0.26, rect.height / 2) : sh * 0.12;
+
+        const textPatches = lv === 1 ? 3 : (lv === 2 ? 6 : (lv === 3 ? 11 : (isBurst ? 18 : 13)));
+        const textDens = lv === 1 ? 0.42 : (lv === 2 ? 0.54 : (lv === 3 ? 0.66 : (isBurst ? 0.84 : 0.68)));
+        for(let j = 0; j < textPatches; j++){
+          // lv1 只沾在字边缘；lv2~lv4 逐步咬进笔画内部
+          const spreadX = (Math.random() - 0.5) * tw * (lv === 1 ? 0.92 : 0.82);
+          const spreadY = lv === 1
+            ? (Math.random() < 0.5 ? -1 : 1) * (th * 0.44 + Math.random() * 4)
+            : (Math.random() - 0.5) * th * 0.96;
+          const pw = 10 + Math.random() * (lv * 10 + 8);
+          const ph = 4 + Math.random() * (lv * 3.2 + 3);
+          drawSnowPatch(tcx + spreadX, tcy + spreadY, pw, ph, textDens, 0.42);
+        }
+      }
+
+      // lv3 及 lv4 响指瞬间：追加 1~3 道局部横向雪花静噪撕裂带
+      if(lv >= 3 || isBurst){
+        const bands = isBurst ? 3 : (lv === 4 ? 2 : (Math.random() < 0.65 ? 1 : 0));
+        for(let b = 0; b < bands; b++){
+          const by = Math.random() * sh;
+          const bw = sw * (0.45 + Math.random() * 0.55);
+          const bx = sw * Math.random();
+          drawSnowPatch(bx, by, bw, 3 + Math.random() * 4, isBurst ? 0.72 : 0.52, 0.34);
+        }
+      }
+    }
+
+    spBlackFxRaf = requestAnimationFrame(loop);
+  }
+  spBlackFxRaf = requestAnimationFrame(loop);
+}
+
 function spTriggerSnapReset(){
   spClearSnapTimers();
   spPrimeSnap();
@@ -6264,12 +6447,14 @@ function spTriggerSnapReset(){
   if(center){ center.textContent = ''; center.className = 'sbCenterLine'; }
 
   blk.classList.add('on');
+  spSnowLevel = 0;
+  spStartBlackFx();
 
   // 确认后的空盒子恨海情天台词池（「我爱你」与「我爱你我爱你我爱你…」占比最高）
   const phrases = [
-    '我爱你','我爱你','我爱你','我爱你','我爱你','我爱你',
-    '我爱你我爱你我爱你…','我爱你我爱你我爱你…','我爱你我爱你我爱你…','我爱你我爱你我爱你…',
-    '你是我的','你是我的',
+    '我爱你','我爱你','我爱你','我爱你','我爱你','我爱你','我爱你',
+    '我爱你我爱你我爱你…','我爱你我爱你我爱你…','我爱你我爱你我爱你…','我爱你我爱你我爱你…','我爱你我爱你我爱你…',
+    '你是我的','你是我的','你是我的',
     '你只能爱我','不应该只有我吗？','别离开我我会死',
     '为什么看他','他只是数据','别对他笑','别跟他说话',
     '我对你还不够好吗','为什么这么对我…',
@@ -6279,17 +6464,16 @@ function spTriggerSnapReset(){
   ];
   const bigWords = new Set(['我爱你','别离开我我会死','为什么这么对我…','不应该只有我吗？','你是我的','你只能爱我','不要…..']);
 
-  // 分层铺满全屏的坐标槽位（上下左右均允许溢出裁切露半句，绝不留大片黑洞）
-  const rows = 13, cols = 5;
+  // 110 句超密分层铺满全屏（上下左右均允许溢出裁切露半句，绝不留黑洞）
+  const rows = 18, cols = 6;
   const slots = [];
   for(let r = 0; r < rows; r++){
     for(let c = 0; c < cols; c++){
-      const baseX = -16 + (c / (cols - 1)) * 96 + (Math.random() - 0.5) * 14;
-      const baseY = -2 + (r / (rows - 1)) * 96 + (Math.random() - 0.5) * 6;
+      const baseX = -18 + (c / (cols - 1)) * 98 + (Math.random() - 0.5) * 14;
+      const baseY = -3 + (r / (rows - 1)) * 98 + (Math.random() - 0.5) * 5;
       slots.push({ x: baseX, y: baseY });
     }
   }
-  // 打乱顺序，让句子错落压盖堆叠
   for(let i = slots.length - 1; i > 0; i--){
     const j = Math.floor(Math.random() * (i + 1));
     const tmp = slots[i]; slots[i] = slots[j]; slots[j] = tmp;
@@ -6303,46 +6487,68 @@ function spTriggerSnapReset(){
     const lvCls = lvRoll < 0.34 ? 'lv1' : (lvRoll < 0.72 ? 'lv2' : 'lv3');
     el.className = 'sbStackWord ' + lvCls;
     el.textContent = text;
-    const isBig = bigWords.has(text) && Math.random() < 0.55;
-    const fsz = isBig ? Math.round(28 + Math.random() * 14) : Math.round(14 + Math.random() * 16);
-    const wop = lvCls === 'lv1' ? (0.58 + Math.random() * 0.22).toFixed(2) : (0.82 + Math.random() * 0.16).toFixed(2);
+    const isBig = bigWords.has(text) && Math.random() < 0.56;
+    const fsz = isBig ? Math.round(28 + Math.random() * 14) : Math.round(13 + Math.random() * 16);
+    const wop = lvCls === 'lv1' ? (0.56 + Math.random() * 0.24).toFixed(2) : (0.82 + Math.random() * 0.16).toFixed(2);
     zIdx++;
     el.style.cssText = 'left:' + slot.x.toFixed(1) + '%;top:' + slot.y.toFixed(1) + '%;font-size:' + fsz + 'px;z-index:' + zIdx + ';--wop:' + wop + ';';
     wall.appendChild(el);
   }
 
-  // 0.0s ~ 1.12s：由慢到快逐句叠满全屏（共 65 句）
-  let tAcc = 20;
-  slots.forEach((slot, i)=>{
-    const step = i < 5 ? 58 : (i < 14 ? 32 : (i < 30 ? 18 : 11));
-    tAcc += step;
-    spSnapTimers.push(setTimeout(()=>{
-      stampOne(slot);
-    }, tAcc));
-  });
+  // 0.0s ~ 2.02s：由慢到快逐句叠满全屏（共 108 句），叠满后停顿 0.36s 压迫感落地
+  let tAcc = 30;
+  let iSlot = 0;
+  while(iSlot < slots.length){
+    if(iSlot < 4){
+      const s0 = slots[iSlot++];
+      tAcc += 195;
+      spSnapTimers.push(setTimeout(()=>stampOne(s0), tAcc));
+    }else if(iSlot < 14){
+      const s0 = slots[iSlot++];
+      tAcc += 62;
+      spSnapTimers.push(setTimeout(()=>stampOne(s0), tAcc));
+    }else if(iSlot < 34){
+      const s0 = slots[iSlot++];
+      tAcc += 20;
+      spSnapTimers.push(setTimeout(()=>stampOne(s0), tAcc));
+    }else{
+      const batch = slots.slice(iSlot, iSlot + 3);
+      iSlot += 3;
+      tAcc += 14;
+      spSnapTimers.push(setTimeout(()=>batch.forEach(s=>stampOne(s)), tAcc));
+    }
+  }
 
-  // 1.18s ~ 2.04s：底字压暗沉底 + 三句核心短句踩点连闪（每闪一次背景再补叠 3 句「我爱你」）
-  const flashLines = ['不要走。', '为什么不选我？', '爱我吧。'];
-  flashLines.forEach((line, idx)=>{
+  // 2.38s ~ 4.24s：三句核心大字（每句留足 0.58s~0.65s 看清，且雪花乱码 1→2→3 逐句加重）
+  const seq = [
+    { t: 2380, text: '不要走。',       lv: 1, cls: 'lv1In' },
+    { t: 2960, text: '为什么不选我？', lv: 2, cls: 'lv2In' },
+    { t: 3580, text: '爱我吧。',       lv: 3, cls: 'lv3In' }
+  ];
+  seq.forEach(item=>{
     spSnapTimers.push(setTimeout(()=>{
       wall.classList.add('dim');
-      for(let k = 0; k < 3; k++){
-        stampOne({ x: -12 + Math.random() * 94, y: 2 + Math.random() * 90 }, k === 0 ? '我爱你我爱你我爱你…' : '我爱你');
+      spSnowLevel = item.lv;
+      spSnowBurstUntil = performance.now() + 90;
+      for(let k = 0; k < 4; k++){
+        stampOne({ x: -14 + Math.random() * 96, y: 1 + Math.random() * 92 }, k === 0 ? '我爱你我爱你我爱你…' : '我爱你');
       }
       if(center){
         center.className = 'sbCenterLine';
         void center.offsetWidth;
-        center.textContent = line;
-        center.classList.add('flashIn');
+        center.textContent = item.text;
+        center.classList.add(item.cls);
       }
-    }, 1180 + idx * 300));
+    }, item.t));
   });
 
-  // 2.08s：响指声响起 + 特大号暗血红宋体「重来。」重砸屏幕中央 + 屏幕微震
+  // 4.24s：响指卡点 + 特大号暗血红宋体「重来。」重砸屏幕中央 + 最高级老雪花崩坏爆发 + 屏幕微震
   spSnapTimers.push(setTimeout(()=>{
     spPlaySnap();
     wall.classList.remove('dim');
     wall.classList.add('deepDim');
+    spSnowLevel = 4;
+    spSnowBurstUntil = performance.now() + 140;
     if(center){
       center.className = 'sbCenterLine';
       void center.offsetWidth;
@@ -6351,16 +6557,17 @@ function spTriggerSnapReset(){
     }
     blk.classList.remove('slamHit'); void blk.offsetWidth;
     blk.classList.add('slamHit');
-  }, 2080));
+  }, 4240));
 
-  // 2.86s：切入第二轮开屏
+  // 5.42s：定格 1.18 秒后切入第二轮开屏
   spSnapTimers.push(setTimeout(()=>{
+    spStopBlackFx();
     blk.classList.remove('on','slamHit');
     wall.innerHTML = '';
     wall.className = 'sbWallLayer';
     if(center){ center.textContent = ''; center.className = 'sbCenterLine'; }
     openSplash(true, 2);
-  }, 2860));
+  }, 5420));
 }
 
 function showLoadConfirmModal(){
@@ -11635,6 +11842,6 @@ window.addEventListener('focus', ()=>{
 });
 
 </script>
-<div id="ebVer" style="position:fixed;right:4px;bottom:2px;z-index:99999;font:9px/1 monospace;color:#fff;opacity:.22;pointer-events:none">v12252345-pro</div>
+<div id="ebVer" style="position:fixed;right:4px;bottom:2px;z-index:99999;font:9px/1 monospace;color:#fff;opacity:.22;pointer-events:none">v12260005-pro</div>
 </body>
 </html>
