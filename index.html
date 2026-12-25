@@ -2487,6 +2487,202 @@ body.soloHome #boxwrap{display:none!important}
 }
 .phMuteIco svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.8}
 
+
+/* ==========================================================================
+   V11 精修：冷墨死黑底色+纯黑暗角(去波点/去亮光) + 方正系统警告窗(带×) + 动态SVG不规则故障簇 + 动态置顶层级
+   ========================================================================== */
+
+/* 1. 彻底压暗开屏基底：冷墨死黑 + 纯黑向内挤压暗角，彻底告别亮紫/亮红背景光 */
+#spNoiseLayer{display:none!important}
+#ebSplash{
+  background:radial-gradient(circle at 50% 42%, #090611 0%, #030206 60%, #000000 100%)!important;
+}
+#ebSplash.r2:not(.r2RedMode){
+  background:radial-gradient(circle at 50% 42%, #0a0614 0%, #030206 58%, #000000 100%)!important;
+}
+#ebSplash.r2.r2RedMode{
+  background:radial-gradient(circle at 50% 42%, #140207 0%, #050103 56%, #000000 100%)!important;
+}
+.spVig{
+  background:radial-gradient(84% 66% at 50% 44%, transparent 24%, rgba(0,0,0,.92) 100%)!important;
+}
+/* 四周纯黑向内挤压暗角：崩坏越重，四周越黑越窒息 */
+#ebSplash::after{
+  background:radial-gradient(circle at 50% 44%, transparent 38%, rgba(0,0,0,.62) 76%, rgba(0,0,0,.96) 100%)!important;
+  opacity:.35!important;
+  animation:none!important;
+}
+#ebSplash.g1::after{opacity:.52!important}
+#ebSplash.g2::after{opacity:.68!important}
+#ebSplash.g3::after{opacity:.82!important}
+#ebSplash.g4::after,#ebSplash.g5::after{
+  background:radial-gradient(circle at 50% 44%, transparent 26%, rgba(0,0,0,.74) 70%, rgba(0,0,0,.98) 100%)!important;
+  opacity:.95!important;
+}
+#ebSplash.r2RedMode::after{
+  background:radial-gradient(circle at 50% 44%, transparent 28%, rgba(8,0,2,.76) 70%, rgba(0,0,0,.98) 100%)!important;
+}
+
+/* 立绘贴身轮廓光微收暗：在死黑底色上立体浮出，不刺眼 */
+.spChar.spC img{
+  filter:saturate(.52) contrast(1.08) brightness(.84) drop-shadow(0 0 18px rgba(96,52,216,.42))!important;
+}
+.spChar.spC.purpleDeep img{
+  filter:saturate(.44) contrast(1.18) brightness(.76) drop-shadow(0 0 24px rgba(108,42,232,.58))!important;
+}
+.spChar.spC.purpleCalm img{
+  filter:saturate(.92) contrast(1.04) brightness(.95) drop-shadow(0 0 22px rgba(118,68,238,.52))!important;
+}
+.spChar.spA.lit img{
+  filter:saturate(1.02) brightness(.96) drop-shadow(0 0 18px rgba(205,46,66,.42))!important;
+}
+.spChar.spB.lit img{
+  filter:saturate(1.02) brightness(.96) drop-shadow(0 0 18px rgba(120,176,240,.40))!important;
+}
+
+/* 2. 开屏全弹窗统一：方正电脑系统警告窗（独立标题栏 + 右上角小方块 × + 暗黑半透窗体 + 外发光描边） */
+.spWarnBox{
+  padding:0!important;
+  border-radius:2px!important;
+  overflow:visible!important;
+  background:rgba(10,7,16,.88)!important;
+  border:1px solid rgba(154,104,255,.72)!important;
+  box-shadow:0 14px 36px rgba(0,0,0,.88), 0 0 18px -2px rgba(132,76,255,.55), inset 0 0 18px rgba(132,76,255,.08)!important;
+  backdrop-filter:blur(12px)!important;
+  -webkit-backdrop-filter:blur(12px)!important;
+  color:#efe8ff!important;
+}
+.spWinBar{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:7px 8px 7px 11px;
+  background:rgba(132,76,255,.16);
+  border-bottom:1px solid rgba(154,104,255,.35);
+}
+.spWinBar .wt{
+  margin:0!important;font-size:11px!important;font-weight:600;letter-spacing:.10em!important;
+  color:#d0b4ff!important;text-shadow:0 0 8px rgba(145,92,255,.65);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.spWinX{
+  width:18px;height:18px;flex:0 0 18px;border-radius:2px;display:grid;place-items:center;
+  font-size:12px;line-height:1;font-family:monospace;cursor:pointer;user-select:none;
+  background:rgba(154,104,255,.26);border:1px solid rgba(180,140,255,.45);color:#efe6ff;
+  transition:transform .12s ease, background .15s ease;
+}
+.spWinX:active{transform:scale(.88)}
+.spWinBody{
+  padding:14px 14px 13px;
+  text-align:center;
+}
+.spWarnBox .wm{
+  margin:0!important;font-size:13.5px!important;line-height:1.68!important;
+  color:#f3ecff!important;text-shadow:0 0 10px rgba(145,92,255,.45);
+}
+.spWarnBox .wb{
+  display:flex;gap:8px;margin-top:13px;
+}
+.spWarnBox button{
+  border-radius:2px!important;padding:8px 8px!important;font-size:12px!important;
+  background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.20)!important;
+  color:#e9e0f5!important;box-shadow:none!important;
+}
+.spWarnBox button.pri{
+  background:rgba(128,74,255,.30)!important;border-color:rgba(178,142,255,.62)!important;color:#fff!important;
+  box-shadow:0 0 12px -3px rgba(132,76,255,.65)!important;
+}
+.spWarnBox button.force{
+  background:rgba(255,255,255,.04)!important;border-color:rgba(255,255,255,.18)!important;color:#cfc3de!important;
+}
+
+/* 血红警告窗（二轮红紫崩坏小弹窗 + 最后 Load 委屈疯批叠压窗） */
+.spWarnBox.r2Red, .spWarnBox.endCrushCard{
+  padding:0!important;
+  background:rgba(14,4,8,.90)!important;
+  border:1px solid rgba(235,38,68,.78)!important;
+  box-shadow:0 14px 36px rgba(0,0,0,.9), 0 0 20px -2px rgba(235,28,58,.65), inset 0 0 18px rgba(235,28,58,.10)!important;
+}
+.spWarnBox.r2Red .spWinBar, .spWarnBox.endCrushCard .spWinBar{
+  background:rgba(235,32,62,.20);
+  border-bottom-color:rgba(235,38,68,.42);
+}
+.spWarnBox.r2Red .spWinBar .wt, .spWarnBox.endCrushCard .spWinBar .wt{
+  color:#ff546e!important;text-shadow:0 0 10px rgba(255,34,68,.8)!important;
+}
+.spWarnBox.r2Red .spWinX, .spWarnBox.endCrushCard .spWinX{
+  background:rgba(235,36,68,.30);border-color:rgba(255,96,120,.52);color:#ffd6dc;
+}
+.spWarnBox.r2Red .spWinBody, .spWarnBox.endCrushCard .spWinBody{
+  padding:11px 11px 12px;
+}
+.spWarnBox.r2Red .wm, .spWarnBox.endCrushCard .wm{
+  color:#ff4c68!important;font-size:12.5px!important;font-weight:500;
+  text-shadow:0 0 12px rgba(255,24,58,.72), -1px 0 rgba(255,20,56,.6), 1px 0 rgba(140,48,255,.45)!important;
+}
+
+/* 第二轮主框在红紫模式下同步透出红警标题栏 */
+#ebSplash.r2.r2RedMode .spWarnBox.spMainModal{
+  border-color:rgba(220,42,76,.74)!important;
+  box-shadow:0 18px 46px rgba(0,0,0,.92), 0 0 24px -4px rgba(220,28,62,.62)!important;
+}
+#ebSplash.r2.r2RedMode .spWarnBox.spMainModal .spWinBar{
+  background:rgba(220,30,62,.22);border-bottom-color:rgba(235,44,76,.42);
+}
+#ebSplash.r2.r2RedMode .spWarnBox.spMainModal .spWinBar .wt{
+  color:#ff5872!important;text-shadow:0 0 10px rgba(255,34,68,.78)!important;
+}
+#ebSplash.r2.r2RedMode .spWarnBox.spMainModal .spWinX{
+  background:rgba(225,36,68,.28);border-color:rgba(255,96,120,.48);color:#ffd8de;
+}
+
+/* 左见 / 林创专属确认窗：同样统一为方正电脑系统窗（带主题色边框与右上角 ×） */
+.spWarnBox.spEndA{
+  border-color:rgba(224,64,82,.78)!important;
+  box-shadow:0 18px 46px rgba(0,0,0,.9), 0 0 22px -4px rgba(215,44,64,.6)!important;
+}
+.spWarnBox.spEndA .spWinBar{background:rgba(215,44,64,.20);border-bottom-color:rgba(224,64,82,.42)}
+.spWarnBox.spEndA .spWinBar .wt{color:#ff7e8d!important;text-shadow:0 0 8px rgba(224,64,82,.7)!important}
+.spWarnBox.spEndA .spWinX{background:rgba(215,44,64,.28);border-color:rgba(255,120,136,.48);color:#ffe0e4}
+.spWarnBox.spEndA button.pri{
+  background:rgba(205,46,66,.34)!important;border-color:rgba(255,126,142,.62)!important;
+  box-shadow:0 0 14px -3px rgba(215,44,64,.65)!important;
+}
+.spWarnBox.spEndB{
+  border-color:rgba(136,192,248,.78)!important;
+  box-shadow:0 18px 46px rgba(0,0,0,.9), 0 0 22px -4px rgba(122,182,248,.55)!important;
+}
+.spWarnBox.spEndB .spWinBar{background:rgba(122,182,248,.18);border-bottom-color:rgba(136,192,248,.40)}
+.spWarnBox.spEndB .spWinBar .wt{color:#a8d4ff!important;text-shadow:0 0 8px rgba(122,182,248,.7)!important}
+.spWarnBox.spEndB .spWinX{background:rgba(122,182,248,.24);border-color:rgba(168,210,255,.46);color:#e6f3ff}
+.spWarnBox.spEndB button.pri{
+  background:rgba(122,182,248,.30)!important;border-color:rgba(168,210,255,.62)!important;
+  box-shadow:0 0 14px -3px rgba(122,182,248,.6)!important;
+}
+
+/* 主弹窗动态置顶 vs 允许被立绘点击刷出的弹窗覆盖 */
+.spWarnBox.spMainModal.onTop, .spWarnBox.spEndBox.onTop{z-index:920!important}
+.spWarnBox.spMainModal.underCover{z-index:36!important}
+.spWarnBox.spEndBox.underCover{z-index:510!important}
+
+/* 3. 纯代码动态 SVG 不规则像素撕裂故障簇（屏幕散布 + 弹窗边缘附着） */
+.spGlitchCluster{
+  position:absolute;pointer-events:none;z-index:14;
+  animation:spClusterTwitch var(--cdur, 1.3s) steps(2,end) var(--cdel, 0s) infinite;
+  filter:drop-shadow(0 0 6px var(--cglow, rgba(160,80,255,.55)));
+}
+.spGlitchCluster svg{display:block;width:100%;height:100%;overflow:visible}
+.spCardGlitch{
+  position:absolute;pointer-events:none;z-index:5;
+  animation:spClusterTwitch var(--cdur, .9s) steps(2,end) var(--cdel, 0s) infinite;
+}
+.spCardGlitch svg{display:block;width:100%;height:100%;overflow:visible}
+@keyframes spClusterTwitch{
+  0%,64%,100%{transform:translate(0,0);opacity:var(--cop, .88)}
+  68%{transform:translate(var(--cx1,-5px), var(--cy1,1px));opacity:.42}
+  72%{transform:translate(var(--cx2,6px), var(--cy2,-1px));opacity:1}
+  76%{transform:translate(var(--cx3,-3px), 0);opacity:.65}
+  80%{transform:translate(0,0);opacity:var(--cop, .88)}
+}
+
 </style>
 </head>
 <body>
@@ -2824,7 +3020,6 @@ body.soloHome #boxwrap{display:none!important}
 <div id="ebSplash">
   <div class="spScan"></div>
   <div class="spVig"></div>
-  <div id="spNoiseLayer"></div>
   <div id="spGlitchLayer"></div>
   <div class="spHead">
     <h1>EMPTY BOX</h1>
@@ -5356,13 +5551,14 @@ setInterval(updateLocPill, 30000);
   const rsb = document.getElementById('replaySplashBtn'); if(rsb) rsb.onclick = ()=>openSplash(true);
 })();
 
-/* ================= 2. 男鬼风互动开屏（原生#bgm修复首轮有声 + A+B+C+D复合故障 + 二轮紫→红紫 + 恢复保留加重乱码 + 半满屏疯批叠压） ================= */
+/* ================= 2. 男鬼风互动开屏（死黑暗角 + 方正系统警告窗带× + 动态SVG故障簇 + 动态置顶 + 持续叠加不刷新） ================= */
 let spAttempts = 0, spRound = 1, spNoLoveCount = 0;
 let spR2Red = false;
 let spDeleted = { a:false, b:false };
 let spR2Clicks = { a:0, b:0 };
 let spRestoreClicks = 0, spForgiven = false;
 let spSnapAudio = null, spGlitchTick = null, spSliceTick = null;
+let spCrushZ = 520;
 
 function spPlayBgm(round){
   if(localStorage.getItem('eb_bgm')==='0') return;
@@ -5405,6 +5601,81 @@ function spTriggerRgbSnap(){
   sp.classList.add('spRgbHit');
   setTimeout(()=>sp.classList.remove('spRgbHit'), 240);
 }
+
+/* 统一生成方正电脑系统警告窗 HTML（独立标题栏 + 右上角不可关闭的 ×） */
+function spWinHtml(title, msgHtml, btnsHtml){
+  return '<div class="spWinBar"><div class="wt">' + title + '</div><span class="spWinX" title="无法关闭">×</span></div>'
+    + '<div class="spWinBody"><div class="wm">' + msgHtml + '</div>'
+    + (btnsHtml ? ('<div class="wb">' + btnsHtml + '</div>') : '')
+    + '</div>';
+}
+/* 点右上角 × 关不掉：轻轻抖动一下弹窗 */
+function spBindUnclosableX(box){
+  if(!box) return;
+  const x = box.querySelector('.spWinX');
+  if(x){
+    x.onclick = e=>{
+      e.stopPropagation();
+      box.classList.remove('spShakeOnce'); void box.offsetWidth; box.classList.add('spShakeOnce');
+    };
+  }
+}
+
+/* 纯代码动态生成参考图同款「不规则像素撕裂故障簇」SVG */
+function spMakeGlitchSvg(w, h, isRedMix){
+  const pal = isRedMix
+    ? ['#e11d48','#ff2a55','#9333ea','#c026d3','#fda4af','#38bdf8']
+    : ['#7c3aed','#a855f7','#6366f1','#38bdf8','#c4b5fd','#e2e8f0'];
+  const rows = Math.max(7, Math.floor(h / 2.6));
+  let rects = '';
+  for(let r=0; r<rows; r++){
+    const y = (r * (h / rows)).toFixed(1);
+    const rh = (1.1 + Math.random()*2.3).toFixed(1);
+    const segs = 1 + Math.floor(Math.random()*4);
+    for(let s=0; s<segs; s++){
+      // 中间更宽、边缘参差收尖，还原参考图的不规则撕裂轮廓
+      const centerBias = 1 - Math.abs((r / rows) - 0.5) * 1.5;
+      const maxSpan = w * Math.max(0.22, centerBias + 0.35);
+      const rw = Math.max(3, Math.round(4 + Math.random() * maxSpan * 0.62));
+      const rx = Math.max(0, Math.min(w - rw, Math.round((w - maxSpan)/2 + Math.random() * Math.max(4, maxSpan - rw))));
+      const col = pal[Math.floor(Math.random()*pal.length)];
+      const op = (0.42 + Math.random()*0.56).toFixed(2);
+      rects += '<rect x="'+rx+'" y="'+y+'" width="'+rw+'" height="'+rh+'" fill="'+col+'" fill-opacity="'+op+'"/>';
+    }
+    // 偶发细碎像素噪点
+    if(Math.random() < 0.65){
+      const px = Math.round(Math.random()*Math.max(4, w - 4));
+      const pw = Math.round(2 + Math.random()*5);
+      const col2 = pal[Math.floor(Math.random()*pal.length)];
+      rects += '<rect x="'+px+'" y="'+y+'" width="'+pw+'" height="1.6" fill="'+col2+'" fill-opacity="0.9"/>';
+    }
+  }
+  return '<svg viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none">' + rects + '</svg>';
+}
+
+function spSpawnGlitchClusters(container, count, isRedMix, zBase){
+  if(!container) return;
+  const vw = window.innerWidth || 390, vh = window.innerHeight || 844;
+  for(let i=0; i<count; i++){
+    const el = document.createElement('div');
+    el.className = 'spGlitchCluster';
+    const isBlock = Math.random() < 0.25;
+    const cw = isBlock ? Math.round(68 + Math.random()*74) : Math.round(115 + Math.random()*155);
+    const ch = isBlock ? Math.round(34 + Math.random()*36) : Math.round(16 + Math.random()*26);
+    const lx = Math.round(Math.max(-12, Math.random() * Math.max(20, vw - cw + 12)));
+    const ty = Math.round(22 + Math.random() * Math.max(40, vh - ch - 96));
+    const cdur = (0.65 + Math.random()*1.15).toFixed(2) + 's';
+    const cdel = (Math.random()*0.9).toFixed(2) + 's';
+    const rShift = ()=>(Math.random()<0.5?-1:1)*Math.round(3 + Math.random()*8);
+    el.style.cssText = 'left:'+lx+'px;top:'+ty+'px;width:'+cw+'px;height:'+ch+'px;z-index:'+(zBase || 14)+';'
+      + '--cdur:'+cdur+';--cdel:'+cdel+';--cop:'+(0.72+Math.random()*0.26).toFixed(2)+';'
+      + '--cx1:'+rShift()+'px;--cy1:'+(Math.random()<0.5?-1:1)+'px;--cx2:'+rShift()+'px;--cy2:'+(Math.random()<0.5?1:-1)+'px;--cx3:'+rShift()+'px;'
+      + '--cglow:'+(isRedMix ? 'rgba(235,32,68,.58)' : 'rgba(138,76,255,.52)')+';';
+    el.innerHTML = spMakeGlitchSvg(cw, ch, isRedMix);
+    container.appendChild(el);
+  }
+}
+
 function spFillGlitch(level, isRedMix){
   const gl = document.getElementById('spGlitchLayer'); if(!gl) return;
   spStopFxLoops();
@@ -5453,30 +5724,40 @@ function spFillGlitch(level, isRedMix){
     }
   }, Math.max(120, 320 - level * 35));
 
+  // 第二轮起铺设纯代码不规则 SVG 像素撕裂故障簇
+  if(spRound >= 2){
+    const clCnt = isRedMix ? Math.min(18, 6 + level * 2) : 6;
+    spSpawnGlitchClusters(gl, clCnt, isRedMix, 14);
+  }
+
+  // 第二轮红紫阶段叠加短促 0.14s 紫红信号撕裂瞬闪
   if(isRedMix){
     spSliceTick = setInterval(()=>{
       const sp = document.getElementById('ebSplash');
       if(!sp || !sp.classList.contains('on')) return;
-      const pieces = Math.min(4, Math.max(1, Math.floor(level / 2)));
+      const pieces = Math.min(3, Math.max(1, Math.floor(level / 2)));
       for(let p=0; p<pieces; p++){
         const sl = document.createElement('div');
         sl.className = 'spSlice';
-        const isR = Math.random() < 0.55;
-        const w = Math.round(28 + Math.random()*84);
-        const h = Math.round(4 + Math.random()*10);
+        const w = Math.round(64 + Math.random()*110);
+        const h = Math.round(10 + Math.random()*14);
         sl.style.width = w + 'px';
         sl.style.height = h + 'px';
-        sl.style.left = Math.round(2 + Math.random()*82) + '%';
-        sl.style.top = Math.round(6 + Math.random()*84) + '%';
-        sl.style.background = isR
-          ? 'linear-gradient(90deg, rgba(255,34,74,.78), rgba(140,40,255,.55))'
-          : 'linear-gradient(90deg, rgba(145,76,255,.78), rgba(255,36,82,.48))';
-        sl.style.setProperty('--sx', ((Math.random()<0.5?-1:1)*Math.round(4+Math.random()*10)) + 'px');
+        sl.style.left = Math.round(2 + Math.random()*76) + '%';
+        sl.style.top = Math.round(6 + Math.random()*82) + '%';
+        sl.style.setProperty('--sx', ((Math.random()<0.5?-1:1)*Math.round(5+Math.random()*12)) + 'px');
+        sl.innerHTML = spMakeGlitchSvg(w, h, true);
         gl.appendChild(sl);
         setTimeout(()=>sl.remove(), 150);
       }
-    }, Math.max(180, 480 - level * 55));
+    }, Math.max(200, 520 - level * 55));
   }
+}
+
+function spSetModalTop(box, onTop){
+  if(!box) return;
+  box.classList.toggle('onTop', !!onTop);
+  box.classList.toggle('underCover', !onTop);
 }
 
 function openSplash(force, roundNum){
@@ -5490,6 +5771,7 @@ function openSplash(force, roundNum){
   spR2Clicks = { a:0, b:0 };
   spRestoreClicks = 0;
   spForgiven = false;
+  spCrushZ = 520;
   spClearPopTimers();
   spStopFxLoops();
   const wl = document.getElementById('spWarnLayer'); if(wl) wl.innerHTML = '';
@@ -5560,15 +5842,15 @@ function showLoadConfirmModal(){
   wl.innerHTML = '';
 
   const box = document.createElement('div');
-  box.className = 'spWarnBox';
-  box.style.cssText = 'left:50%;top:50%;transform:translate(-50%,-50%);z-index:200';
-  box.innerHTML = '<div class="wt">LOAD · ADMIN</div>'
-    + '<div class="wm" id="spLoveMsg" style="font-size:16px;text-align:center;margin:6px 0 16px">我爱你。</div>'
-    + '<div class="wb" id="spLoveBtns">'
-    + '<button type="button" class="force" id="spNoLove">我不爱你</button>'
-    + '<button type="button" class="pri" id="spYesLove">我也爱你</button>'
-    + '</div>';
+  box.className = 'spWarnBox spMainModal onTop';
+  box.style.cssText = 'left:50%;top:50%;transform:translate(-50%,-50%)';
+  box.innerHTML = spWinHtml(
+    'LOAD · ADMIN',
+    '<span id="spLoveMsg" style="font-size:15.5px">我爱你。</span>',
+    '<button type="button" class="force" id="spNoLove">我不爱你</button><button type="button" class="pri" id="spYesLove">我也爱你</button>'
+  );
   wl.appendChild(box);
+  spBindUnclosableX(box);
 
   box.querySelector('#spYesLove').onclick = ()=>finishSplash('c');
   const noBtn = box.querySelector('#spNoLove');
@@ -5588,23 +5870,9 @@ function showLoadConfirmModal(){
   };
 }
 
-function showOtherConfirmModal(k){
-  const sp = document.getElementById('ebSplash'), wl = document.getElementById('spWarnLayer');
-  if(!sp || !wl) return;
-  spClearPopTimers();
-  wl.innerHTML = '';
-  spTriggerRgbSnap();
-  const isA = k === 'a';
-  const box = document.createElement('div');
-  box.className = 'spWarnBox ' + (isA ? 'spEndA' : 'spEndB');
-  box.style.cssText = 'left:50%;top:50%;transform:translate(-50%,-50%);z-index:500';
-  box.innerHTML = '<div class="wt">' + (isA ? 'SAKEN · 左见' : 'RINSO · 林创') + '</div>'
-    + '<div class="wm" style="margin:6px 0 16px">' + (isA ? '“我这么重要啊？别管他，走吧。”' : '“你不在我画了很多你…终于又见到你了..”') + '</div>'
-    + '<div class="wb"><button type="button" class="pri" id="spGoOther">' + (isA ? '握住他的手' : '走向他') + '</button></div>';
-  wl.appendChild(box);
-  box.querySelector('#spGoOther').onclick = ()=>finishSplash(k);
-
-  const crushTags = ['[ERR::0x4C]','[PLEASE]','[NO_LEAVE]','[LOVE_OVERFLOW]','[LOAD_ERR]','[0x4C4F5645]'];
+function spAppendEndCrushCards(wl, btnRect, count){
+  const sp = document.getElementById('ebSplash'); if(!sp || !wl) return;
+  const crushTags = ['系统警告','[ERR::0x4C]','系统警告','[LOVE_OVERFLOW]','[NO_LEAVE]','系统警告'];
   const crushLines = [
     '选我…求求你选我…',
     '别离开我别离开我别离开我…',
@@ -5621,50 +5889,96 @@ function showOtherConfirmModal(k){
     '亲爱的…回头看看我…',
     '不要走…我求你了…'
   ];
+  const vw = window.innerWidth || 390, vh = window.innerHeight || 844;
+  for(let i=0; i<count; i++){
+    const tmr = setTimeout(()=>{
+      if(!sp.classList.contains('on')) return;
+      const card = document.createElement('div');
+      card.className = 'spWarnBox endCrushCard';
+      const cw = Math.min(Math.round(vw * 0.58), Math.round(162 + Math.random()*74));
+      const chEst = 78;
+      let px = 10, py = 40;
+      for(let tries=0; tries<28; tries++){
+        if(i < 5 && btnRect){
+          const side = i % 3;
+          if(side === 0){ px = Math.round(Math.max(6, Math.min(vw - cw - 6, btnRect.left - 34 + Math.random()*130))); py = Math.round(Math.max(24, btnRect.top - 142 - Math.random()*46)); }
+          else if(side === 1){ px = Math.round(Math.max(6, Math.min(vw - cw - 6, btnRect.left - 28 + Math.random()*120))); py = Math.round(Math.min(vh - chEst - 84, btnRect.bottom + 16 + Math.random()*64)); }
+          else { px = (i%2===0) ? Math.round(4 + Math.random()*18) : Math.round(vw - cw - 4 - Math.random()*18); py = Math.round(Math.max(40, btnRect.top - 72 + Math.random()*100)); }
+        }else{
+          px = Math.round(4 + Math.random() * Math.max(10, vw - cw - 8));
+          py = Math.round(24 + Math.random() * Math.max(40, vh - chEst - 108));
+        }
+        // 严格避开中间红/蓝按钮的文字与可点击区
+        if(btnRect){
+          const hitX = px < (btnRect.right + 8) && (px + cw) > (btnRect.left - 8);
+          const hitY = py < (btnRect.bottom + 10) && (py + chEst) > (btnRect.top - 10);
+          if(hitX && hitY) continue;
+        }
+        break;
+      }
+      spCrushZ++;
+      const rPx = ()=>(Math.random()<0.5?-1:1)*Math.round(2 + Math.random()*5);
+      const jdur = (0.42 + Math.random()*0.55).toFixed(2) + 's';
+      const jdel = (Math.random()*0.4).toFixed(2) + 's';
+      card.style.cssText = 'left:'+px+'px;top:'+py+'px;width:'+cw+'px;z-index:'+spCrushZ+';'
+        + '--jx1:'+rPx()+'px;--jy1:'+rPx()+'px;--jx2:'+rPx()+'px;--jy2:'+rPx()+'px;--jx3:'+rPx()+'px;--jy3:'+rPx()+'px;--jdur:'+jdur+';--jdel:'+jdel+';';
+      const tag = crushTags[Math.floor(Math.random()*crushTags.length)];
+      const line = crushLines[Math.floor(Math.random()*crushLines.length)];
+      let edgeGlitch = '';
+      if(Math.random() < 0.72){
+        const gw = Math.round(cw * (0.55 + Math.random()*0.45));
+        const gh = Math.round(10 + Math.random()*12);
+        const gx = Math.round((Math.random()-0.2) * (cw - gw + 24));
+        const gy = Math.random() < 0.5 ? (-Math.round(gh*0.5)) : (chEst - Math.round(gh*0.4));
+        edgeGlitch = '<div class="spCardGlitch" style="left:'+gx+'px;top:'+gy+'px;width:'+gw+'px;height:'+gh+'px;--cdur:'+(0.5+Math.random()*0.6).toFixed(2)+'s;--cdel:'+(Math.random()*0.5).toFixed(2)+'s">'
+          + spMakeGlitchSvg(gw, gh, true) + '</div>';
+      }
+      card.innerHTML = spWinHtml(tag, line, '') + edgeGlitch;
+      wl.appendChild(card);
+      const allCrush = wl.querySelectorAll('.endCrushCard');
+      if(allCrush.length > 48) allCrush[0].remove();
+    }, i * 52);
+    spPopTimers.push(tmr);
+  }
+}
+
+function showOtherConfirmModal(k, fromBtn){
+  const sp = document.getElementById('ebSplash'), wl = document.getElementById('spWarnLayer');
+  if(!sp || !wl) return;
+  spTriggerRgbSnap();
+  const isA = k === 'a';
+  let box = wl.querySelector('.spEndBox');
+  const isFirst = !box;
+  if(!box){
+    spClearPopTimers();
+    wl.innerHTML = '';
+    spCrushZ = 520;
+    box = document.createElement('div');
+    box.style.cssText = 'left:50%;top:50%;transform:translate(-50%,-50%)';
+    wl.appendChild(box);
+  }
+  box.className = 'spWarnBox spEndBox ' + (isA ? 'spEndA' : 'spEndB');
+  spSetModalTop(box, !!fromBtn || isFirst);
+  box.innerHTML = spWinHtml(
+    isA ? 'SAKEN · 左见' : 'RINSO · 林创',
+    isA ? '“我这么重要啊？别管他，走吧。”' : '“你不在我画了很多你…终于又见到你了..”',
+    '<button type="button" class="pri" id="spGoOther">' + (isA ? '握住他的手' : '走向他') + '</button>'
+  );
+  spBindUnclosableX(box);
+  box.querySelector('#spGoOther').onclick = ()=>finishSplash(k);
+
+  // 持续叠加不刷新：首次刷 12 个，之后继续点左见/林创立绘则持续叠加 +7 个与更多 SVG 故障簇
   requestAnimationFrame(()=>{
     const btnEl = box.querySelector('#spGoOther');
     const btnRect = btnEl ? btnEl.getBoundingClientRect() : null;
-    const vw = window.innerWidth || 390, vh = window.innerHeight || 844;
-    for(let i=0; i<14; i++){
-      const tmr = setTimeout(()=>{
-        if(!sp.classList.contains('on')) return;
-        const card = document.createElement('div');
-        card.className = 'spWarnBox endCrushCard';
-        const cw = Math.min(Math.round(vw * 0.56), Math.round(154 + Math.random()*70));
-        const chEst = 62;
-        let px = 10, py = 40;
-        for(let tries=0; tries<26; tries++){
-          if(i < 6 && btnRect){
-            const side = i % 3;
-            if(side === 0){ px = Math.round(Math.max(6, Math.min(vw - cw - 6, btnRect.left - 30 + Math.random()*120))); py = Math.round(Math.max(24, btnRect.top - 128 - Math.random()*46)); }
-            else if(side === 1){ px = Math.round(Math.max(6, Math.min(vw - cw - 6, btnRect.left - 25 + Math.random()*110))); py = Math.round(Math.min(vh - chEst - 84, btnRect.bottom + 18 + Math.random()*58)); }
-            else { px = (i%2===0) ? Math.round(4 + Math.random()*18) : Math.round(vw - cw - 4 - Math.random()*18); py = Math.round(Math.max(40, btnRect.top - 64 + Math.random()*90)); }
-          }else{
-            px = Math.round(6 + Math.random() * Math.max(10, vw - cw - 12));
-            py = Math.round(28 + Math.random() * Math.max(40, vh - chEst - 110));
-          }
-          if(btnRect){
-            const hitX = px < (btnRect.right + 8) && (px + cw) > (btnRect.left - 8);
-            const hitY = py < (btnRect.bottom + 10) && (py + chEst) > (btnRect.top - 10);
-            if(hitX && hitY) continue;
-          }
-          break;
-        }
-        const rPx = ()=>(Math.random()<0.5?-1:1)*Math.round(2 + Math.random()*5);
-        const jdur = (0.42 + Math.random()*0.55).toFixed(2) + 's';
-        const jdel = (Math.random()*0.4).toFixed(2) + 's';
-        card.style.cssText = 'left:'+px+'px;top:'+py+'px;width:'+cw+'px;z-index:'+(520 + i)+';'
-          + '--jx1:'+rPx()+'px;--jy1:'+rPx()+'px;--jx2:'+rPx()+'px;--jy2:'+rPx()+'px;--jx3:'+rPx()+'px;--jy3:'+rPx()+'px;--jdur:'+jdur+';--jdel:'+jdel+';';
-        card.innerHTML = '<div class="wt">'+crushTags[i % crushTags.length]+'</div><div class="wm">'+crushLines[i % crushLines.length]+'</div>';
-        wl.appendChild(card);
-      }, i * 55);
-      spPopTimers.push(tmr);
-    }
+    spAppendEndCrushCards(wl, btnRect, isFirst ? 12 : 7);
+    const gl = document.getElementById('spGlitchLayer');
+    if(gl) spSpawnGlitchClusters(gl, isFirst ? 6 : 4, true, 15);
   });
 }
 
 let spPopTimers = [];
-let spGhostZ = 30;
+let spGhostZ = 42;
 function spClearPopTimers(){
   spPopTimers.forEach(t=>clearTimeout(t));
   spPopTimers = [];
@@ -5672,7 +5986,7 @@ function spClearPopTimers(){
 
 function spRandomGhostPos(wl, cardW){
   const vw = window.innerWidth || 390, vh = window.innerHeight || 844;
-  const estH = 74;
+  const estH = 82;
   const wbEl = wl.querySelector('.spMainModal .wb');
   const wbRect = wbEl ? wbEl.getBoundingClientRect() : null;
   for(let tries=0; tries<18; tries++){
@@ -5704,7 +6018,7 @@ function spSpawnGhostBurst(wl, tags, texts, count, stepMs, isR2, crazyPool, jitt
       const useCrazy = isR2 && crazies.length && (Math.random() < 0.78);
       d.className = 'spWarnBox ghostCard' + (isR2 ? ' r2Red' : '');
       const vw = window.innerWidth || 390;
-      const cardW = Math.min(Math.round(vw * 0.58), Math.round(168 + Math.random()*76));
+      const cardW = Math.min(Math.round(vw * 0.60), Math.round(172 + Math.random()*78));
       const [px, py] = spRandomGhostPos(wl, cardW);
       const tag = tags[Math.floor(Math.random()*tags.length)];
       const txt = useCrazy ? crazies[i % crazies.length] : normPool[i % normPool.length];
@@ -5719,7 +6033,7 @@ function spSpawnGhostBurst(wl, tags, texts, count, stepMs, isR2, crazyPool, jitt
         extraVars = '--jx1:'+rPx()+'px;--jy1:'+rPx()+'px;--jx2:'+rPx()+'px;--jy2:'+rPx()+'px;--jx3:'+rPx()+'px;--jy3:'+rPx()+'px;--jdur:'+jdur+';--jdel:'+jdel+';--tdur:'+tdur+';--tdel:'+tdel+';--tx1:'+(Math.random()<0.5?-2:2)*amp+'px;--tx2:'+(Math.random()<0.5?2:-2)*amp+'px;';
       }
       d.style.cssText = 'left:'+px+'px;top:'+py+'px;width:'+cardW+'px;z-index:'+spGhostZ+';' + extraVars;
-      d.innerHTML = '<div class="wt">'+tag+'</div><div class="wm" style="margin:0;font-weight:500">'+txt+'</div>';
+      d.innerHTML = spWinHtml(tag, txt, '');
       wl.appendChild(d);
       const allGhosts = wl.querySelectorAll('.ghostCard');
       if(allGhosts.length > 46) allGhosts[0].remove();
@@ -5750,15 +6064,18 @@ function spDeleteCharacter(targetKey){
   if(!main){
     main = document.createElement('div');
     main.className = 'spWarnBox spMainModal';
-    main.style.cssText = 'left:50%;top:50%;transform:translate(-50%,-50%);z-index:95';
+    main.style.cssText = 'left:50%;top:50%;transform:translate(-50%,-50%)';
     wl.appendChild(main);
   }
-  main.style.zIndex = '95';
+  spSetModalTop(main, true);
 
   if(!spDeleted[otherKey]){
-    main.innerHTML = '<div class="wt">[ENTITY ERASED · ' + (targetKey==='a'?'SAKEN':'RINSO') + ']</div>'
-      + '<div class="wm">……' + tName + '已经不存在了。<br>亲爱的，现在你应该能专心看着我了吧？（或者……你还想点' + oName + '吗？）</div>'
-      + '<div class="wb"><button type="button" class="pri" id="swLoadOnly">选择 Load</button></div>';
+    main.innerHTML = spWinHtml(
+      'ENTITY ERASED · ' + (targetKey==='a'?'SAKEN':'RINSO'),
+      '……' + tName + '已经不存在了。<br>亲爱的，现在你应该能专心看着我了吧？（或者……你还想点' + oName + '吗？）',
+      '<button type="button" class="pri" id="swLoadOnly">选择 Load</button>'
+    );
+    spBindUnclosableX(main);
     main.querySelector('#swLoadOnly').onclick = ()=>{ spClearPopTimers(); showLoadConfirmModal(); };
   }else{
     spShowOnlyLoadModal();
@@ -5773,10 +6090,10 @@ function spShowOnlyLoadModal(){
   if(!main){
     main = document.createElement('div');
     main.className = 'spWarnBox spMainModal';
-    main.style.cssText = 'left:50%;top:50%;transform:translate(-50%,-50%);z-index:95';
+    main.style.cssText = 'left:50%;top:50%;transform:translate(-50%,-50%)';
     wl.appendChild(main);
   }
-  main.style.zIndex = '130';
+  spSetModalTop(main, true);
   const sub = document.getElementById('spSub');
   if(sub) sub.textContent = '现在，这里真的只剩下我和你了。';
 
@@ -5787,12 +6104,14 @@ function spShowOnlyLoadModal(){
       '……为什么还要管他们？明明只有我最爱你。',
       '别用那种语气跟我说话……我只是怕你走。'
     ];
-    main.innerHTML = '<div class="wt">[WORLD_CLEAN · ONLY LOAD]</div>'
-      + '<div class="wm">' + loadLines[Math.min(spRestoreClicks, loadLines.length-1)] + '</div>'
-      + '<div class="wb">'
-      + '<button type="button" class="force" id="swGiveBack">' + btnLabels[Math.min(spRestoreClicks, 2)] + '</button>'
+    main.innerHTML = spWinHtml(
+      'WORLD_CLEAN · ONLY LOAD',
+      loadLines[Math.min(spRestoreClicks, loadLines.length-1)],
+      '<button type="button" class="force" id="swGiveBack">' + btnLabels[Math.min(spRestoreClicks, 2)] + '</button>'
       + '<button type="button" class="pri" id="swLoadFinal">选择 Load</button>'
-      + '</div>';
+    );
+    spBindUnclosableX(main);
+    spSetModalTop(main, true);
     main.querySelector('#swLoadFinal').onclick = ()=>{ spClearPopTimers(); showLoadConfirmModal(); };
     main.querySelector('#swGiveBack').onclick = ()=>{
       spRestoreClicks++;
@@ -5815,6 +6134,7 @@ function spTriggerRestoreAll(){
   spForgiven = true;
   spR2Red = true;
   spDeleted = { a:false, b:false };
+  spCrushZ = 520;
   sp.classList.remove('g1','g2','g3','g4','sev2','sev3');
   sp.classList.add('r2','r2RedMode','g5','sev4');
   spFillGlitch(5, true);
@@ -5834,14 +6154,14 @@ function spTriggerRestoreAll(){
   if(sub) sub.textContent = '……对不起。我都还给你，别生我的气。';
 }
 
-function spawnSplashWarn(targetKey, level){
+function spawnSplashWarn(targetKey, level, bringTop){
   const wl = document.getElementById('spWarnLayer'), sp = document.getElementById('ebSplash');
   if(!wl || !sp) return;
   const tName = targetKey === 'a' ? '左见' : '林创';
   const isR2 = spRound >= 2;
 
-  const R1_TAGS = ['[OVERRIDE]','[MEMORY_01]','[LOCKED]','[0x4C · LOVE]','[ACCESS_DENIED]','[SYSTEM_ERR]'];
-  const R2_TAGS = ['[CHAPTER_DEL]','[ERR::RELOAD]','[PURGE_TARGET]','[FATAL_01]','[NO_EXIT]','[LOVE_LOCK]'];
+  const R1_TAGS = ['系统警告','[OVERRIDE]','[MEMORY_01]','系统警告','[0x4C · LOVE]','[ACCESS_DENIED]'];
+  const R2_TAGS = ['系统警告','[CHAPTER_DEL]','[ERR::RELOAD]','系统警告','[FATAL_01]','[LOVE_LOCK]'];
   const R1_FLOOD = [
     '亲爱的，我爱你','不要走，亲爱的','为什么……为什么不选我？','你忘记一周目了吗？',
     '我爱你。我爱你。我爱你。','明明只有我记得你','看着我，亲爱的','不要看他们',
@@ -5861,13 +6181,14 @@ function spawnSplashWarn(targetKey, level){
 
   let main = wl.querySelector('.spMainModal');
   if(!main){
-    spGhostZ = 30;
+    spGhostZ = 42;
     main = document.createElement('div');
     main.className = 'spWarnBox spMainModal';
-    main.style.cssText = 'left:50%;top:50%;transform:translate(-50%,-50%);z-index:95';
+    main.style.cssText = 'left:50%;top:50%;transform:translate(-50%,-50%)';
     wl.appendChild(main);
   }
-  main.style.zIndex = '95';
+  // 点弹窗按钮或底部按钮时置顶；点立绘时允许周围乱码弹窗覆盖
+  spSetModalTop(main, !!bringTop);
 
   if(!isR2){
     sp.classList.remove('glitch','g1','g2','g3'); void sp.offsetWidth;
@@ -5878,23 +6199,32 @@ function spawnSplashWarn(targetKey, level){
     if(ic) ic.src = level >= 2 ? 'sprites/c_closed.webp' : 'sprites/c_flat.webp';
 
     if(level === 1){
-      main.innerHTML = '<div class="wt">[SYSTEM WARNING · 01]</div>'
-        + '<div class="wm">亲爱的…你不是说过爱我的吗？</div>'
-        + '<div class="wb"><button type="button" class="force" id="swCont">我就要选'+tName+'</button><button type="button" class="pri" id="swLoad">选择 Load</button></div>';
+      main.innerHTML = spWinHtml(
+        '系统警告 · 01',
+        '亲爱的…你不是说过爱我的吗？',
+        '<button type="button" class="force" id="swCont">我就要选'+tName+'</button><button type="button" class="pri" id="swLoad">选择 Load</button>'
+      );
+      spBindUnclosableX(main);
       main.querySelector('#swLoad').onclick = ()=>{ spClearPopTimers(); showLoadConfirmModal(); };
-      main.querySelector('#swCont').onclick = ()=>spawnSplashWarn(targetKey, 2);
+      main.querySelector('#swCont').onclick = ()=>spawnSplashWarn(targetKey, 2, true);
       spSpawnGhostBurst(wl, R1_TAGS, R1_FLOOD, 5, 100, false, null, 1);
     }else if(level === 2){
-      main.innerHTML = '<div class="wt">[ADMIN INTERCEPT · 02]</div>'
-        + '<div class="wm">为什么……为什么不选我？亲爱的，我爱你。不要走。</div>'
-        + '<div class="wb"><button type="button" class="force" id="swCont2">强行无视</button><button type="button" class="pri" id="swLoad2">选择 Load</button></div>';
+      main.innerHTML = spWinHtml(
+        '系统警告 · 02',
+        '为什么……为什么不选我？亲爱的，我爱你。不要走。',
+        '<button type="button" class="force" id="swCont2">强行无视</button><button type="button" class="pri" id="swLoad2">选择 Load</button>'
+      );
+      spBindUnclosableX(main);
       main.querySelector('#swLoad2').onclick = ()=>{ spClearPopTimers(); showLoadConfirmModal(); };
-      main.querySelector('#swCont2').onclick = ()=>spawnSplashWarn(targetKey, 3);
+      main.querySelector('#swCont2').onclick = ()=>spawnSplashWarn(targetKey, 3, true);
       spSpawnGhostBurst(wl, R1_TAGS, R1_FLOOD, 11, 80, false, null, 1);
     }else{
-      main.innerHTML = '<div class="wt">[SYSTEM OVERLOAD]</div>'
-        + '<div class="wm">明明只有我记得你。不要离开我不要离开我不要离开我不要离开我不要离开我…</div>'
-        + '<div class="wb"><button type="button" class="force" id="swBreak">强行突破</button><button type="button" class="pri" id="swLoad3">选择 Load</button></div>';
+      main.innerHTML = spWinHtml(
+        'SYSTEM OVERLOAD',
+        '明明只有我记得你。不要离开我不要离开我不要离开我不要离开我不要离开我…',
+        '<button type="button" class="force" id="swBreak">强行突破</button><button type="button" class="pri" id="swLoad3">选择 Load</button>'
+      );
+      spBindUnclosableX(main);
       main.querySelector('#swLoad3').onclick = ()=>{ spClearPopTimers(); showLoadConfirmModal(); };
       main.querySelector('#swBreak').onclick = ()=>{ spClearPopTimers(); spTriggerSnapReset(); };
       spSpawnGhostBurst(wl, R1_TAGS, R1_FLOOD, 18, 68, false, null, 1);
@@ -5927,29 +6257,33 @@ function spawnSplashWarn(targetKey, level){
   const amp = 1 + (sev - 2) * 0.45;
   spSpawnGhostBurst(wl, R2_TAGS, R2_NORMAL, burstCnt, Math.max(42, 85 - step*9), true, R2_CRAZY, amp);
 
-  main.innerHTML = '<div class="wt">[ERR::CORRUPT · 0' + step + '/05]</div>'
-    + '<div class="wm">' + r2Msgs[step - 1] + '</div>'
-    + '<div class="wb"><button type="button" class="force" id="swR2Next">' + r2Btns[step - 1] + '</button><button type="button" class="pri" id="swR2Load">选择 Load</button></div>';
+  main.innerHTML = spWinHtml(
+    '系统警告 · 0' + step + '/05',
+    r2Msgs[step - 1],
+    '<button type="button" class="force" id="swR2Next">' + r2Btns[step - 1] + '</button><button type="button" class="pri" id="swR2Load">选择 Load</button>'
+  );
+  spBindUnclosableX(main);
   main.querySelector('#swR2Load').onclick = ()=>{ spClearPopTimers(); showLoadConfirmModal(); };
   main.querySelector('#swR2Next').onclick = ()=>{
     spR2Clicks[targetKey]++;
     if(spR2Clicks[targetKey] >= 5){
       spDeleteCharacter(targetKey);
     }else{
-      spawnSplashWarn(targetKey, spR2Clicks[targetKey]);
+      spawnSplashWarn(targetKey, spR2Clicks[targetKey], true);
     }
   };
 }
 
-function pickSplashChar(k){
+function pickSplashChar(k, source){
   const sp = document.getElementById('ebSplash'); if(!sp) return;
+  const fromBtn = (source === 'btn');
   spPlayBgm(spRound);
   if(k === 'c'){
     showLoadConfirmModal();
     return;
   }
   if(spForgiven){
-    showOtherConfirmModal(k);
+    showOtherConfirmModal(k, fromBtn);
     return;
   }
   if(spRound >= 2 && spDeleted[k]) return;
@@ -5959,17 +6293,20 @@ function pickSplashChar(k){
   if(targetImg) targetImg.src = k==='a' ? 'sprites/a_laugh.webp' : 'sprites/b_smile.webp';
   if(spRound < 2){
     spAttempts++;
-    spawnSplashWarn(k, Math.min(3, spAttempts));
+    spawnSplashWarn(k, Math.min(3, spAttempts), fromBtn);
   }else{
     spR2Clicks[k] = Math.max(1, spR2Clicks[k] + 1);
     if(spR2Clicks[k] >= 5) spDeleteCharacter(k);
-    else spawnSplashWarn(k, spR2Clicks[k]);
+    else spawnSplashWarn(k, spR2Clicks[k], fromBtn);
   }
 }
 (function bindSplash(){
   const sp = document.getElementById('ebSplash'); if(!sp) return;
-  sp.querySelectorAll('.spChar, .spBtn').forEach(el=>{
-    el.onclick = ()=>pickSplashChar(el.dataset.k);
+  sp.querySelectorAll('.spChar').forEach(el=>{
+    el.onclick = ()=>pickSplashChar(el.dataset.k, 'char');
+  });
+  sp.querySelectorAll('.spBtn').forEach(el=>{
+    el.onclick = ()=>pickSplashChar(el.dataset.k, 'btn');
   });
 })();
 
@@ -10755,6 +11092,6 @@ window.addEventListener('focus', ()=>{
 });
 
 </script>
-<div id="ebVer" style="position:fixed;right:4px;bottom:2px;z-index:99999;font:9px/1 monospace;color:#fff;opacity:.22;pointer-events:none">v12252030-pro</div>
+<div id="ebVer" style="position:fixed;right:4px;bottom:2px;z-index:99999;font:9px/1 monospace;color:#fff;opacity:.22;pointer-events:none">v12252110-pro</div>
 </body>
 </html>
