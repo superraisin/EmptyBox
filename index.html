@@ -2949,6 +2949,7 @@ body.soloHome #boxwrap{display:none!important}
 #spBlackout .sbCenterLine.lv2In{
   font-size:clamp(54px, 15.5vw, 88px);
   letter-spacing:.05em;
+  padding-left:.6em;
   color:#d0182a;
   animation:sbFlashLine .20s ease-out forwards, sbGhostShift2 .20s steps(2,end) .20s infinite;
 }
@@ -2980,6 +2981,7 @@ body.soloHome #boxwrap{display:none!important}
 #spBlackout .sbCenterLine.slam{
   font-size:clamp(112px, 34vw, 192px)!important;
   letter-spacing:.08em!important;
+  padding-left:.85em!important;
   color:#cc1224!important;
   text-shadow:
     -7px 0 0 rgba(195,12,32,.82),
@@ -2989,6 +2991,25 @@ body.soloHome #boxwrap{display:none!important}
     0 6px 16px rgba(0,0,0,.96),
     0 0 32px rgba(155,6,22,.76)!important;
   animation:sbSlamIn .24s cubic-bezier(.18,.89,.32,1.12) forwards, sbGhostShift3 .16s steps(2,end) .28s infinite!important;
+}
+/* 主弹窗居中干净入场（直接选 Load 无错位卡顿）+ 选过别人后的多方向错位卡顿特效 */
+.spWarnBox.spMainModal, .spWarnBox.spEndBox{
+  animation:spCenterCleanIn .2s cubic-bezier(.22,1,.36,1) both;
+}
+@keyframes spCenterCleanIn{
+  from{opacity:0;transform:translate(-50%, calc(-50% + 10px)) scale(.97)}
+  to{opacity:1;transform:translate(-50%, -50%) scale(1)}
+}
+.spWarnBox.spMainModal.spGlitchJolt, .spWarnBox.spEndBox.spGlitchJolt{
+  animation:spModalJolt .20s steps(2,end) 1 both!important;
+}
+#ebSplash.r2 .spWarnBox.spMainModal.spGlitchJolt{
+  animation:spModalJolt .20s steps(2,end) 1 both, spMainGlitch 2.2s steps(2,end) .22s infinite!important;
+}
+@keyframes spModalJolt{
+  0%{opacity:.92;transform:translate(calc(-50% + var(--jx, 26px)), calc(-50% + var(--jy, 22px)))}
+  55%{opacity:1;transform:translate(calc(-50% + var(--jx2, 10px)), calc(-50% + var(--jy2, 8px)))}
+  100%{opacity:1;transform:translate(-50%, -50%)}
 }
 @keyframes sbSlamIn{
   0%{opacity:0;transform:translate(-50%,-50%) scale(1.62)}
@@ -6294,6 +6315,36 @@ function spSetModalTop(box, onTop){
   box.classList.toggle('onTop', !!onTop);
   box.classList.toggle('underCover', !onTop);
 }
+let spLastJoltIdx = -1;
+const SP_JOLT_DIRS = [
+  [-28, -24], [28, -24], [-28, 24], [30, 24],
+  [-36, 4], [36, -4], [-6, -30], [6, 30]
+];
+function spTriggerModalJolt(box){
+  if(!box) return;
+  let idx = Math.floor(Math.random() * SP_JOLT_DIRS.length);
+  if(idx === spLastJoltIdx) idx = (idx + 1 + Math.floor(Math.random() * (SP_JOLT_DIRS.length - 1))) % SP_JOLT_DIRS.length;
+  spLastJoltIdx = idx;
+  const [dx, dy] = SP_JOLT_DIRS[idx];
+  box.style.setProperty('--jx', dx + 'px');
+  box.style.setProperty('--jy', dy + 'px');
+  box.style.setProperty('--jx2', Math.round(dx * 0.35) + 'px');
+  box.style.setProperty('--jy2', Math.round(dy * 0.35) + 'px');
+  box.classList.remove('spGlitchJolt');
+  void box.offsetWidth;
+  box.classList.add('spGlitchJolt');
+}
+function spClearLoadFaceGlitch(){
+  const gl = document.getElementById('spGlitchLayer');
+  if(!gl) return;
+  const vw = window.innerWidth || 390, vh = window.innerHeight || 844;
+  Array.from(gl.children).forEach(el=>{
+    const r = el.getBoundingClientRect();
+    if(r.width > 0 && r.height > 0 && spHitsLoadFacePx(r.left, r.top, r.width, r.height, vw, vh)){
+      el.remove();
+    }
+  });
+}
 
 function openSplash(force, roundNum){
   const el = document.getElementById('ebSplash'); if(!el) return;
@@ -6661,16 +6712,17 @@ function showLoadConfirmModal(){
   const sp = document.getElementById('ebSplash'), wl = document.getElementById('spWarnLayer');
   if(!sp || !wl) return;
   spClearPopTimers();
-  spStopFxLoops();
   spNoLoveCount = 0;
   spPickedLoad = true;
 
   // 记录进入确认框前的乱码状态与颜色（第一轮纯紫；二轮点过别人或背叛删人后为暗红紫）
   let prevLv = 0;
   for(let lv = 5; lv >= 1; lv--){ if(sp.classList.contains('g' + lv)){ prevLv = lv; break; } }
-  const hadOther = (spRound >= 2) || (spAttempts > 0) || (prevLv > 0) || (spBetrayDelCount > 0);
+  const gl = document.getElementById('spGlitchLayer');
+  const hasExistingGlitch = !!(gl && gl.children.length > 0);
+  const hadOther = (spRound >= 2) || (spAttempts > 0) || (prevLv > 0) || (spBetrayDelCount > 0) || hasExistingGlitch;
   const keepRed = (spBetrayDelCount > 0) || ((spRound >= 2) && (spR2Red || sp.classList.contains('r2RedMode')));
-  let curLoadLv = hadOther ? Math.max(1, prevLv - 1) : 0;
+  let curLoadLv = hadOther ? Math.max(1, prevLv || 2) : 0;
 
   sp.classList.remove('g1','g2','g3','g4','g5','r2','r2RedMode','glitch','sev2','sev3','sev4','sev5','spShakeMild');
   const ic = document.getElementById('spImgC'), spC = sp.querySelector('.spC');
@@ -6688,8 +6740,9 @@ function showLoadConfirmModal(){
   );
   wl.appendChild(box);
   spBindUnclosableX(box);
+  if(hadOther) spTriggerModalJolt(box);
 
-  let loadGlitchInit = false;
+  let loadGlitchInit = hasExistingGlitch;
   function applyLoadGlitch(lv, isAppend){
     sp.classList.remove('g1','g2','g3','g4','g5','r2','r2RedMode','spShakeMild');
     if(lv <= 0){
@@ -6701,9 +6754,16 @@ function showLoadConfirmModal(){
     if(spRound >= 2 || keepRed) sp.classList.add('r2');
     if(keepRed) sp.classList.add('r2RedMode');
     sp.classList.add('g' + clamped, 'spShakeMild');
+    if(!isAppend && hasExistingGlitch){
+      // 延续现有乱码不重刷，只清理挡住 Load 脸的区域
+      spClearLoadFaceGlitch();
+      loadGlitchInit = true;
+      return;
+    }
     const doAppend = !!(isAppend && loadGlitchInit);
     loadGlitchInit = true;
     spFillGlitch(clamped, keepRed, true, doAppend);
+    spClearLoadFaceGlitch();
   }
   applyLoadGlitch(curLoadLv, false);
 
@@ -6717,7 +6777,11 @@ function showLoadConfirmModal(){
   ];
   noBtn.onclick = ()=>{
     spNoLoveCount++;
-    box.classList.remove('spShakeOnce'); void box.offsetWidth; box.classList.add('spShakeOnce');
+    if(hadOther){
+      spTriggerModalJolt(box);
+    }else{
+      box.classList.remove('spShakeOnce'); void box.offsetWidth; box.classList.add('spShakeOnce');
+    }
     if(msgEl) msgEl.textContent = lines[Math.min(spNoLoveCount - 1, lines.length - 1)];
     curLoadLv = Math.min(4, curLoadLv + 1);
     applyLoadGlitch(curLoadLv, true);
@@ -6822,6 +6886,7 @@ function showOtherConfirmModal(k, fromBtn){
     '<button type="button" class="pri" id="spGoOther">' + (isA ? '握住他的手' : '走向他') + '</button>'
   );
   spBindUnclosableX(box);
+  spTriggerModalJolt(box);
   box.querySelector('#spGoOther').onclick = ()=>finishSplash(k);
 
   // 持续叠加不刷新：首次刷 12 个，之后继续点左见/林创立绘则持续叠加 +7 个与更多 SVG 故障簇
@@ -6932,6 +6997,7 @@ function spDeleteCharacter(targetKey){
       '<button type="button" class="pri" id="swLoadOnly">选择 Load</button>'
     );
     spBindUnclosableX(main);
+    spTriggerModalJolt(main);
     main.querySelector('#swLoadOnly').onclick = ()=>{ spClearPopTimers(); showLoadConfirmModal(); };
   }else{
     spShowOnlyLoadModal();
@@ -6968,6 +7034,7 @@ function spShowOnlyLoadModal(){
     );
     spBindUnclosableX(main);
     spSetModalTop(main, true);
+    spTriggerModalJolt(main);
     main.querySelector('#swLoadFinal').onclick = ()=>{ spClearPopTimers(); showLoadConfirmModal(); };
     main.querySelector('#swGiveBack').onclick = ()=>{
       spRestoreClicks++;
@@ -7045,6 +7112,7 @@ function spawnSplashWarn(targetKey, level, bringTop){
   }
   // 点弹窗按钮或底部按钮时置顶；点立绘时允许周围乱码弹窗覆盖
   spSetModalTop(main, !!bringTop);
+  spTriggerModalJolt(main);
 
   if(!isR2){
     sp.classList.remove('glitch','g1','g2','g3'); void sp.offsetWidth;
@@ -7196,6 +7264,7 @@ function spBetrayDelete(targetKey){
     );
   }
   spBindUnclosableX(main);
+  spTriggerModalJolt(main);
   main.querySelector('#swBetrayLoad').onclick = ()=>{ spClearPopTimers(); showLoadConfirmModal(); };
 }
 
@@ -12030,6 +12099,6 @@ window.addEventListener('focus', ()=>{
 });
 
 </script>
-<div id="ebVer" style="position:fixed;right:4px;bottom:2px;z-index:99999;font:9px/1 monospace;color:#fff;opacity:.22;pointer-events:none">v12260130-pro</div>
+<div id="ebVer" style="position:fixed;right:4px;bottom:2px;z-index:99999;font:9px/1 monospace;color:#fff;opacity:.22;pointer-events:none">v12260155-pro</div>
 </body>
 </html>
