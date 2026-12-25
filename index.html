@@ -2102,6 +2102,255 @@ body:not(.grp) #fig.on, body:not(.grp) #figCloth.on{
 }
 .avUpBtn:active{background:rgba(255,255,255,.15)!important}
 
+
+/* ==========================================================================
+   V9 精修：开屏二轮全红崩坏/逐个删除 + 仿iOS小手机桌面 + 完整四栏微信/朋友圈/好友申请/拍一拍/已读不回
+   ========================================================================== */
+
+/* 1. 开屏第二轮：背景乱码与扫描条全红化 + 逐级加重崩坏 + 角色删除动效 */
+#ebSplash.r2{
+  background:radial-gradient(circle at 50% 34%, #2b0714 0%, #0d0208 68%, #020105 100%)!important;
+}
+#ebSplash.r2 .spGlitchTxt{
+  color:rgba(255,58,86,.86)!important;
+  text-shadow:-2px 0 rgba(230,14,48,.92), 2px 0 rgba(120,0,24,.88), 0 0 12px rgba(255,32,68,.55)!important;
+}
+#ebSplash.r2 .spGlitchBar{
+  background:linear-gradient(90deg, transparent, rgba(255,36,68,.82), rgba(255,190,200,.42), rgba(255,36,68,.82), transparent)!important;
+}
+#ebSplash.g4 #spGlitchLayer{opacity:1!important}
+#ebSplash.g5 #spGlitchLayer{opacity:1!important;filter:contrast(1.35) saturate(1.4)}
+#ebSplash.r2.sev2 .spStage{animation:spShakeHard 1.9s steps(2,end) infinite!important}
+#ebSplash.r2.sev3 .spStage{animation:spShakeExtreme 1.15s steps(2,end) infinite!important}
+#ebSplash.r2.sev4 .spStage{animation:spShakeExtreme .72s steps(2,end) infinite!important;filter:contrast(1.18) saturate(1.25)}
+#ebSplash.r2.sev5 .spStage{animation:spShakeExtreme .46s steps(2,end) infinite!important;filter:contrast(1.28) saturate(1.4)}
+@keyframes spShakeExtreme{
+  0%,62%,100%{transform:translate(0,0)}
+  66%{transform:translate(-6px,3px)}
+  70%{transform:translate(6px,-4px)}
+  74%{transform:translate(-5px,-2px)}
+  78%{transform:translate(5px,3px)}
+  84%{transform:translate(-3px,2px)}
+  90%{transform:translate(3px,-2px)}
+}
+.spFoot{z-index:110!important}
+.spChar.spDeleting{
+  animation:spCharDel .68s steps(3,end) forwards!important;
+  pointer-events:none!important;
+}
+@keyframes spCharDel{
+  0%{opacity:1;transform:translateX(0) scale(1);filter:contrast(1.8) saturate(2) hue-rotate(-30deg)}
+  35%{opacity:.75;transform:translateX(-12px) skewX(-8deg);filter:invert(.35) contrast(2.2)}
+  70%{opacity:.32;transform:translateX(14px) skewX(12deg) scale(.94);filter:brightness(1.8) contrast(2.5)}
+  100%{opacity:0;transform:scale(.85);visibility:hidden}
+}
+.spChar.spGone, .spBtn.spGone{display:none!important}
+.spChar.spRestoring{animation:spCharBack .65s ease both}
+@keyframes spCharBack{
+  from{opacity:0;transform:scale(.95);filter:blur(6px)}
+  to{opacity:1;transform:scale(1);filter:none}
+}
+
+/* 2. 仿 iOS 小手机桌面 */
+.phIosHome{
+  display:flex;flex-direction:column;height:100%;padding:10px 6px 8px;
+  background:radial-gradient(circle at 25% 18%, rgba(114,68,215,.22), transparent 55%),
+             radial-gradient(circle at 80% 78%, rgba(210,48,88,.14), transparent 55%);
+}
+.phIosClock{
+  text-align:center;margin:10px 0 22px;padding:12px 10px;border-radius:18px;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+}
+.phIosClock .tm{font-size:34px;font-weight:300;letter-spacing:.04em;color:#f7f2fc;line-height:1.1;font-variant-numeric:tabular-nums}
+.phIosClock .dt{font-size:11.5px;color:rgba(225,214,240,.72);margin-top:4px;letter-spacing:.08em}
+.phAppGrid{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:18px 10px;padding:4px 4px;
+}
+.phApp{
+  display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:none;
+  color:#eee7f6;cursor:pointer;font-family:inherit;padding:0;position:relative;
+}
+.phAppIco{
+  width:54px;height:54px;border-radius:15px;display:grid;place-items:center;position:relative;
+  background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  box-shadow:0 8px 20px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.22);
+  transition:transform .16s ease;
+}
+.phApp:active .phAppIco{transform:scale(.9)}
+.phAppIco svg{width:26px;height:26px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.phAppIco.wx{background:linear-gradient(145deg, rgba(42,196,108,.78), rgba(24,148,78,.86));border-color:rgba(130,240,175,.38)}
+.phAppIco.xhs{background:linear-gradient(145deg, rgba(242,56,78,.78), rgba(186,28,48,.86));border-color:rgba(255,140,155,.35)}
+.phAppIco.mus{background:linear-gradient(145deg, rgba(145,86,255,.78), rgba(88,42,196,.86));border-color:rgba(195,165,255,.38)}
+.phAppIco.cal{background:linear-gradient(145deg, rgba(64,174,255,.74), rgba(34,116,214,.84));border-color:rgba(155,212,255,.38)}
+.phApp small{font-size:11px;color:rgba(242,235,250,.88);letter-spacing:.02em;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+.phIosDock{
+  margin-top:auto;padding:10px 14px;border-radius:22px;
+  background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.15);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  display:flex;justify-content:space-around;align-items:center;
+}
+.phIosDock .phApp small{display:none}
+.phIosDock .phAppIco{width:46px;height:46px;border-radius:13px}
+.phIosDock .phAppIco svg{width:22px;height:22px}
+.phAppBadge{
+  position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;
+  background:#ff3b5c;color:#fff;font-size:10.5px;font-weight:600;display:none;place-items:center;
+  box-shadow:0 2px 8px rgba(255,59,92,.65);
+}
+.phAppBadge.on{display:grid}
+
+/* 3. 完整微信顶部 / 底部四栏 / 角标 / 系统消息(拍一拍) */
+.phMoreBtn{
+  justify-self:end;width:36px;height:28px;padding:0!important;border-radius:9px!important;
+  font-size:12px!important;letter-spacing:1px;display:grid;place-items:center;
+}
+.phTabBar{
+  display:grid;grid-template-columns:repeat(4,1fr);padding:6px 4px 4px;
+  border-top:1px solid rgba(255,255,255,.09);background:rgba(12,8,22,.62);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+}
+.phTab{
+  display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:none;
+  color:rgba(220,210,234,.62);cursor:pointer;font-family:inherit;padding:2px 0;transition:.16s;
+}
+.phTab.on{color:#b68eff}
+.phTabIco{position:relative;display:grid;place-items:center;width:24px;height:22px}
+.phTabIco svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.phTab small{font-size:10px;letter-spacing:.03em}
+.phBadge{
+  position:absolute;top:-4px;right:-9px;min-width:15px;height:15px;padding:0 4px;border-radius:999px;
+  background:#ff3b5c;color:#fff;font-size:9.5px;font-style:normal;font-weight:600;display:none;place-items:center;
+}
+.phBadge.on{display:grid}
+.phDot{
+  position:absolute;top:-2px;right:-4px;width:8px;height:8px;border-radius:50%;
+  background:#ff3b5c;box-shadow:0 0 6px #ff3b5c;display:none;
+}
+.phDot.on{display:block}
+.phCtBadge{
+  min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#ff3b5c;color:#fff;
+  font-size:10px;font-weight:600;display:grid;place-items:center;flex:0 0 auto;
+}
+.phSysNotice{
+  text-align:center;font-size:11px;color:rgba(215,204,230,.62);margin:8px auto 10px;
+  padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.05);display:table;max-width:88%;
+}
+.phReadHint{
+  text-align:right;font-size:10px;color:rgba(200,188,220,.45);margin:-4px 40px 8px 0;
+}
+
+/* 4. 微信列表项 / 通讯录 / 详情 / 个人资料 / 钱包 / 朋友圈通用毛玻璃行 */
+.phSecTitle{font-size:10.5px;letter-spacing:.1em;color:rgba(200,188,220,.58);margin:10px 4px 6px}
+.phGroup{
+  border-radius:14px;overflow:hidden;margin-bottom:10px;
+  background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.11);
+}
+.phRow{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 13px;
+  border-bottom:1px solid rgba(255,255,255,.07);cursor:pointer;font-size:13.5px;color:#f2ebf8;
+  transition:background .15s;
+}
+.phRow:last-child{border-bottom:none}
+.phRow:active{background:rgba(255,255,255,.09)}
+.phRowL{display:flex;align-items:center;gap:10px;min-width:0}
+.phRowR{display:flex;align-items:center;gap:7px;color:rgba(210,198,228,.65);font-size:12px;max-width:56%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.phRowIco{
+  width:28px;height:28px;border-radius:8px;display:grid;place-items:center;flex:0 0 28px;
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);color:#e4daf2;
+}
+.phRowIco svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.phRowDanger{
+  justify-content:center!important;color:#ff5e74!important;font-weight:500;letter-spacing:.06em;
+}
+.phBtnFull{
+  width:100%;padding:12px;border-radius:14px;margin-bottom:8px;font-size:13.5px;font-family:inherit;
+  cursor:pointer;color:#f5effc;background:rgba(255,255,255,.075);border:1px solid rgba(255,255,255,.14);
+  display:flex;align-items:center;justify-content:center;gap:7px;
+}
+.phBtnFull.pri{background:linear-gradient(135deg, rgba(139,92,255,.32), rgba(38,22,68,.68));border-color:rgba(186,158,255,.42)}
+.phBtnFull:active{transform:scale(.98)}
+
+/* 朋友资料卡 & 我的名片 & 钱包绿卡 */
+.phCardHead{
+  display:flex;align-items:center;gap:13px;padding:14px;border-radius:16px;margin-bottom:10px;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);cursor:pointer;
+}
+.phCardHead .phBigAv{
+  width:56px;height:56px;border-radius:15px;overflow:hidden;flex:0 0 56px;display:grid;place-items:center;
+  background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.18);
+}
+.phCardHead .phBigAv img{width:100%;height:100%;object-fit:cover}
+.phCardMeta{flex:1;min-width:0}
+.phCardMeta b{display:block;font-size:16px;font-weight:500;color:#fff;margin-bottom:4px}
+.phCardMeta small{display:block;font-size:11.5px;color:rgba(215,204,232,.68);line-height:1.5}
+.phStatPill{
+  display:inline-block;margin-top:6px;padding:2px 9px;border-radius:999px;font-size:10.5px;
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:#dfd4f0;
+}
+.phWalletCard{
+  display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:18px 14px;border-radius:16px;margin-bottom:12px;
+  background:linear-gradient(135deg, rgba(34,174,98,.72), rgba(18,118,68,.82));
+  border:1px solid rgba(130,240,175,.32);box-shadow:0 12px 28px rgba(0,0,0,.35);text-align:center;color:#fff;
+}
+.phWalletCol{cursor:pointer;padding:4px 0}
+.phWalletCol b{display:block;font-size:13.5px;font-weight:500;margin-top:6px}
+.phWalletCol span{display:block;font-size:15px;font-weight:600;margin-top:3px;font-variant-numeric:tabular-nums;color:#e6ffef}
+.phMomStrip{display:flex;gap:5px;overflow:hidden}
+.phMomStrip img{width:38px;height:38px;border-radius:7px;object-fit:cover;border:1px solid rgba(255,255,255,.12)}
+
+/* 朋友圈 */
+.momCover{
+  position:relative;height:132px;border-radius:16px;overflow:hidden;margin-bottom:16px;
+  background:url(bg/l_window_night.webp) center/cover, linear-gradient(135deg,#201438,#0c0716);
+  border:1px solid rgba(255,255,255,.14);
+}
+.momCover::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,rgba(8,5,16,.82) 100%)}
+.momMeBar{
+  position:absolute;right:12px;bottom:10px;z-index:2;display:flex;align-items:center;gap:9px;
+}
+.momMeBar b{font-size:14px;color:#fff;font-weight:500;text-shadow:0 2px 6px rgba(0,0,0,.85)}
+.momMeAv{width:42px;height:42px;border-radius:11px;overflow:hidden;border:1.5px solid rgba(255,255,255,.35);display:grid;place-items:center;background:rgba(20,14,32,.8)}
+.momMeAv img{width:100%;height:100%;object-fit:cover}
+.momPost{
+  display:flex;gap:10px;padding:12px 10px;border-radius:14px;margin-bottom:10px;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.10);
+}
+.momAv{width:38px;height:38px;border-radius:10px;overflow:hidden;flex:0 0 38px;background:rgba(255,255,255,.08)}
+.momAv img{width:100%;height:100%;object-fit:cover}
+.momMain{flex:1;min-width:0}
+.momName{font-size:13px;font-weight:500;color:#c9b2ff;margin-bottom:4px}
+.momTxt{font-size:12.8px;line-height:1.6;color:#f2eaf8;margin-bottom:7px;word-break:break-word}
+.momImg{width:100%;max-height:175px;object-fit:cover;border-radius:10px;margin-bottom:7px;border:1px solid rgba(255,255,255,.12);display:block}
+.momFoot{display:flex;align-items:center;justify-content:space-between;font-size:10.5px;color:rgba(205,194,224,.58)}
+.momActs{display:flex;gap:8px}
+.momActBtn{
+  padding:3px 9px;border-radius:8px;font-size:11px;color:#dfd4f0;cursor:pointer;font-family:inherit;
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);
+}
+.momActBtn.liked{color:#ff7b96;border-color:rgba(255,110,140,.42);background:rgba(255,80,115,.15)}
+.momCmts{
+  margin-top:8px;padding:7px 9px;border-radius:10px;background:rgba(0,0,0,.26);
+  font-size:11.5px;line-height:1.6;color:#e5dcf0;
+}
+.momCmts b{color:#c9b2ff;font-weight:500}
+
+/* 新的朋友 & 好友验证详情 */
+.reqCard{
+  display:flex;align-items:center;gap:10px;padding:11px 10px;border-radius:14px;margin-bottom:8px;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.11);
+}
+.reqBtn{
+  padding:5px 12px;border-radius:9px;font-size:12px;color:#fff;cursor:pointer;font-family:inherit;
+  background:rgba(139,92,255,.32);border:1px solid rgba(186,158,255,.42);flex:0 0 auto;
+}
+.reqDone{font-size:11.5px;color:rgba(205,194,224,.52);flex:0 0 auto}
+.reqVerifyBox{
+  padding:12px 13px;border-radius:13px;margin:10px 0;background:rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.12);font-size:12.8px;line-height:1.65;color:#f0e8f7;
+}
+
 </style>
 </head>
 <body>
@@ -2512,25 +2761,44 @@ body:not(.grp) #fig.on, body:not(.grp) #figCloth.on{
   </div>
 </div>
 
-<!-- META 仿微信小手机系统 -->
+<!-- META 仿 iOS 小手机 + 完整版微信 -->
 <div id="mPhone">
-  <div class="phFrame">
+  <div class="phFrame" id="phFrame">
     <div class="phStatus">
       <span id="phTime">20:00</span>
       <span class="phSig" id="phSig">EMPTYBOX 5G</span>
     </div>
-    <div class="phHead">
+    <div class="phHead" id="phHead" style="display:none">
       <button type="button" id="phBack" style="visibility:hidden">‹ 返回</button>
-      <b id="phTitle" title="点击修改备注">微信</b>
-      <div></div>
+      <b id="phTitle">微信</b>
+      <button type="button" id="phMore" class="phMoreBtn" style="visibility:hidden">•••</button>
     </div>
     <div class="phBody" id="phBody"></div>
+    <div class="phTabBar" id="phTabBar" style="display:none">
+      <button type="button" class="phTab on" data-tab="chats">
+        <span class="phTabIco"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg><i class="phBadge" id="bdChats"></i></span>
+        <small>微信</small>
+      </button>
+      <button type="button" class="phTab" data-tab="contacts">
+        <span class="phTabIco"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><i class="phDot" id="bdContacts"></i></span>
+        <small>通讯录</small>
+      </button>
+      <button type="button" class="phTab" data-tab="discover">
+        <span class="phTabIco"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg><i class="phDot" id="bdDiscover"></i></span>
+        <small>发现</small>
+      </button>
+      <button type="button" class="phTab" data-tab="me">
+        <span class="phTabIco"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+        <small>我</small>
+      </button>
+    </div>
     <div class="phFoot" id="phFoot" style="display:none">
       <div class="phInRow">
+        <button type="button" class="phIcoBtn" id="phVoiceBtn" title="语音转文字"><svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></button>
         <input id="phInp" placeholder="发消息……">
         <button type="button" class="phIcoBtn" id="phStkBtn" title="表情包"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg></button>
         <button type="button" class="phIcoBtn" id="phPlusBtn" title="更多功能"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
-        <button type="button" id="phSend">发送</button>
+        <button type="button" id="phSend" style="display:none">发送</button>
       </div>
       <div class="phPanel" id="phToolPanel">
         <div class="phToolGrid">
@@ -2548,8 +2816,9 @@ body:not(.grp) #fig.on, body:not(.grp) #figCloth.on{
       <input type="file" id="phPhotoInp" accept="image/*" style="display:none">
       <input type="file" id="phStkInp" accept="image/*" style="display:none">
       <input type="file" id="phAvInp" accept="image/*" style="display:none">
+      <input type="file" id="phBgInp" accept="image/*" style="display:none">
     </div>
-    <div class="phHomeBarWrap" id="phHomeBar" title="收起小手机"><div class="phHomeBar"></div></div>
+    <div class="phHomeBarWrap" id="phHomeBar" title="返回桌面 / 收起小手机"><div class="phHomeBar"></div></div>
   </div>
 </div>
 
@@ -3769,6 +4038,7 @@ ${RIVAL}`;
   sys += birthdayPrompt(S.cur);
   sys += memoryPromptOf(S.cur);
   if(S.cur === L_INDEX() && typeof loadSurveillancePrompt==='function') sys += loadSurveillancePrompt();
+  if(typeof wxStatusPromptFor==='function') sys += wxStatusPromptFor(ch.key);
   const _invGap = (d.lastInvTurn == null) ? 99 : (userMsgs(S.cur).length - d.lastInvTurn);
   if(_invGap >= 8){
     sys += '\n【主动邀约玩小游戏（偶尔触发）】当气氛轻松、无聊或适合互动时，你可以主动邀请她玩一个小游戏，在回复末尾加标签 [invite:游戏键:你邀请她的一句短话]，游戏键可选：gomoku（五子棋）/ rps（猜拳）/ puzzle（拼图）/ truth（真心话大冒险）/ choice（默契二选一）/ memory（记忆翻牌）。不要频繁触发，气氛合适时才用。';
@@ -4933,8 +5203,11 @@ setInterval(updateLocPill, 30000);
   const rsb = document.getElementById('replaySplashBtn'); if(rsb) rsb.onclick = ()=>openSplash(true);
 })();
 
-/* ================= 2. 男鬼风互动开屏（深紫乱码 + 打响指二次重置 + 三人专属收尾） ================= */
+/* ================= 2. 男鬼风互动开屏（深紫/猩红渐进崩坏 + 二轮逐个5次删除 + 三段还回来） ================= */
 let spAttempts = 0, spRound = 1, spNoLoveCount = 0;
+let spDeleted = { a:false, b:false };
+let spR2Clicks = { a:0, b:0 };
+let spRestoreClicks = 0, spForgiven = false;
 let spBgmAudio = null, spSnapAudio = null;
 
 function spPlayBgm(round){
@@ -4947,7 +5220,9 @@ function spPlayBgm(round){
       spBgmAudio._s = src;
       spBgmAudio.src = src;
       spBgmAudio.currentTime = 0;
-      ebSetAudioVol(spBgmAudio, BGM_VOL); spBgmAudio.play().catch(()=>{});
+      if(_ebAudioCtx && _ebAudioCtx.state==='suspended') _ebAudioCtx.resume().catch(()=>{});
+      ebSetAudioVol(spBgmAudio, BGM_VOL);
+      spBgmAudio.play().catch(()=>{});
     }
   }catch(e){}
 }
@@ -4961,28 +5236,31 @@ function spPlaySnap(){
     spSnapAudio.play().catch(()=>{});
   }catch(e){}
 }
-function spFillGlitch(level){
+function spFillGlitch(level, isRed){
   const gl = document.getElementById('spGlitchLayer'); if(!gl) return;
   gl.innerHTML = '';
   if(level <= 0) return;
-  const toks = ['0x4C4F4144','ERR::LOVE_LOCK','亲爱的','为什么不选我','CHAPTER_01','MEMORY_LEAK','ACCESS_DENIED','不要走','我爱你','NULL_PTR','[OVERRIDE]'];
-  const cnt = level === 1 ? 8 : (level === 2 ? 16 : 26);
+  const toks = isRed
+    ? ['ERR::DELETE_DATA','0x4C4F4144','为什么不选我','不要离开我','爱我吧','FATAL_OVERRIDE','PURGE_ENTITY','求求你','NULL_ENTITY','只看着我','[ERASED]','我爱你']
+    : ['0x4C4F4144','ERR::LOVE_LOCK','亲爱的','为什么不选我','CHAPTER_01','MEMORY_LEAK','ACCESS_DENIED','不要走','我爱你','NULL_PTR','[OVERRIDE]'];
+  const cntMap = [0, 8, 16, 26, 38, 52];
+  const cnt = cntMap[Math.min(5, level)] || 26;
   for(let i=0;i<cnt;i++){
     const s = document.createElement('div');
     s.className = 'spGlitchTxt';
     s.textContent = toks[Math.floor(Math.random()*toks.length)];
     s.style.left = Math.round(Math.random()*82) + '%';
-    s.style.top = Math.round(4 + Math.random()*88) + '%';
-    s.style.fontSize = Math.round(10 + Math.random()*9) + 'px';
-    s.style.animationDelay = (Math.random()*1.8).toFixed(2) + 's';
+    s.style.top = Math.round(3 + Math.random()*90) + '%';
+    s.style.fontSize = Math.round(10 + Math.random()*(level >= 4 ? 13 : 9)) + 'px';
+    s.style.animationDelay = (Math.random()*1.6).toFixed(2) + 's';
     gl.appendChild(s);
   }
-  const bars = level === 1 ? 2 : (level === 2 ? 4 : 7);
+  const bars = Math.min(14, level * 2 + (isRed ? 2 : 0));
   for(let i=0;i<bars;i++){
     const b = document.createElement('div');
     b.className = 'spGlitchBar';
-    b.style.top = Math.round(Math.random()*95) + '%';
-    b.style.animationDelay = (Math.random()*2.5).toFixed(2) + 's';
+    b.style.top = Math.round(Math.random()*96) + '%';
+    b.style.animationDelay = (Math.random()*2.2).toFixed(2) + 's';
     gl.appendChild(b);
   }
 }
@@ -4993,23 +5271,28 @@ function openSplash(force, roundNum){
   spRound = roundNum || 1;
   spAttempts = 0;
   spNoLoveCount = 0;
+  spDeleted = { a:false, b:false };
+  spR2Clicks = { a:0, b:0 };
+  spRestoreClicks = 0;
+  spForgiven = false;
   spClearPopTimers();
   const wl = document.getElementById('spWarnLayer'); if(wl) wl.innerHTML = '';
   const ia = document.getElementById('spImgA'), ic = document.getElementById('spImgC'), ib = document.getElementById('spImgB');
   if(ia) ia.src = 'sprites/a_normal.webp';
   if(ic) ic.src = spRound >= 2 ? 'sprites/c_closed.webp' : 'sprites/c_normal.webp';
   if(ib) ib.src = 'sprites/b_normal.webp';
-  el.classList.remove('g1','g2','g3','r2','glitch');
-  el.querySelectorAll('.spChar').forEach(c=>c.classList.remove('lit','cold','purpleDeep','purpleCalm'));
+  el.classList.remove('g1','g2','g3','g4','g5','r2','glitch','sev2','sev3','sev4','sev5');
+  el.querySelectorAll('.spChar').forEach(c=>c.classList.remove('lit','cold','purpleDeep','purpleCalm','spDeleting','spGone','spRestoring'));
+  el.querySelectorAll('.spBtn').forEach(b=>b.classList.remove('spGone'));
   const sub = document.getElementById('spSub');
   if(spRound >= 2){
-    el.classList.add('r2','g2');
+    el.classList.add('r2','g2','sev2');
     const spC = el.querySelector('.spC'); if(spC) spC.classList.add('purpleDeep');
     if(sub) sub.textContent = '亲爱的，这一次……你应该知道选谁了吧。';
-    spFillGlitch(2);
+    spFillGlitch(2, true);
   }else{
     if(sub) sub.textContent = '你终于回来了  我一直在等你';
-    spFillGlitch(0);
+    spFillGlitch(0, false);
   }
   el.classList.add('on');
   spPlayBgm(spRound);
@@ -5018,7 +5301,8 @@ function openSplash(force, roundNum){
 function finishSplash(k){
   sessionStorage.setItem('eb_splash_done', '1');
   spStopBgm();
-  const el = document.getElementById('ebSplash'); if(el) el.classList.remove('on','g1','g2','g3','r2');
+  const el = document.getElementById('ebSplash');
+  if(el) el.classList.remove('on','g1','g2','g3','g4','g5','r2','sev2','sev3','sev4','sev5');
   document.body.classList.remove('soloHome');
   const ci = CHARS.findIndex(c=>c.key===k);
   if(ci >= 0){
@@ -5048,9 +5332,10 @@ function spTriggerSnapReset(){
 function showLoadConfirmModal(){
   const sp = document.getElementById('ebSplash'), wl = document.getElementById('spWarnLayer');
   if(!sp || !wl) return;
+  spClearPopTimers();
   spNoLoveCount = 0;
-  sp.classList.remove('g1','g2','g3','r2','glitch');
-  spFillGlitch(0);
+  sp.classList.remove('g1','g2','g3','g4','g5','r2','glitch','sev2','sev3','sev4','sev5');
+  spFillGlitch(0, false);
   const ic = document.getElementById('spImgC'), spC = sp.querySelector('.spC');
   if(spC){ spC.classList.remove('cold','purpleDeep'); spC.classList.add('purpleCalm'); }
   if(ic) ic.src = 'sprites/c_blush_smile.webp';
@@ -5058,7 +5343,7 @@ function showLoadConfirmModal(){
 
   const box = document.createElement('div');
   box.className = 'spWarnBox';
-  box.style.cssText = 'left:50%;top:50%;transform:translate(-50%,-50%);z-index:40';
+  box.style.cssText = 'left:50%;top:50%;transform:translate(-50%,-50%);z-index:200';
   box.innerHTML = '<div class="wt">LOAD · ADMIN</div>'
     + '<div class="wm" id="spLoveMsg" style="font-size:16px;text-align:center;margin:6px 0 16px">我爱你。</div>'
     + '<div class="wb" id="spLoveBtns">'
@@ -5088,11 +5373,8 @@ function showLoadConfirmModal(){
 function showOtherConfirmModal(k){
   const sp = document.getElementById('ebSplash'), wl = document.getElementById('spWarnLayer');
   if(!sp || !wl) return;
-  // 保留满屏乱码与周围疯狂抖动的暗血红弹窗，只移除原来的拦截主框，把专属弹窗顶到最上层
-  const oldMain = wl.querySelector('.spMainModal');
-  if(oldMain) oldMain.remove();
-  const oldEnd = wl.querySelector('.spEndA, .spEndB');
-  if(oldEnd) oldEnd.remove();
+  const oldMain = wl.querySelector('.spMainModal'); if(oldMain) oldMain.remove();
+  const oldEnd = wl.querySelector('.spEndA, .spEndB'); if(oldEnd) oldEnd.remove();
   const isA = k === 'a';
   const box = document.createElement('div');
   box.className = 'spWarnBox ' + (isA ? 'spEndA' : 'spEndB');
@@ -5112,7 +5394,6 @@ function spClearPopTimers(){
 }
 
 function spRandomGhostPos(wl, cardW){
-  // 全屏铺开（允许盖住中间主框的顶部/左右/边缘），只避开中间两个选项按钮所在的小条区域
   const vw = window.innerWidth || 390, vh = window.innerHeight || 844;
   const estH = 74;
   const wbEl = wl.querySelector('.spMainModal .wb');
@@ -5120,7 +5401,7 @@ function spRandomGhostPos(wl, cardW){
   for(let tries=0; tries<18; tries++){
     const maxLeft = Math.max(8, vw - cardW - 6);
     const px = Math.round(6 + Math.random() * maxLeft);
-    const py = Math.round(14 + Math.random() * Math.max(40, vh - estH - 22));
+    const py = Math.round(14 + Math.random() * Math.max(40, vh - estH - 94));
     if(wbRect && wbRect.width > 0){
       const ox = Math.max(0, Math.min(px + cardW, wbRect.right) - Math.max(px, wbRect.left));
       const oy = Math.max(0, Math.min(py + estH, wbRect.bottom + 4) - Math.max(py, wbRect.top - 4));
@@ -5128,22 +5409,22 @@ function spRandomGhostPos(wl, cardW){
     }
     return [px, py];
   }
-  const topZone = Math.random() < 0.55;
   return [
     Math.round(8 + Math.random() * Math.max(10, vw - cardW - 16)),
-    topZone ? Math.round(16 + Math.random() * Math.max(40, vh * 0.34)) : Math.round(vh * 0.62 + Math.random() * Math.max(30, vh * 0.24))
+    Math.round(16 + Math.random() * Math.max(40, vh * 0.32))
   ];
 }
 
-function spSpawnGhostBurst(wl, tags, texts, count, stepMs, isR2, crazyPool){
+function spSpawnGhostBurst(wl, tags, texts, count, stepMs, isR2, crazyPool, jitterAmp){
   const normPool = texts.slice().sort(()=>Math.random()-0.5);
   const crazies = (crazyPool || []).slice().sort(()=>Math.random()-0.5);
+  const amp = jitterAmp || 1;
   for(let i=0; i<count; i++){
     const tmr = setTimeout(()=>{
       const sp = document.getElementById('ebSplash');
       if(!sp || !sp.classList.contains('on')) return;
       const d = document.createElement('div');
-      const useCrazy = isR2 && crazies.length && (Math.random() < 0.74);
+      const useCrazy = isR2 && crazies.length && (Math.random() < 0.78);
       d.className = 'spWarnBox ghostCard' + (isR2 ? ' r2Red' : '');
       const vw = window.innerWidth || 390;
       const cardW = Math.min(Math.round(vw * 0.58), Math.round(168 + Math.random()*76));
@@ -5153,19 +5434,126 @@ function spSpawnGhostBurst(wl, tags, texts, count, stepMs, isR2, crazyPool){
       spGhostZ++;
       let extraVars = '';
       if(isR2){
-        const rPx = ()=>(Math.random()<0.5?-1:1)*(2 + Math.floor(Math.random()*5));
-        const jdur = (0.75 + Math.random()*1.55).toFixed(2) + 's';
-        const jdel = (Math.random()*1.35).toFixed(2) + 's';
-        const tdur = (0.9 + Math.random()*1.6).toFixed(2) + 's';
-        const tdel = (Math.random()*1.2).toFixed(2) + 's';
-        extraVars = '--jx1:'+rPx()+'px;--jy1:'+rPx()+'px;--jx2:'+rPx()+'px;--jy2:'+rPx()+'px;--jx3:'+rPx()+'px;--jy3:'+rPx()+'px;--jdur:'+jdur+';--jdel:'+jdel+';--tdur:'+tdur+';--tdel:'+tdel+';--tx1:'+(Math.random()<0.5?-2:2)+'px;--tx2:'+(Math.random()<0.5?2:-2)+'px;';
+        const rPx = ()=>(Math.random()<0.5?-1:1)*Math.round((2 + Math.random()*5) * amp);
+        const jdur = Math.max(0.38, (1.45 / amp) * (0.65 + Math.random()*0.7)).toFixed(2) + 's';
+        const jdel = (Math.random()*0.9).toFixed(2) + 's';
+        const tdur = Math.max(0.45, (1.5 / amp) * (0.65 + Math.random()*0.7)).toFixed(2) + 's';
+        const tdel = (Math.random()*0.8).toFixed(2) + 's';
+        extraVars = '--jx1:'+rPx()+'px;--jy1:'+rPx()+'px;--jx2:'+rPx()+'px;--jy2:'+rPx()+'px;--jx3:'+rPx()+'px;--jy3:'+rPx()+'px;--jdur:'+jdur+';--jdel:'+jdel+';--tdur:'+tdur+';--tdel:'+tdel+';--tx1:'+(Math.random()<0.5?-2:2)*amp+'px;--tx2:'+(Math.random()<0.5?2:-2)*amp+'px;';
       }
       d.style.cssText = 'left:'+px+'px;top:'+py+'px;width:'+cardW+'px;z-index:'+spGhostZ+';' + extraVars;
       d.innerHTML = '<div class="wt">'+tag+'</div><div class="wm" style="margin:0;font-weight:500">'+txt+'</div>';
       wl.appendChild(d);
+      const allGhosts = wl.querySelectorAll('.ghostCard');
+      if(allGhosts.length > 46) allGhosts[0].remove();
     }, i * stepMs);
     spPopTimers.push(tmr);
   }
+}
+
+function spDeleteCharacter(targetKey){
+  const sp = document.getElementById('ebSplash'), wl = document.getElementById('spWarnLayer');
+  if(!sp || !wl) return;
+  spDeleted[targetKey] = true;
+  spPlaySnap();
+  const charEl = sp.querySelector(targetKey==='a' ? '.spA' : '.spB');
+  const btnEl = sp.querySelector('.spBtn[data-k="'+targetKey+'"]');
+  if(charEl){
+    charEl.classList.add('spDeleting');
+    setTimeout(()=>{ charEl.classList.remove('spDeleting'); charEl.classList.add('spGone'); }, 660);
+  }
+  if(btnEl) btnEl.classList.add('spGone');
+
+  const otherKey = targetKey === 'a' ? 'b' : 'a';
+  const tName = targetKey === 'a' ? '左见' : '林创';
+  const oName = otherKey === 'a' ? '左见' : '林创';
+
+  let main = wl.querySelector('.spMainModal');
+  if(!main){
+    main = document.createElement('div');
+    main.className = 'spWarnBox spMainModal';
+    main.style.cssText = 'left:50%;top:50%;transform:translate(-50%,-50%);z-index:95';
+    wl.appendChild(main);
+  }
+  main.style.zIndex = '95';
+
+  if(!spDeleted[otherKey]){
+    // 删掉第一个人：弹窗里只剩「选择 Load」，同时底部/画面上另一个人依然可点
+    main.innerHTML = '<div class="wt">[ENTITY ERASED · ' + (targetKey==='a'?'SAKEN':'RINSO') + ']</div>'
+      + '<div class="wm">……' + tName + '已经不存在了。<br>亲爱的，现在你应该能专心看着我了吧？（或者……你还想点' + oName + '吗？）</div>'
+      + '<div class="wb"><button type="button" class="pri" id="swLoadOnly">选择 Load</button></div>';
+    main.querySelector('#swLoadOnly').onclick = ()=>{ spClearPopTimers(); showLoadConfirmModal(); };
+  }else{
+    // 两个人都被删掉了：只剩 Load，弹出「还回来」三段妥协 vs 「选择 Load」
+    spShowOnlyLoadModal();
+  }
+}
+
+function spShowOnlyLoadModal(){
+  const sp = document.getElementById('ebSplash'), wl = document.getElementById('spWarnLayer');
+  if(!sp || !wl) return;
+  spRestoreClicks = 0;
+  let main = wl.querySelector('.spMainModal');
+  if(!main){
+    main = document.createElement('div');
+    main.className = 'spWarnBox spMainModal';
+    main.style.cssText = 'left:50%;top:50%;transform:translate(-50%,-50%);z-index:95';
+    wl.appendChild(main);
+  }
+  main.style.zIndex = '130';
+  const sub = document.getElementById('spSub');
+  if(sub) sub.textContent = '现在，这里真的只剩下我和你了。';
+
+  function renderRestoreBox(){
+    const btnLabels = ['还回来', '还给我', '你能不能别再这样了..'];
+    const loadLines = [
+      '现在他们都不在了。这个世界里只有我和你，不好吗，亲爱的？',
+      '……为什么还要管他们？明明只有我最爱你。',
+      '别用那种语气跟我说话……我只是怕你走。'
+    ];
+    main.innerHTML = '<div class="wt">[WORLD_CLEAN · ONLY LOAD]</div>'
+      + '<div class="wm">' + loadLines[Math.min(spRestoreClicks, loadLines.length-1)] + '</div>'
+      + '<div class="wb">'
+      + '<button type="button" class="force" id="swGiveBack">' + btnLabels[Math.min(spRestoreClicks, 2)] + '</button>'
+      + '<button type="button" class="pri" id="swLoadFinal">选择 Load</button>'
+      + '</div>';
+    main.querySelector('#swLoadFinal').onclick = ()=>{ spClearPopTimers(); showLoadConfirmModal(); };
+    main.querySelector('#swGiveBack').onclick = ()=>{
+      spRestoreClicks++;
+      main.classList.remove('spShakeOnce'); void main.offsetWidth; main.classList.add('spShakeOnce');
+      if(spRestoreClicks >= 3){
+        spTriggerRestoreAll();
+      }else{
+        renderRestoreBox();
+      }
+    };
+  }
+  renderRestoreBox();
+}
+
+function spTriggerRestoreAll(){
+  const sp = document.getElementById('ebSplash'), wl = document.getElementById('spWarnLayer');
+  if(!sp || !wl) return;
+  spClearPopTimers();
+  spForgiven = true;
+  spDeleted = { a:false, b:false };
+  sp.classList.remove('g1','g2','g3','g4','g5','r2','glitch','sev2','sev3','sev4','sev5');
+  spFillGlitch(0, false);
+  wl.innerHTML = '';
+
+  const ic = document.getElementById('spImgC'), spC = sp.querySelector('.spC');
+  if(spC){ spC.classList.remove('cold','purpleDeep'); spC.classList.add('purpleCalm'); }
+  if(ic) ic.src = 'sprites/c_shy.webp';
+
+  ['a','b'].forEach(k=>{
+    const ce = sp.querySelector(k==='a' ? '.spA' : '.spB');
+    const be = sp.querySelector('.spBtn[data-k="'+k+'"]');
+    if(ce){ ce.classList.remove('spGone','spDeleting'); ce.classList.add('spRestoring'); }
+    if(be) be.classList.remove('spGone');
+  });
+  const sub = document.getElementById('spSub');
+  if(sub) sub.textContent = '……对不起。我都还给你，别生我的气。';
+  spPlayBgm(1);
 }
 
 function spawnSplashWarn(targetKey, level){
@@ -5173,26 +5561,9 @@ function spawnSplashWarn(targetKey, level){
   if(!wl || !sp) return;
   const tName = targetKey === 'a' ? '左见' : '林创';
   const isR2 = spRound >= 2;
-  sp.classList.remove('glitch','g1','g2','g3'); void sp.offsetWidth;
-  sp.classList.add('glitch', level === 1 ? (isR2 ? 'g2' : 'g1') : (level === 2 ? (isR2 ? 'g3' : 'g2') : 'g3'));
-  spFillGlitch(isR2 ? Math.min(3, level + 1) : level);
-
-  const ic = document.getElementById('spImgC'), spC = sp.querySelector('.spC');
-  if(spC) spC.classList.add('purpleDeep');
-  if(ic) ic.src = (isR2 || level >= 2) ? 'sprites/c_closed.webp' : 'sprites/c_flat.webp';
-
-  let main = wl.querySelector('.spMainModal');
-  if(!main){
-    spGhostZ = 30;
-    main = document.createElement('div');
-    main.className = 'spWarnBox spMainModal';
-    main.style.cssText = 'left:50%;top:50%;transform:translate(-50%,-50%);z-index:25';
-    wl.appendChild(main);
-  }
 
   const R1_TAGS = ['[OVERRIDE]','[MEMORY_01]','[LOCKED]','[0x4C · LOVE]','[ACCESS_DENIED]','[SYSTEM_ERR]'];
-  const R2_TAGS = ['[CHAPTER_DEL]','[ERR::RELOAD]','[ADMIN_ONLY]','[FATAL_01]','[NO_EXIT]','[LOVE_LOCK]'];
-
+  const R2_TAGS = ['[CHAPTER_DEL]','[ERR::RELOAD]','[PURGE_TARGET]','[FATAL_01]','[NO_EXIT]','[LOVE_LOCK]'];
   const R1_FLOOD = [
     '亲爱的，我爱你','不要走，亲爱的','为什么……为什么不选我？','你忘记一周目了吗？',
     '我爱你。我爱你。我爱你。','明明只有我记得你','看着我，亲爱的','不要看他们',
@@ -5202,46 +5573,93 @@ function spawnSplashWarn(targetKey, level){
   const R2_CRAZY = [
     '我知道你在看','爱我吧爱我吧求求你求求你爱我吧','不要离开我不要离开我不要离开我',
     '求求你爱我吧不要离开我','爱我吧不要离开我求求你爱我吧','我爱你我爱你我爱你不要离开我',
-    '求求你求求你只看着我爱我吧','不要离开我爱我吧求求你','爱我吧爱我吧不要离开我不要离开我'
+    '删掉他删掉他删掉他','求求你只看着我爱我吧','不要离开我爱我吧求求你'
   ];
   const R2_NORMAL = [
-    '亲爱的，他们只是数据','一周目的约定你忘了吗？','别逼我把这里全部清空',
+    '亲爱的，他们只是数据','一周目的约定你忘了吗？','别逼我把他彻底删掉',
     '你逃不出这个盒子的','留在我身边不好吗？','不要再点别人的名字了',
     '只有我是真的在等你','删掉这一章很简单','为什么还要选别人？'
   ];
 
-  if(level === 1){
-    main.innerHTML = '<div class="wt">' + (isR2 ? '[RELOAD INTERCEPT · 01]' : '[SYSTEM WARNING · 01]') + '</div>'
-      + '<div class="wm">' + (isR2
-        ? ('……重新开始了，亲爱的。你还要去选 <b>'+tName+'</b> 吗？')
-        : ('亲爱的…你不是说过爱我的吗？')) + '</div>'
-      + '<div class="wb"><button type="button" class="force" id="swCont">' + (isR2 ? ('还是选'+tName) : ('我就要选'+tName)) + '</button><button type="button" class="pri" id="swLoad">选择 Load</button></div>';
-    main.querySelector('#swLoad').onclick = ()=>{ spClearPopTimers(); showLoadConfirmModal(); };
-    main.querySelector('#swCont').onclick = ()=>spawnSplashWarn(targetKey, 2);
-    spSpawnGhostBurst(wl, isR2 ? R2_TAGS : R1_TAGS, isR2 ? R2_NORMAL : R1_FLOOD, isR2 ? 8 : 5, 105, isR2, R2_CRAZY);
-  }else if(level === 2){
-    main.innerHTML = '<div class="wt">' + (isR2 ? '[MEMORY CORRUPT · 02]' : '[ADMIN INTERCEPT · 02]') + '</div>'
-      + '<div class="wm">' + (isR2
-        ? ('你忘记一周目了吗？亲爱的……别再看'+tName+'了，我爱你。')
-        : ('为什么……为什么不选我？亲爱的，我爱你。不要走。')) + '</div>'
-      + '<div class="wb"><button type="button" class="force" id="swCont2">' + (isR2 ? '继续无视' : '强行无视') + '</button><button type="button" class="pri" id="swLoad2">选择 Load</button></div>';
-    main.querySelector('#swLoad2').onclick = ()=>{ spClearPopTimers(); showLoadConfirmModal(); };
-    main.querySelector('#swCont2').onclick = ()=>spawnSplashWarn(targetKey, 3);
-    spSpawnGhostBurst(wl, isR2 ? R2_TAGS : R1_TAGS, isR2 ? R2_NORMAL : R1_FLOOD, isR2 ? 14 : 11, 85, isR2, R2_CRAZY);
-  }else{
-    main.innerHTML = '<div class="wt">' + (isR2 ? '[FINAL OVERRIDE]' : '[SYSTEM OVERLOAD]') + '</div>'
-      + '<div class="wm">' + (isR2
-        ? ('不要离开我我爱你求你求求你我爱你啊..')
-        : ('明明只有我记得你。不要离开我不要离开我不要离开我不要离开我不要离开我…')) + '</div>'
-      + '<div class="wb"><button type="button" class="force" id="swBreak">强行突破</button><button type="button" class="pri" id="swLoad3">选择 Load</button></div>';
-    main.querySelector('#swLoad3').onclick = ()=>{ spClearPopTimers(); showLoadConfirmModal(); };
-    main.querySelector('#swBreak').onclick = ()=>{
-      spClearPopTimers();
-      if(spRound < 2) spTriggerSnapReset();
-      else showOtherConfirmModal(targetKey);
-    };
-    spSpawnGhostBurst(wl, isR2 ? R2_TAGS : R1_TAGS, isR2 ? R2_NORMAL : R1_FLOOD, isR2 ? 22 : 18, 72, isR2, R2_CRAZY);
+  let main = wl.querySelector('.spMainModal');
+  if(!main){
+    spGhostZ = 30;
+    main = document.createElement('div');
+    main.className = 'spWarnBox spMainModal';
+    main.style.cssText = 'left:50%;top:50%;transform:translate(-50%,-50%);z-index:95';
+    wl.appendChild(main);
   }
+  main.style.zIndex = '95';
+
+  if(!isR2){
+    sp.classList.remove('glitch','g1','g2','g3'); void sp.offsetWidth;
+    sp.classList.add('glitch', level===1?'g1':(level===2?'g2':'g3'));
+    spFillGlitch(level, false);
+    const ic = document.getElementById('spImgC'), spC = sp.querySelector('.spC');
+    if(spC) spC.classList.add('purpleDeep');
+    if(ic) ic.src = level >= 2 ? 'sprites/c_closed.webp' : 'sprites/c_flat.webp';
+
+    if(level === 1){
+      main.innerHTML = '<div class="wt">[SYSTEM WARNING · 01]</div>'
+        + '<div class="wm">亲爱的…你不是说过爱我的吗？</div>'
+        + '<div class="wb"><button type="button" class="force" id="swCont">我就要选'+tName+'</button><button type="button" class="pri" id="swLoad">选择 Load</button></div>';
+      main.querySelector('#swLoad').onclick = ()=>{ spClearPopTimers(); showLoadConfirmModal(); };
+      main.querySelector('#swCont').onclick = ()=>spawnSplashWarn(targetKey, 2);
+      spSpawnGhostBurst(wl, R1_TAGS, R1_FLOOD, 5, 100, false, null, 1);
+    }else if(level === 2){
+      main.innerHTML = '<div class="wt">[ADMIN INTERCEPT · 02]</div>'
+        + '<div class="wm">为什么……为什么不选我？亲爱的，我爱你。不要走。</div>'
+        + '<div class="wb"><button type="button" class="force" id="swCont2">强行无视</button><button type="button" class="pri" id="swLoad2">选择 Load</button></div>';
+      main.querySelector('#swLoad2').onclick = ()=>{ spClearPopTimers(); showLoadConfirmModal(); };
+      main.querySelector('#swCont2').onclick = ()=>spawnSplashWarn(targetKey, 3);
+      spSpawnGhostBurst(wl, R1_TAGS, R1_FLOOD, 11, 80, false, null, 1);
+    }else{
+      main.innerHTML = '<div class="wt">[SYSTEM OVERLOAD]</div>'
+        + '<div class="wm">明明只有我记得你。不要离开我不要离开我不要离开我不要离开我不要离开我…</div>'
+        + '<div class="wb"><button type="button" class="force" id="swBreak">强行突破</button><button type="button" class="pri" id="swLoad3">选择 Load</button></div>';
+      main.querySelector('#swLoad3').onclick = ()=>{ spClearPopTimers(); showLoadConfirmModal(); };
+      main.querySelector('#swBreak').onclick = ()=>{ spClearPopTimers(); spTriggerSnapReset(); };
+      spSpawnGhostBurst(wl, R1_TAGS, R1_FLOOD, 18, 68, false, null, 1);
+    }
+    return;
+  }
+
+  // ===== 第二轮：每个目标点击 5 次后触发删除，且全局崩坏一次比一次严重 =====
+  const step = Math.max(1, Math.min(5, level));
+  const totalPress = spR2Clicks.a + spR2Clicks.b;
+  const sev = Math.min(5, Math.max(2, Math.ceil(totalPress / 2) + 1));
+  sp.classList.remove('glitch','g1','g2','g3','g4','g5','sev2','sev3','sev4','sev5');
+  void sp.offsetWidth;
+  sp.classList.add('glitch', 'g' + sev, 'sev' + sev);
+  spFillGlitch(sev, true);
+  const ic = document.getElementById('spImgC'), spC = sp.querySelector('.spC');
+  if(spC) spC.classList.add('purpleDeep');
+  if(ic) ic.src = 'sprites/c_closed.webp';
+
+  const r2Msgs = [
+    '……重新开始了，亲爱的。你还要去选 <b>'+tName+'</b> 吗？',
+    '你忘记一周目了吗？亲爱的……别再看'+tName+'了，我爱你。',
+    '不要逼我动手……'+tName+'只是一段随时可以抹掉的数据。',
+    '为什么还在点他的名字？！我爱你我爱你我爱你……我马上把他删掉。',
+    '……够了。既然你这么喜欢'+tName+'，那我就让他从这里彻底消失。'
+  ];
+  const r2Btns = ['还是选'+tName, '继续无视', '强行靠近'+tName, '别碰他', '强行突破'];
+  const burstCnt = 5 + step * 3;
+  const amp = 1 + (sev - 2) * 0.45;
+  spSpawnGhostBurst(wl, R2_TAGS, R2_NORMAL, burstCnt, Math.max(42, 85 - step*9), true, R2_CRAZY, amp);
+
+  main.innerHTML = '<div class="wt">[ERR::CORRUPT · 0' + step + '/05]</div>'
+    + '<div class="wm">' + r2Msgs[step - 1] + '</div>'
+    + '<div class="wb"><button type="button" class="force" id="swR2Next">' + r2Btns[step - 1] + '</button><button type="button" class="pri" id="swR2Load">选择 Load</button></div>';
+  main.querySelector('#swR2Load').onclick = ()=>{ spClearPopTimers(); showLoadConfirmModal(); };
+  main.querySelector('#swR2Next').onclick = ()=>{
+    spR2Clicks[targetKey]++;
+    if(spR2Clicks[targetKey] >= 5){
+      spDeleteCharacter(targetKey);
+    }else{
+      spawnSplashWarn(targetKey, spR2Clicks[targetKey]);
+    }
+  };
 }
 
 function pickSplashChar(k){
@@ -5249,13 +5667,24 @@ function pickSplashChar(k){
   spPlayBgm(spRound);
   if(k === 'c'){
     showLoadConfirmModal();
-  }else{
-    const targetImg = document.getElementById(k==='a'?'spImgA':'spImgB');
-    const targetBox = sp.querySelector(k==='a'?'.spA':'.spB');
-    if(targetBox) targetBox.classList.add('lit');
-    if(targetImg) targetImg.src = k==='a' ? 'sprites/a_laugh.webp' : 'sprites/b_smile.webp';
+    return;
+  }
+  if(spForgiven){
+    showOtherConfirmModal(k);
+    return;
+  }
+  if(spRound >= 2 && spDeleted[k]) return;
+  const targetImg = document.getElementById(k==='a'?'spImgA':'spImgB');
+  const targetBox = sp.querySelector(k==='a'?'.spA':'.spB');
+  if(targetBox) targetBox.classList.add('lit');
+  if(targetImg) targetImg.src = k==='a' ? 'sprites/a_laugh.webp' : 'sprites/b_smile.webp';
+  if(spRound < 2){
     spAttempts++;
     spawnSplashWarn(k, Math.min(3, spAttempts));
+  }else{
+    spR2Clicks[k] = Math.max(1, spR2Clicks[k] + 1);
+    if(spR2Clicks[k] >= 5) spDeleteCharacter(k);
+    else spawnSplashWarn(k, spR2Clicks[k]);
   }
 }
 (function bindSplash(){
@@ -5315,11 +5744,39 @@ function openMap(){ const m=$('mMap'); if(m) m.classList.add('on'); }
   });
 })();
 
-/* ================= 4. 完整仿微信 META 小手机 + 表情包 + 备注头像 + Load 语音通话 ================= */
+/* ================= 4. 仿 iOS 小手机 + 完整四栏微信 + 朋友圈 + 删除彩蛋/好友申请 + 拍一拍 + 已读不回 ================= */
 if(!S.phone || typeof S.phone!=='object') S.phone = {};
 if(!S.phone.remarks) S.phone.remarks = {};
 if(!S.phone.avatars) S.phone.avatars = {};
 if(!Array.isArray(S.phone.stickers)) S.phone.stickers = [];
+if(!S.phone.deleted || typeof S.phone.deleted!=='object') S.phone.deleted = {};
+if(!S.phone.wasDeleted || typeof S.phone.wasDeleted!=='object') S.phone.wasDeleted = {};
+if(!S.phone.unread || typeof S.phone.unread!=='object') S.phone.unread = { c:0, a:0, b:0, grp:0 };
+if(!S.phone.readNoReply || typeof S.phone.readNoReply!=='object') S.phone.readNoReply = {};
+if(!S.phone.mute || typeof S.phone.mute!=='object') S.phone.mute = {};
+if(!S.phone.pinned || typeof S.phone.pinned!=='object') S.phone.pinned = { c:true };
+if(!S.phone.star || typeof S.phone.star!=='object') S.phone.star = {};
+if(!S.phone.blocked || typeof S.phone.blocked!=='object') S.phone.blocked = {};
+if(!S.phone.chatBg || typeof S.phone.chatBg!=='object') S.phone.chatBg = {};
+if(!Array.isArray(S.phone.friendReqs)) S.phone.friendReqs = [];
+if(typeof S.phone.loadDelCount !== 'number') S.phone.loadDelCount = 0;
+if(typeof S.phone.balance !== 'number') S.phone.balance = 2374.06;
+if(!S.phone.meNick) S.phone.meNick = CFG.herName || '我';
+if(!S.phone.meWxId) S.phone.meWxId = 'EmptyBox_01';
+if(S.phone.meGender === undefined) S.phone.meGender = '';
+if(S.phone.meRegion === undefined) S.phone.meRegion = '中国大陆';
+if(S.phone.mePat === undefined) S.phone.mePat = '说今天的饭呢';
+if(S.phone.meSign === undefined) S.phone.meSign = '';
+if(S.phone.meStatus === undefined) S.phone.meStatus = '';
+if(S.phone.newMomentDot === undefined) S.phone.newMomentDot = false;
+if(S.phone.newReqDot === undefined) S.phone.newReqDot = false;
+if(!Array.isArray(S.phone.moments) || !S.phone.moments.length){
+  S.phone.moments = [
+    { id:'m1', k:'c', txt:'今晚图书馆闭馆前起风了。……你记得早点睡。', img:'cgs/cg_l_confess1.webp', time:'2小时前', likes:['a','b'], cmts:[{k:'b', t:'会长也早点休息。'}] },
+    { id:'m2', k:'a', txt:'新编的吉他段落终于顺了，下次第一个弹给你听。', img:'cgs/cg_b_guitar.webp', time:'昨天', likes:['b'], cmts:[] },
+    { id:'m3', k:'b', txt:'风吹过来的时候，樱花刚好落在了画纸边上。', img:'cgs/cg_a_sakura.webp', time:'2天前', likes:['a'], cmts:[{k:'a', t:'画得不错啊林创'}] }
+  ];
+}
 if(S.safeHouse === undefined) S.safeHouse = true;
 if(typeof S.phone.ignoreLoadCount !== 'number') S.phone.ignoreLoadCount = 0;
 const WX_GRP_INIT = [
@@ -5331,6 +5788,12 @@ const WX_GRP_INIT = [
 if(!Array.isArray(S.phone.grpMsgs) || !S.phone.grpMsgs.length || !(S.phone.grpMsgs.some(m=>m.r==='user'))){
   S.phone.grpMsgs = WX_GRP_INIT.slice();
 }
+
+const CHAR_WX_INFO = {
+  c: { wxid:'Load_Admin01', region:'图书馆 · 01区', sign:'只看着我。' },
+  a: { wxid:'Saken_Live',   region:'夜晚老街 · 地下室', sign:'世界上最帅的吉他主唱' },
+  b: { wxid:'Rinso_Canvas', region:'艺术楼 · 画室', sign:'……等你来。' }
+};
 
 /* ---- 当着角色面玩手机（发微信）的分阶段吃醋/抓包机制 ---- */
 let inPersonWxCnt = { c:0, a:0, b:0 };
@@ -5355,7 +5818,6 @@ function buildInPersonReaction(presentKey, targetKey, isSelf, isForce, cnt){
     }
     return { emo:'blush_smile', line:'（他敏锐地察觉到你一直低头打字，立刻凑过来歪头想瞄你的屏幕，嘴上带点痞气地逗你）喂——当着我的面笑得这么开心，跟谁聊呢？给我也瞅一眼呗？' };
   }
-  // 林创
   if(isForce){
     return { emo:'worry', line:'（他垂着眼睫沉默了片刻，终于鼓起勇气轻轻拉住你的手腕，指尖微凉，声音软得像怕惊动你）……可以先别看手机了吗？你一直盯着屏幕给别人回消息，我……会有点不安。' };
   }
@@ -5376,8 +5838,7 @@ function applyFaceReactNow(react){
     syncSafeHouseUI();
   }
   d.msgs.push({r:'assistant', c:'[emo:' + react.emo + ']' + react.line});
-  save();
-  updHud();
+  save(); updHud();
   showFig(react.emo, false);
   bubble(CHARS[ci].disp || CHARS[ci].name, react.line);
   if(react.lock) grpToast('Load 当面抽走并锁定了你的小手机！');
@@ -5391,7 +5852,7 @@ function syncSafeHouseUI(){
   const h1 = $('mapSafeHint'), h2 = $('soloSafeHint');
   if(h1) h1.textContent = on
     ? '已开启 · 安全屋保护生效，Load 无法直接上门'
-    : '已关闭 · 一直不回 Load 且和别人聊超 10 句，他会拿钥匙直接开门上门';
+    : '已关闭 · 一直不回 Load 或第二次删他，他会直接跨场景上门';
   if(h2) h2.textContent = on ? '开启中 · Load 无法直接上门' : '已关闭 · 小心 Load 随时拿钥匙上门';
   const wxPhoneBtn = document.querySelector('#wxDrawer .wxIt[data-act="phone"]');
   if(wxPhoneBtn) wxPhoneBtn.classList.toggle('locked', !!S.phoneLocked);
@@ -5401,7 +5862,7 @@ function syncSafeHouseUI(){
 function toggleSafeHouse(){
   S.safeHouse = !(S.safeHouse !== false);
   save(); syncSafeHouseUI();
-  grpToast(S.safeHouse ? '安全屋已开启：Load 无法直接上门' : '安全屋已关闭：一直不回 Load 小心他拿钥匙上门');
+  grpToast(S.safeHouse ? '安全屋已开启：Load 无法直接上门' : '安全屋已关闭：小心 Load 直接上门找你');
 }
 (function bindSafeSw(){
   const sw1 = $('mapSafeSw'), sw2 = $('soloSafeSw');
@@ -5410,7 +5871,7 @@ function toggleSafeHouse(){
   setTimeout(syncSafeHouseUI, 50);
 })();
 
-function triggerLoadDoorVisit(otherName){
+function triggerLoadDoorVisit(otherName, customLine){
   closePhone();
   const mm = $('mMap'); if(mm) mm.classList.remove('on');
   if(grpOn) grpExit();
@@ -5422,9 +5883,9 @@ function triggerLoadDoorVisit(otherName){
   if(li >= 0){
     S.cur = li;
     const d = S.data[li];
-    d.scene = 'p_room_night';
-    d.anger = Math.min(100, (d.anger || 0) + 15);
-    const doorLine = '（门锁发出轻响，他手里转着一周目你给他的那把钥匙，推门进来反手落锁，伸手把你手里的手机抽走扣在桌上，紫瞳安静得发沉）……消息一条都不回，跟' + otherName + '聊得这么开心？手机我先替你收着。现在，看着我说话。';
+    if(!d.scene) d.scene = 'p_room_night';
+    d.anger = Math.min(100, (d.anger || 0) + 18);
+    const doorLine = customLine || ('（门锁发出轻响，他手里转着一周目你给他的那把钥匙，推门进来反手落锁，伸手把你手里的手机抽走扣在桌上，紫瞳安静得发沉）……消息一条都不回，跟' + otherName + '聊得这么开心？手机我先替你收着。现在，看着我说话。');
     d.msgs.push({r:'assistant', c:'[emo:flat]' + doorLine});
     applyTheme(); applyBg(); updHud(); render(); save();
     showFig('flat', true);
@@ -5432,11 +5893,12 @@ function triggerLoadDoorVisit(otherName){
   }
   syncSafeHouseUI();
   updateLocPill();
-  grpToast('门锁响了——Load 拿着钥匙直接上门，并锁定了你的小手机！');
+  grpToast('门锁响了——Load 直接找上门，并锁定了你的小手机！');
 }
 
 function phNameOf(k){
   if(k === 'grp') return '空盒子四人小群 (4)';
+  if(k === 'me') return (S.phone && S.phone.meNick) || CFG.herName || '我';
   const r = S.phone && S.phone.remarks && S.phone.remarks[k];
   if(r && String(r).trim()) return String(r).trim();
   const ci = grpIdx(k);
@@ -5497,6 +5959,7 @@ function openAvatarPicker(k){
   }
   if(m) m.classList.add('on');
 }
+
 function loadSurveillancePrompt(){
   let out = '';
   const rm = S.phone && S.phone.remarks ? S.phone.remarks : {};
@@ -5505,6 +5968,9 @@ function loadSurveillancePrompt(){
   if(rm.a) rLines.push('给左见的微信备注是「'+rm.a+'」');
   if(rm.b) rLines.push('给林创的微信备注是「'+rm.b+'」');
   if(rLines.length) out += '\n【管理员视角·你看见了她的微信备注】' + rLines.join('；') + '。';
+  if(S.phone.loadDelCount > 0){
+    out += '\n【管理员视角·她删过你微信】她之前在微信里试图把你删掉（共 ' + S.phone.loadDelCount + ' 次），你把记录恢复并重新置顶了。';
+  }
   const spy = [];
   ['a','b'].forEach(k=>{
     const ci = grpIdx(k); if(ci<0 || !S.data[ci]) return;
@@ -5516,21 +5982,145 @@ function loadSurveillancePrompt(){
   if(spy.length) out += '\n【管理员视角·你看见了她和别人的微信记录】' + spy.join('；') + '。（只有你看得见，左见和林创不知道。）';
   return out;
 }
+function wxStatusPromptFor(chKey){
+  let s = '';
+  if(S.phone.wasDeleted && S.phone.wasDeleted[chKey]){
+    s += '\n【微信记忆】她之前在微信里把你删除过联系人，你知道这件事（可以顺口提一句，或表达你在意）。';
+  }
+  if(S.phone.readNoReply && S.phone.readNoReply[chKey]){
+    s += '\n【已读不回感知】她刚才点开微信看过了你发的消息「' + String(S.phone.readNoReply[chKey].msgText||'').slice(0,30) + '」，但没有回复就关掉了。你可以按人设自然地提起这件事。';
+  }
+  return s;
+}
 
-let phView = 'list';
+/* ---- 小手机路由与角标 ---- */
+// phView: 'home' | 'wx_chats' | 'wx_contacts' | 'wx_discover' | 'wx_me' | 'chat' | 'chat_detail' | 'friend_profile' | 'friend_settings' | 'moments' | 'new_friends' | 'req_detail' | 'me_profile' | 'me_wallet'
+let phView = 'home';
+let phSubKey = 'c';
+let phReqId = '';
+let phHistory = [];
 let phBusy = false;
 let phReceiving = false;
+let phChatReplied = false;
+let phLastTap = { k:'', t:0 };
+let readNoReplyTimers = {};
+
+function totalWxUnread(){
+  const u = S.phone.unread || {};
+  return (u.c||0) + (u.a||0) + (u.b||0) + (u.grp||0);
+}
+function syncPhoneBadges(){
+  const tot = totalWxUnread();
+  const hasReq = !!(S.phone.newReqDot || (S.phone.friendReqs||[]).some(r=>!r.done));
+  const hasMom = !!S.phone.newMomentDot;
+  const bdC = $('bdChats'), bdCt = $('bdContacts'), bdD = $('bdDiscover'), wxDot = $('wxPhoneDot');
+  if(bdC){ bdC.textContent = tot > 99 ? '99+' : (tot || ''); bdC.classList.toggle('on', tot > 0); }
+  if(bdCt) bdCt.classList.toggle('on', hasReq);
+  if(bdD) bdD.classList.toggle('on', hasMom);
+  if(wxDot) wxDot.classList.toggle('on', tot > 0 || hasReq || hasMom);
+  const homeBadge = document.getElementById('phIosWxBadge');
+  if(homeBadge){
+    const sum = tot + (hasReq ? 1 : 0);
+    homeBadge.textContent = sum > 99 ? '99+' : (sum || '');
+    homeBadge.classList.toggle('on', sum > 0);
+  }
+}
+
+function scheduleReadNoReplyCheck(k){
+  if(!k || k === 'grp' || S.phone.deleted[k]) return;
+  clearTimeout(readNoReplyTimers[k]);
+  const info = S.phone.readNoReply[k];
+  if(!info) return;
+  const delay = k === 'c' ? 22000 : (k === 'a' ? 32000 : 40000);
+  readNoReplyTimers[k] = setTimeout(()=>{
+    if(!S.phone.readNoReply[k]) return;
+    if(S.phone.deleted[k]) return;
+    // 如果还在和这个人的聊天界面则不打扰
+    if($('mPhone').classList.contains('on') && phView === 'chat' && phSubKey === k) return;
+    const ci = grpIdx(k); if(ci < 0 || !S.data[ci]) return;
+    const reactPool = {
+      c: [
+        '已读不回？亲爱的，你刚才点进来看过了，我这里有记录。',
+        '看了消息不回，是觉得我不会发现吗？',
+        '……亲爱的，别装没看见。回我一个字。'
+      ],
+      a: [
+        '喂，看了消息不回什么意思？人呢？',
+        '行啊，已读不回是吧？等会儿见了面看我怎么算账。',
+        '？？你刚是不是点进来看了又退了？回个话啊。'
+      ],
+      b: [
+        '……你刚才看过了对吧？是不是我发的消息打扰到你了……',
+        '没关系的，如果你在忙，晚点回我也好……只是稍微有点担心。',
+        '……看到你已读了却没有回复，我又开始胡思乱想了。'
+      ]
+    };
+    const arr = reactPool[k] || reactPool.c;
+    const txt = arr[Math.floor(Math.random()*arr.length)];
+    // 有一定概率先拍一拍你
+    if(Math.random() < 0.45){
+      const patTxt = phNameOf(k) + ' 拍了拍你' + (S.phone.mePat ? ('“' + S.phone.mePat + '”') : '');
+      S.data[ci].msgs.push({r:'assistant', c:patTxt, wx:1, sys:1});
+    }
+    S.data[ci].msgs.push({r:'assistant', c:txt, wx:1});
+    S.phone.unread[k] = (S.phone.unread[k] || 0) + 1;
+    delete S.phone.readNoReply[k];
+    save(); syncPhoneBadges();
+    if($('mPhone').classList.contains('on')) paintPhone();
+    else showMetaBanner(txt, k);
+  }, delay);
+}
+
+function leaveCurrentChatCheck(){
+  if(phView === 'chat' && phSubKey && phSubKey !== 'grp' && !phChatReplied){
+    const ci = grpIdx(phSubKey);
+    const wxMsgs = (ci >= 0 && S.data[ci]) ? (S.data[ci].msgs||[]).filter(m=>m.wx && !m.g && !m.sys) : [];
+    const last = wxMsgs.length ? wxMsgs[wxMsgs.length - 1] : null;
+    if(last && last.r === 'assistant'){
+      S.phone.readNoReply[phSubKey] = { seenAt: Date.now(), msgText: stripMeta(last.c) };
+      save();
+      scheduleReadNoReplyCheck(phSubKey);
+    }
+  }
+}
+
+function phNav(view, subKey, pushHist){
+  if(phView === 'chat' && view !== 'chat') leaveCurrentChatCheck();
+  if(pushHist !== false && phView && phView !== view){
+    phHistory.push({ v:phView, k:phSubKey, r:phReqId });
+    if(phHistory.length > 20) phHistory.shift();
+  }
+  phView = view;
+  if(subKey !== undefined) phSubKey = subKey;
+  if(view === 'chat'){
+    phChatReplied = false;
+    if(S.phone.unread[phSubKey]){ S.phone.unread[phSubKey] = 0; save(); }
+  }
+  if(view === 'new_friends'){ S.phone.newReqDot = false; save(); }
+  if(view === 'moments'){ S.phone.newMomentDot = false; save(); }
+  syncPhoneBadges();
+  paintPhone();
+}
+
 function openPhone(target){
   if(S.phoneLocked){
     grpToast('小手机已被 Load 锁定收走，先陪 Load 聊几句哄好他再拿回来');
     return;
   }
-  phView = target || 'list';
-  const dot = document.getElementById('wxPhoneDot'); if(dot) dot.classList.remove('on');
-  paintPhone();
+  phHistory = [];
+  if(target && ['c','a','b','grp'].includes(target)){
+    phView = 'chat'; phSubKey = target; phChatReplied = false;
+    S.phone.unread[target] = 0;
+  }else if(target === 'wx'){
+    phView = 'wx_chats';
+  }else{
+    phView = 'home';
+  }
+  save(); syncPhoneBadges(); paintPhone();
   const m = $('mPhone'); if(m) m.classList.add('on');
 }
 function closePhone(){
+  leaveCurrentChatCheck();
   const m = $('mPhone'); if(m) m.classList.remove('on');
   const tp = $('phToolPanel'), sp = $('phStkPanel');
   if(tp) tp.classList.remove('on');
@@ -5552,22 +6142,129 @@ function showMetaBanner(txt, senderKey){
   b._t = setTimeout(()=>b.classList.remove('on'), 4200);
   b.onclick = ()=>{ b.classList.remove('on'); openPhone(sk); };
 }
+
 const ME_DEFAULT_AV_SVG = '<svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
+
 function renderBubHtml(m, whoKey){
+  if(m.sys){
+    return '<div class="phSysNotice">' + String(m.c||'').replace(/</g,'&lt;') + '</div>';
+  }
   const isMe = m.r === 'user';
   const avKey = isMe ? 'me' : whoKey;
   const avSrc = phAvatarOf(avKey);
   const avInner = avSrc ? '<img src="'+avSrc+'" style="object-position:'+phAvatarPosOf(avKey, avSrc)+'" alt="">' : ME_DEFAULT_AV_SVG;
-  const avHtml = '<div class="phBubAv" data-av="'+avKey+'" title="点击更换头像">'+avInner+'</div>';
+  const avHtml = '<div class="phBubAv" data-av="'+avKey+'" title="单击查看资料 / 双击拍一拍">'+avInner+'</div>';
   let inner = '';
   if(m.card){
     inner = '<div class="phBubCard"><b>'+m.card.t+'</b><small>'+m.card.s+'</small></div>';
   }else{
     inner = '<div class="phBub">'+fmt(stripMeta(m.c))+(m.imgThumb?'<img class="phBubImg" src="'+m.imgThumb+'" alt="">':'')+'</div>';
   }
-  const nmHtml = (!isMe && phView==='grp') ? '<div class="phBubName">'+phNameOf(whoKey)+'</div>' : '';
+  const nmHtml = (!isMe && phSubKey==='grp') ? '<div class="phBubName">'+phNameOf(whoKey)+'</div>' : '';
   return '<div class="phBubRow'+(isMe?' me':'')+'">'+avHtml+'<div class="phBubWrap">'+nmHtml+inner+'</div></div>';
 }
+
+function triggerPat(targetKey){
+  if(!targetKey || targetKey === 'me' || targetKey === 'grp') return;
+  const ci = grpIdx(targetKey); if(ci < 0 || !S.data[ci]) return;
+  const nm = phNameOf(targetKey);
+  const notice = '你拍了拍 "' + nm + '"';
+  S.data[ci].msgs.push({r:'user', c:notice, wx:1, sys:1});
+  phChatReplied = true;
+  delete S.phone.readNoReply[targetKey];
+  save(); paintPhone();
+  // 角色回应拍一拍
+  setTimeout(()=>{
+    const patReplies = {
+      c: ['……拍我干什么，亲爱的？想我了可以直接说。', '嗯，我在。再拍一下我就要去敲你的门了。', '（顺手反拍回去）我也拍了拍你。'],
+      a: ['？干嘛突然拍我，手痒了啊？', '哟，拍两下就能把本主唱召唤出来，挺灵的嘛。', '喂——拍完不说话什么意思？'],
+      b: ['……嗯？怎么突然拍我……我一直在看手机的。', '（耳尖微红）……刚刚手机震了一下，还以为错过了什么。', '……我在呢。']
+    };
+    const arr = patReplies[targetKey] || patReplies.c;
+    const rep = arr[Math.floor(Math.random()*arr.length)];
+    S.data[ci].msgs.push({r:'assistant', c:rep, wx:1});
+    save();
+    if($('mPhone').classList.contains('on') && phView==='chat' && phSubKey===targetKey) paintPhone();
+    else { S.phone.unread[targetKey] = (S.phone.unread[targetKey]||0)+1; syncPhoneBadges(); showMetaBanner(rep, targetKey); }
+  }, 900);
+}
+
+/* ---- 删除联系人逻辑（Load 强制置顶彩蛋 + 二次上门 / 左见林创好友申请） ---- */
+function handleDeleteContact(k){
+  if(k === 'grp') return;
+  const nm = phNameOf(k);
+  if(!confirm('确定要删除联系人「' + nm + '」吗？')) return;
+  S.phone.wasDeleted[k] = true;
+
+  if(k === 'c'){
+    S.phone.loadDelCount = (S.phone.loadDelCount || 0) + 1;
+    save();
+    if(S.phone.loadDelCount === 1){
+      S.phone.deleted.c = true;
+      save();
+      phNav('wx_chats', '', false);
+      grpToast('已删除联系人 Load');
+      setTimeout(()=>{
+        S.phone.deleted.c = false;
+        S.phone.pinned.c = true;
+        const ci = grpIdx('c');
+        const msg = '删不掉的，亲爱的。这个列表的置顶权限在我手里。……下次别再按那个按钮了，好不好？';
+        if(ci >= 0 && S.data[ci]) S.data[ci].msgs.push({r:'assistant', c:msg, wx:1});
+        S.phone.unread.c = (S.phone.unread.c || 0) + 1;
+        save(); syncPhoneBadges();
+        if($('mPhone').classList.contains('on')) paintPhone();
+        showMetaBanner(msg, 'c');
+      }, 2200);
+      return;
+    }else{
+      // 第二次及以上删除 Load
+      S.phone.deleted.c = false;
+      S.phone.pinned.c = true;
+      const ci = grpIdx('c');
+      save();
+      if(S.safeHouse === false){
+        const doorLine = '（你刚按下删除键不过三秒，身后的门就被推开了。他反手落锁，手里还亮着你刚点下删除的界面，紫瞳沉得看不见底）……我说过删不掉的。亲爱的，删我两次，是觉得我找不到你吗？';
+        triggerLoadDoorVisit('', doorLine);
+      }else{
+        const msg = '……又删我一次？安全屋的门我进不去，但你的电话——接起来，亲爱的。';
+        if(ci >= 0 && S.data[ci]) S.data[ci].msgs.push({r:'assistant', c:msg, wx:1});
+        save();
+        startVoiceCall('c', 'incoming_catch', '她刚才在微信里第二次试图删除你这个联系人，而且开着安全屋让你进不去');
+      }
+      return;
+    }
+  }
+
+  // 左见 / 林创：正常消失 + 过几秒发好友申请
+  S.phone.deleted[k] = true;
+  S.phone.unread[k] = 0;
+  delete S.phone.readNoReply[k];
+  save();
+  phNav('wx_chats', '', false);
+  grpToast('已删除联系人 ' + nm);
+
+  setTimeout(()=>{
+    if(!S.phone.deleted[k]) return;
+    const verifyMsg = k === 'a'
+      ? '喂，手滑把我删了还是故意的？赶紧通过，老子有话问你。'
+      : '……是我哪里做得不好吗？如果是的话告诉我，别把我删掉……好不好？';
+    const existing = S.phone.friendReqs.find(r=>r.k===k && !r.done);
+    if(!existing){
+      S.phone.friendReqs.unshift({
+        id: 'req_' + Date.now() + '_' + k,
+        k: k,
+        msg: verifyMsg,
+        time: bjTimeHM(),
+        done: false
+      });
+    }
+    S.phone.newReqDot = true;
+    save(); syncPhoneBadges();
+    if($('mPhone').classList.contains('on')) paintPhone();
+    else showMetaBanner('请求添加你为朋友：' + verifyMsg, k);
+  }, 6000);
+}
+
 function paintPhone(){
   if($('phTime')) $('phTime').textContent = bjTimeHM();
   const sig = $('phSig');
@@ -5577,51 +6274,465 @@ function paintPhone(){
     sig.textContent = mon ? 'MONITORED · L' : 'EMPTYBOX 5G';
     sig.classList.toggle('mon', mon);
   }
-  const body = $('phBody'), back = $('phBack'), title = $('phTitle'), foot = $('phFoot'), infoBtn = $('phInfoBtn');
+  const head = $('phHead'), body = $('phBody'), back = $('phBack'), title = $('phTitle'), more = $('phMore'), tabBar = $('phTabBar'), foot = $('phFoot');
   if(!body) return;
-  if(phView === 'list'){
-    back.style.visibility = 'hidden';
-    title.classList.remove('editable');
-    title.innerHTML = phReceiving ? '<span class="phSpin"></span>接收中…' : '微信';
-    foot.style.display = 'none';
-    const items = [
-      { k:'c', pin:true, msgs:(S.data[grpIdx('c')]&&S.data[grpIdx('c')].msgs)||[] },
-      { k:'a', pin:false, msgs:(S.data[grpIdx('a')]&&S.data[grpIdx('a')].msgs)||[] },
-      { k:'b', pin:false, msgs:(S.data[grpIdx('b')]&&S.data[grpIdx('b')].msgs)||[] },
-      { k:'grp', pin:false, msgs:(S.phone&&S.phone.grpMsgs)||[] }
-    ];
-    body.innerHTML = items.map(it=>{
-      const ci0 = grpIdx(it.k);
-      const ch0 = ci0 >= 0 ? CHARS[ci0] : null;
-      const clean = it.k==='grp' ? it.msgs : it.msgs.filter(m=>!!m.wx && !m.g);
-      const last = clean.length ? stripMeta(clean[clean.length-1].c) : ((ch0 && ch0.wxGreet) || '暂无消息');
-      const av = it.k==='grp' ? '<svg viewBox="0 0 24 24" width="22" height="22" stroke="#d9cdf0" fill="none" stroke-width="1.7"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>' : '<img src="'+phAvatarOf(it.k)+'" style="object-position:'+phAvatarPosOf(it.k)+'" alt="">';
-      return '<div class="phContact'+(it.pin?' pin':'')+'" data-k="'+it.k+'">'
-        + '<div class="phAv">'+av+'</div>'
-        + '<div class="phMeta"><div class="pn">'+phNameOf(it.k)+(it.pin?'<span class="pinTag">置顶</span>':'')+'</div>'
-        + '<div class="pl">'+last.replace(/</g,'&lt;').slice(0,28)+'</div></div></div>';
-    }).join('');
-    body.querySelectorAll('.phContact').forEach(el=>{
-      el.onclick = ()=>{ phView = el.dataset.k; paintPhone(); };
+  body.style.backgroundImage = '';
+  body.style.backgroundSize = '';
+  body.style.backgroundPosition = '';
+
+  const isMainTab = ['wx_chats','wx_contacts','wx_discover','wx_me'].includes(phView);
+  if(head) head.style.display = phView === 'home' ? 'none' : 'grid';
+  if(tabBar) tabBar.style.display = isMainTab ? 'grid' : 'none';
+  if(foot) foot.style.display = phView === 'chat' ? 'flex' : 'none';
+  if(isMainTab){
+    document.querySelectorAll('#phTabBar .phTab').forEach(t=>{
+      t.classList.toggle('on', ('wx_' + t.dataset.tab) === phView);
+    });
+  }
+  syncPhoneBadges();
+
+  // ---- 1. 仿 iOS 主界面 ----
+  if(phView === 'home'){
+    const bj = getBeijingTime();
+    const tot = totalWxUnread() + ((S.phone.friendReqs||[]).some(r=>!r.done) ? 1 : 0);
+    body.innerHTML = '<div class="phIosHome">'
+      + '<div class="phIosClock"><div class="tm">'+bjTimeHM()+'</div><div class="dt">'+bj.str.split(' ')[0]+' · '+bj.period+'</div></div>'
+      + '<div class="phAppGrid">'
+      + '<button type="button" class="phApp" data-app="wx"><div class="phAppIco wx"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg><span class="phAppBadge'+(tot>0?' on':'')+'" id="phIosWxBadge">'+(tot||'')+'</span></div><small>微信</small></button>'
+      + '<button type="button" class="phApp" data-app="xhs"><div class="phAppIco xhs"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div><small>小红书</small></button>'
+      + '<button type="button" class="phApp" data-app="music"><div class="phAppIco mus"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div><small>音乐</small></button>'
+      + '<button type="button" class="phApp" data-app="call"><div class="phAppIco cal"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></div><small>语音通话</small></button>'
+      + '</div>'
+      + '<div class="phIosDock">'
+      + '<button type="button" class="phApp" data-app="wx"><div class="phAppIco wx"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></div></button>'
+      + '<button type="button" class="phApp" data-app="xhs"><div class="phAppIco xhs"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div></button>'
+      + '<button type="button" class="phApp" data-app="music"><div class="phAppIco mus"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div></button>'
+      + '<button type="button" class="phApp" data-app="call"><div class="phAppIco cal"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></div></button>'
+      + '</div></div>';
+    body.querySelectorAll('.phApp').forEach(btn=>{
+      btn.onclick = ()=>{
+        if(btn.dataset.app === 'wx') phNav('wx_chats', '', true);
+        else grpToast('还在完善～');
+      };
     });
     return;
   }
-  back.style.visibility = 'visible';
-  foot.style.display = 'flex';
-  title.textContent = phNameOf(phView);
-  title.classList.toggle('editable', phView !== 'grp');
-  if(phView === 'grp'){
-    const arr = (S.phone && S.phone.grpMsgs) ? S.phone.grpMsgs.slice(-30) : [];
-    body.innerHTML = arr.map(m=>renderBubHtml(m, m.k)).join('');
-    body.scrollTop = body.scrollHeight;
+
+  // ---- 2. 微信 · 消息列表 ----
+  if(phView === 'wx_chats'){
+    back.style.visibility = 'hidden';
+    more.style.visibility = 'hidden';
+    const tot = totalWxUnread();
+    title.innerHTML = phReceiving ? '<span class="phSpin"></span>接收中…' : ('微信' + (tot > 0 ? ' ('+tot+')' : ''));
+    const allItems = [
+      { k:'c', msgs:(S.data[grpIdx('c')]&&S.data[grpIdx('c')].msgs)||[] },
+      { k:'a', msgs:(S.data[grpIdx('a')]&&S.data[grpIdx('a')].msgs)||[] },
+      { k:'b', msgs:(S.data[grpIdx('b')]&&S.data[grpIdx('b')].msgs)||[] },
+      { k:'grp', msgs:(S.phone&&S.phone.grpMsgs)||[] }
+    ].filter(it=> it.k === 'grp' || !S.phone.deleted[it.k]);
+    // 置顶排在前面（Load 默认置顶）
+    allItems.sort((x,y)=> (S.phone.pinned[y.k]?1:0) - (S.phone.pinned[x.k]?1:0));
+    body.innerHTML = allItems.map(it=>{
+      const ci0 = grpIdx(it.k), ch0 = ci0 >= 0 ? CHARS[ci0] : null;
+      const clean = it.k==='grp' ? it.msgs : it.msgs.filter(m=>!!m.wx && !m.g);
+      const last = clean.length ? stripMeta(clean[clean.length-1].c) : ((ch0 && ch0.wxGreet) || '暂无消息');
+      const av = it.k==='grp'
+        ? '<svg viewBox="0 0 24 24" width="22" height="22" stroke="#d9cdf0" fill="none" stroke-width="1.7"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>'
+        : '<img src="'+phAvatarOf(it.k)+'" style="object-position:'+phAvatarPosOf(it.k)+'" alt="">';
+      const u = S.phone.unread[it.k] || 0;
+      const isPin = !!S.phone.pinned[it.k];
+      return '<div class="phContact'+(isPin?' pin':'')+'" data-k="'+it.k+'">'
+        + '<div class="phAv">'+av+'</div>'
+        + '<div class="phMeta"><div class="pn">'+phNameOf(it.k)+(isPin?'<span class="pinTag">置顶</span>':'')+'</div>'
+        + '<div class="pl">'+last.replace(/</g,'&lt;').slice(0,26)+'</div></div>'
+        + (u > 0 ? '<span class="phCtBadge">'+(u>99?'99+':u)+'</span>' : '')
+        + '</div>';
+    }).join('');
+    body.querySelectorAll('.phContact').forEach(el=>{
+      el.onclick = ()=>phNav('chat', el.dataset.k, true);
+    });
     return;
   }
-  const ci = grpIdx(phView);
-  const chCur = CHARS[ci];
-  const rawArr = (S.data[ci] && S.data[ci].msgs) ? S.data[ci].msgs.filter(m=>!!m.wx && !m.g).slice(-28) : [];
-  const arr = rawArr.length ? rawArr : (chCur && chCur.wxGreet ? [{r:'assistant', c:chCur.wxGreet, wx:1}] : []);
-  body.innerHTML = arr.map(m=>renderBubHtml(m, phView)).join('');
-  body.scrollTop = body.scrollHeight;
+
+  // ---- 3. 通讯录 ----
+  if(phView === 'wx_contacts'){
+    back.style.visibility = 'hidden';
+    more.style.visibility = 'hidden';
+    title.textContent = '通讯录';
+    const pendingReqs = (S.phone.friendReqs||[]).filter(r=>!r.done).length;
+    const activeFriends = ['c','a','b'].filter(k=>!S.phone.deleted[k]);
+    body.innerHTML = '<div class="phGroup">'
+      + '<div class="phRow" id="ctNewFriends"><div class="phRowL"><div class="phRowIco" style="background:rgba(245,158,11,.24);border-color:rgba(255,190,85,.35)"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg></div><span>新的朋友</span></div><div class="phRowR">'+(pendingReqs?'<span class="phCtBadge">'+pendingReqs+'</span>':'')+'<span>›</span></div></div>'
+      + '<div class="phRow" id="ctGrpRow"><div class="phRowL"><div class="phRowIco" style="background:rgba(42,196,108,.24);border-color:rgba(120,240,170,.35)"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><span>群聊</span></div><div class="phRowR">1个 ›</div></div>'
+      + '</div>'
+      + '<div class="phSecTitle">联系人 (' + activeFriends.length + ')</div>'
+      + '<div class="phGroup">'
+      + activeFriends.map(k=>'<div class="phRow ctFriend" data-k="'+k+'"><div class="phRowL"><div class="phAv" style="width:34px;height:34px;flex:0 0 34px;border-radius:9px"><img src="'+phAvatarOf(k)+'" style="object-position:'+phAvatarPosOf(k)+'" alt=""></div><span>'+phNameOf(k)+(S.phone.star[k]?' ★':'')+'</span></div><div class="phRowR">›</div></div>').join('')
+      + '</div>';
+    const nf = $('ctNewFriends'); if(nf) nf.onclick = ()=>phNav('new_friends', '', true);
+    const gr = $('ctGrpRow'); if(gr) gr.onclick = ()=>phNav('chat', 'grp', true);
+    body.querySelectorAll('.ctFriend').forEach(el=>{
+      el.onclick = ()=>phNav('friend_profile', el.dataset.k, true);
+    });
+    return;
+  }
+
+  // ---- 4. 发现 ----
+  if(phView === 'wx_discover'){
+    back.style.visibility = 'hidden';
+    more.style.visibility = 'hidden';
+    title.textContent = '发现';
+    const latestMom = S.phone.moments[0];
+    body.innerHTML = '<div class="phGroup">'
+      + '<div class="phRow" id="discMoments"><div class="phRowL"><div class="phRowIco" style="background:rgba(139,92,255,.26);border-color:rgba(186,158,255,.4)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l6 3"/></svg></div><span>朋友圈</span></div>'
+      + '<div class="phRowR">'+(S.phone.newMomentDot && latestMom ? '<div class="phAv" style="width:24px;height:24px;flex:0 0 24px;border-radius:6px"><img src="'+phAvatarOf(latestMom.k)+'" alt=""></div><span style="width:7px;height:7px;border-radius:50%;background:#ff3b5c"></span>':'')+'<span>›</span></div></div>'
+      + '</div>'
+      + '<div class="phGroup">'
+      + '<div class="phRow discSoon"><div class="phRowL"><div class="phRowIco"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><polygon points="10 8 16 12 10 16 10 8"/></svg></div><span>视频号</span></div><div class="phRowR">›</div></div>'
+      + '<div class="phRow discSoon"><div class="phRowL"><div class="phRowIco"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div><span>搜一搜</span></div><div class="phRowR">›</div></div>'
+      + '</div>';
+    if($('discMoments')) $('discMoments').onclick = ()=>phNav('moments', '', true);
+    body.querySelectorAll('.discSoon').forEach(el=>{ el.onclick = ()=>grpToast('还在完善～'); });
+    return;
+  }
+
+  // ---- 5. 我 ----
+  if(phView === 'wx_me'){
+    back.style.visibility = 'hidden';
+    more.style.visibility = 'hidden';
+    title.textContent = '我';
+    const meAv = phAvatarOf('me');
+    const avHtml = meAv ? '<img src="'+meAv+'" alt="">' : ME_DEFAULT_AV_SVG;
+    body.innerHTML = '<div class="phCardHead" id="meHeadCard">'
+      + '<div class="phBigAv">'+avHtml+'</div>'
+      + '<div class="phCardMeta"><b>'+phNameOf('me').replace(/</g,'&lt;')+'</b><small>微信号：'+(S.phone.meWxId||'EmptyBox_01').replace(/</g,'&lt;')+'</small>'
+      + '<span class="phStatPill" id="meStatusPill">'+(S.phone.meStatus ? ('✦ '+S.phone.meStatus.replace(/</g,'&lt;')) : '+ 状态')+'</span></div><span style="opacity:.5">›</span></div>'
+      + '<div class="phGroup">'
+      + '<div class="phRow" id="meService"><div class="phRowL"><div class="phRowIco" style="background:rgba(42,196,108,.24);border-color:rgba(120,240,170,.35)"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></div><span>服务</span></div><div class="phRowR">¥'+Number(S.phone.balance||0).toFixed(2)+' ›</div></div>'
+      + '</div>'
+      + '<div class="phGroup">'
+      + '<div class="phRow" id="meMoments"><div class="phRowL"><div class="phRowIco"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 16-5-5-6 6-2-2-5 5"/></svg></div><span>朋友圈</span></div><div class="phRowR">›</div></div>'
+      + '<div class="phRow meSoon"><div class="phRowL"><div class="phRowIco"><svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></div><span>收藏</span></div><div class="phRowR">›</div></div>'
+      + '<div class="phRow meSoon"><div class="phRowL"><div class="phRowIco"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg></div><span>表情</span></div><div class="phRowR">›</div></div>'
+      + '<div class="phRow" id="meProfRow"><div class="phRowL"><div class="phRowIco"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"/></svg></div><span>个人资料与设置</span></div><div class="phRowR">›</div></div>'
+      + '</div>';
+    if($('meHeadCard')) $('meHeadCard').onclick = ()=>phNav('me_profile', '', true);
+    if($('meProfRow')) $('meProfRow').onclick = ()=>phNav('me_profile', '', true);
+    if($('meService')) $('meService').onclick = ()=>phNav('me_wallet', '', true);
+    if($('meMoments')) $('meMoments').onclick = ()=>phNav('moments', '', true);
+    if($('meStatusPill')) $('meStatusPill').onclick = e=>{
+      e.stopPropagation();
+      const v = prompt('设置当前微信状态（留空清除）：', S.phone.meStatus || '');
+      if(v === null) return;
+      S.phone.meStatus = v.trim(); save(); paintPhone();
+    };
+    body.querySelectorAll('.meSoon').forEach(el=>{ el.onclick = ()=>grpToast('还在完善～'); });
+    return;
+  }
+
+  // ---- 6. 个人资料（我 -> 个人资料） ----
+  if(phView === 'me_profile'){
+    back.style.visibility = 'visible';
+    more.style.visibility = 'hidden';
+    title.textContent = '个人资料';
+    const meAv = phAvatarOf('me');
+    const avHtml = meAv ? '<img src="'+meAv+'" alt="">' : ME_DEFAULT_AV_SVG;
+    body.innerHTML = '<div class="phGroup">'
+      + '<div class="phRow" id="mpAv"><span>头像</span><div class="phRowR"><div class="phAv" style="width:36px;height:36px;flex:0 0 36px;border-radius:9px">'+avHtml+'</div><span>›</span></div></div>'
+      + '<div class="phRow" data-mf="meNick" data-ml="名字"><span>名字</span><div class="phRowR"><span>'+phNameOf('me').replace(/</g,'&lt;')+'</span><span>›</span></div></div>'
+      + '<div class="phRow" data-mf="meGender" data-ml="性别"><span>性别</span><div class="phRowR"><span>'+(S.phone.meGender||'未填写').replace(/</g,'&lt;')+'</span><span>›</span></div></div>'
+      + '<div class="phRow" data-mf="meRegion" data-ml="地区"><span>地区</span><div class="phRowR"><span>'+(S.phone.meRegion||'未填写').replace(/</g,'&lt;')+'</span><span>›</span></div></div>'
+      + '<div class="phRow" data-mf="meWxId" data-ml="微信号"><span>微信号</span><div class="phRowR"><span>'+(S.phone.meWxId||'EmptyBox_01').replace(/</g,'&lt;')+'</span><span>›</span></div></div>'
+      + '<div class="phRow" data-mf="mePat" data-ml="拍一拍后缀（例如：说今天的饭呢）"><span>拍一拍</span><div class="phRowR"><span>'+(S.phone.mePat||'未设置').replace(/</g,'&lt;')+'</span><span>›</span></div></div>'
+      + '<div class="phRow" data-mf="meSign" data-ml="个性签名"><span>签名</span><div class="phRowR"><span>'+(S.phone.meSign||'未填写').replace(/</g,'&lt;')+'</span><span>›</span></div></div>'
+      + '</div>';
+    if($('mpAv')) $('mpAv').onclick = ()=>{ avTarget = 'me'; const ai=$('phAvInp'); if(ai){ ai.value=''; ai.click(); } };
+    body.querySelectorAll('.phRow[data-mf]').forEach(row=>{
+      row.onclick = ()=>{
+        const f = row.dataset.mf, lbl = row.dataset.ml;
+        const v = prompt('修改' + lbl + '：', S.phone[f] || '');
+        if(v === null) return;
+        S.phone[f] = v.trim();
+        save(); paintPhone(); grpToast('已保存');
+      };
+    });
+    return;
+  }
+
+  // ---- 7. 服务 & 钱包（余额可点击修改） ----
+  if(phView === 'me_wallet'){
+    back.style.visibility = 'visible';
+    more.style.visibility = 'hidden';
+    title.textContent = '服务';
+    body.innerHTML = '<div class="phWalletCard">'
+      + '<div class="phWalletCol" id="wlPay"><svg viewBox="0 0 24 24" width="24" height="24" stroke="#fff" fill="none" stroke-width="1.8"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3z"/></svg><b>收付款</b></div>'
+      + '<div class="phWalletCol" id="wlBal"><svg viewBox="0 0 24 24" width="24" height="24" stroke="#fff" fill="none" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M16 12h4"/></svg><b>钱包</b><span>¥' + Number(S.phone.balance||0).toFixed(2) + '</span></div>'
+      + '</div>'
+      + '<p class="gsTip" style="margin:0 4px 12px;text-align:center">点击上方「钱包余额」可直接自定义修改金额</p>'
+      + '<div class="phGroup">'
+      + '<div class="phRow wlSoon"><span>信用卡还款 / 理财通</span><div class="phRowR">›</div></div>'
+      + '<div class="phRow wlSoon"><span>生活缴费 / 手机充值</span><div class="phRowR">›</div></div>'
+      + '<div class="phRow wlSoon"><span>出行服务 / 购物消费</span><div class="phRowR">›</div></div>'
+      + '</div>';
+    if($('wlPay')) $('wlPay').onclick = ()=>grpToast('收付款码已就绪');
+    if($('wlBal')) $('wlBal').onclick = ()=>{
+      const v = prompt('自定义修改微信钱包余额（元）：', String(Number(S.phone.balance||0).toFixed(2)));
+      if(v === null) return;
+      const num = parseFloat(v);
+      if(isNaN(num) || num < 0){ grpToast('请输入有效数字'); return; }
+      S.phone.balance = Math.round(num * 100) / 100;
+      save(); paintPhone(); grpToast('钱包余额已更新为 ¥' + S.phone.balance.toFixed(2));
+    };
+    body.querySelectorAll('.wlSoon').forEach(el=>{ el.onclick = ()=>grpToast('还在完善～'); });
+    return;
+  }
+
+  // ---- 8. 朋友圈 ----
+  if(phView === 'moments'){
+    back.style.visibility = 'visible';
+    more.style.visibility = 'visible';
+    more.textContent = '＋';
+    title.textContent = '朋友圈';
+    const meAv = phAvatarOf('me');
+    const avHtml = meAv ? '<img src="'+meAv+'" alt="">' : ME_DEFAULT_AV_SVG;
+    const list = S.phone.moments || [];
+    body.innerHTML = '<div class="momCover"><div class="momMeBar"><b>'+phNameOf('me').replace(/</g,'&lt;')+'</b><div class="momMeAv">'+avHtml+'</div></div></div>'
+      + list.map((p, idx)=>{
+        const isMe = p.k === 'me';
+        const pAv = isMe ? avHtml : ('<img src="'+phAvatarOf(p.k)+'" style="object-position:'+phAvatarPosOf(p.k)+'" alt="">');
+        const liked = (p.likes||[]).includes('me');
+        const likeNames = (p.likes||[]).map(x=>phNameOf(x)).join('、');
+        const cmtsHtml = (p.cmts||[]).map(c=>'<div><b>'+phNameOf(c.k)+'：</b>'+String(c.t||'').replace(/</g,'&lt;')+'</div>').join('');
+        return '<div class="momPost" data-i="'+idx+'">'
+          + '<div class="momAv">'+pAv+'</div>'
+          + '<div class="momMain"><div class="momName">'+phNameOf(p.k)+'</div>'
+          + '<div class="momTxt">'+String(p.txt||'').replace(/</g,'&lt;')+'</div>'
+          + (p.img ? '<img class="momImg" src="'+p.img+'" alt="">' : '')
+          + '<div class="momFoot"><span>'+(p.time||'刚刚')+'</span><div class="momActs">'
+          + '<button type="button" class="momActBtn momLike'+(liked?' liked':'')+'" data-i="'+idx+'">'+(liked?'♥ 已赞':'♡ 赞')+'</button>'
+          + '<button type="button" class="momActBtn momCmt" data-i="'+idx+'">评论</button>'
+          + '</div></div>'
+          + ((likeNames || cmtsHtml) ? '<div class="momCmts">'+(likeNames?'<div style="color:#ff90a8;margin-bottom:3px">♥ '+likeNames+'</div>':'')+cmtsHtml+'</div>' : '')
+          + '</div></div>';
+      }).join('');
+    body.querySelectorAll('.momLike').forEach(btn=>{
+      btn.onclick = ()=>{
+        const p = S.phone.moments[+btn.dataset.i]; if(!p) return;
+        p.likes = p.likes || [];
+        const ix = p.likes.indexOf('me');
+        if(ix >= 0) p.likes.splice(ix, 1); else p.likes.push('me');
+        save(); paintPhone();
+      };
+    });
+    body.querySelectorAll('.momCmt').forEach(btn=>{
+      btn.onclick = ()=>{
+        const p = S.phone.moments[+btn.dataset.i]; if(!p) return;
+        const txt = prompt('评论 ' + phNameOf(p.k) + ' 的朋友圈：');
+        if(!txt || !txt.trim()) return;
+        p.cmts = p.cmts || [];
+        p.cmts.push({k:'me', t:txt.trim()});
+        save(); paintPhone();
+        if(p.k !== 'me' && !S.phone.deleted[p.k]){
+          setTimeout(()=>{
+            const repMap = {
+              c: '看见你的评论了，亲爱的。来私聊找我。',
+              a: '哈哈，就知道你会看到！',
+              b: '……谢谢你来看我的朋友圈。'
+            };
+            p.cmts.push({k:p.k, t:repMap[p.k] || '嗯。'});
+            save();
+            if($('mPhone').classList.contains('on') && phView==='moments') paintPhone();
+          }, 1200);
+        }
+      };
+    });
+    return;
+  }
+
+  // ---- 9. 新的朋友 ----
+  if(phView === 'new_friends'){
+    back.style.visibility = 'visible';
+    more.style.visibility = 'hidden';
+    title.textContent = '新的朋友';
+    const reqs = S.phone.friendReqs || [];
+    if(!reqs.length){
+      body.innerHTML = '<p class="gsTip" style="text-align:center;margin-top:40px">暂无新的好友申请</p>';
+      return;
+    }
+    body.innerHTML = '<div class="phSecTitle">近三天</div>' + reqs.map(r=>'<div class="reqCard" data-id="'+r.id+'">'
+      + '<div class="phAv" style="width:42px;height:42px;flex:0 0 42px"><img src="'+phAvatarOf(r.k)+'" style="object-position:'+phAvatarPosOf(r.k)+'" alt=""></div>'
+      + '<div class="phMeta"><div class="pn">'+phNameOf(r.k)+'</div><div class="pl">'+String(r.msg||'').replace(/</g,'&lt;')+'</div></div>'
+      + (r.done ? '<span class="reqDone">已添加</span>' : '<button type="button" class="reqBtn" data-id="'+r.id+'">查看</button>')
+      + '</div>').join('');
+    body.querySelectorAll('.reqBtn').forEach(b=>{
+      b.onclick = ()=>{ phReqId = b.dataset.id; phNav('req_detail', '', true); };
+    });
+    return;
+  }
+
+  // ---- 10. 好友验证详情 ----
+  if(phView === 'req_detail'){
+    back.style.visibility = 'visible';
+    more.style.visibility = 'hidden';
+    title.textContent = '好友验证';
+    const req = (S.phone.friendReqs||[]).find(r=>r.id===phReqId);
+    if(!req){ phNav('new_friends', '', false); return; }
+    const info = CHAR_WX_INFO[req.k] || { region:'空盒子', sign:'' };
+    body.innerHTML = '<div class="phCardHead" style="cursor:default">'
+      + '<div class="phBigAv"><img src="'+phAvatarOf(req.k)+'" style="object-position:'+phAvatarPosOf(req.k)+'" alt=""></div>'
+      + '<div class="phCardMeta"><b>'+phNameOf(req.k)+'</b><small>地区：'+info.region+'</small></div></div>'
+      + '<div class="reqVerifyBox"><div><b>'+phNameOf(req.k)+'：</b>'+String(req.msg||'').replace(/</g,'&lt;')+'</div></div>'
+      + '<div class="phGroup">'
+      + '<div class="phRow"><span>签名</span><div class="phRowR">'+info.sign+'</div></div>'
+      + '<div class="phRow"><span>来源</span><div class="phRowR">对方通过搜索账号添加</div></div>'
+      + '</div>'
+      + '<button type="button" class="phBtnFull pri" id="reqAcceptBtn">前往验证（通过好友申请）</button>';
+    if($('reqAcceptBtn')) $('reqAcceptBtn').onclick = ()=>{
+      req.done = true;
+      S.phone.deleted[req.k] = false;
+      const ci = grpIdx(req.k);
+      const afterMsg = req.k === 'a'
+        ? '总算通过了！吓老子一跳，以后不许再手滑删我啊！'
+        : '……太好了，你愿意把我加回来了。以后如果我有做得不对的地方，直接告诉我好吗？';
+      if(ci >= 0 && S.data[ci]) S.data[ci].msgs.push({r:'assistant', c:afterMsg, wx:1});
+      save(); syncPhoneBadges();
+      grpToast('已通过 ' + phNameOf(req.k) + ' 的好友验证');
+      phNav('chat', req.k, false);
+    };
+    return;
+  }
+
+  // ---- 11. 聊天详情（...） ----
+  if(phView === 'chat_detail'){
+    back.style.visibility = 'visible';
+    more.style.visibility = 'hidden';
+    title.textContent = '聊天详情';
+    const k = phSubKey;
+    const isGrp = k === 'grp';
+    const isMute = !!S.phone.mute[k], isPin = !!S.phone.pinned[k];
+    body.innerHTML = (!isGrp ? '<div class="phCardHead" id="cdProfile"><div class="phBigAv"><img src="'+phAvatarOf(k)+'" style="object-position:'+phAvatarPosOf(k)+'" alt=""></div><div class="phCardMeta"><b>'+phNameOf(k)+'</b><small>点击查看朋友资料与删除联系人</small></div><span style="opacity:.5">›</span></div>' : '')
+      + '<div class="phGroup">'
+      + '<div class="phRow" id="cdSearch"><span>查找聊天内容</span><div class="phRowR">›</div></div>'
+      + '<div class="phRow"><span>消息免打扰</span><button type="button" class="safeSw'+(isMute?' on':'')+'" id="cdMuteSw"></button></div>'
+      + '<div class="phRow"><span>置顶聊天</span><button type="button" class="safeSw'+(isPin?' on':'')+'" id="cdPinSw"></button></div>'
+      + '<div class="phRow" id="cdBg"><span>设置当前聊天背景</span><div class="phRowR">'+(S.phone.chatBg[k]?'已设置':'默认')+' ›</div></div>'
+      + '</div>'
+      + '<div class="phGroup"><div class="phRow phRowDanger" id="cdClear">清空聊天记录</div></div>';
+    if($('cdProfile')) $('cdProfile').onclick = ()=>phNav('friend_profile', k, true);
+    if($('cdSearch')) $('cdSearch').onclick = ()=>{
+      const kw = prompt('输入要查找的聊天关键词：');
+      if(!kw || !kw.trim()) return;
+      const ci = grpIdx(k);
+      const list = isGrp ? (S.phone.grpMsgs||[]) : ((ci>=0&&S.data[ci]&&S.data[ci].msgs)||[]).filter(m=>m.wx && !m.g);
+      const hits = list.filter(m=>String(m.c||'').indexOf(kw.trim())>=0);
+      grpToast('找到 ' + hits.length + ' 条包含「' + kw.trim() + '」的消息');
+    };
+    if($('cdMuteSw')) $('cdMuteSw').onclick = ()=>{ S.phone.mute[k] = !S.phone.mute[k]; save(); paintPhone(); };
+    if($('cdPinSw')) $('cdPinSw').onclick = ()=>{
+      if(k === 'c' && S.phone.pinned.c){
+        grpToast('Load 把自己的置顶锁死了，取消不掉');
+        return;
+      }
+      S.phone.pinned[k] = !S.phone.pinned[k]; save(); paintPhone();
+    };
+    if($('cdBg')) $('cdBg').onclick = ()=>{
+      if(S.phone.chatBg[k] && confirm('要恢复默认聊天背景吗？（点「取消」则更换新背景）')){
+        delete S.phone.chatBg[k]; save(); paintPhone(); grpToast('已恢复默认背景'); return;
+      }
+      const bi = $('phBgInp'); if(bi){ bi.value=''; bi.click(); }
+    };
+    if($('cdClear')) $('cdClear').onclick = ()=>{
+      if(!confirm('确定清空当前微信聊天记录吗？')) return;
+      if(isGrp) S.phone.grpMsgs = [];
+      else { const ci = grpIdx(k); if(ci>=0 && S.data[ci]) S.data[ci].msgs = S.data[ci].msgs.filter(m=>!m.wx); }
+      save(); grpToast('已清空微信聊天记录');
+    };
+    return;
+  }
+
+  // ---- 12. 朋友资料 ----
+  if(phView === 'friend_profile'){
+    back.style.visibility = 'visible';
+    more.style.visibility = 'visible';
+    more.textContent = '•••';
+    title.textContent = '朋友资料';
+    const k = phSubKey;
+    const info = CHAR_WX_INFO[k] || { wxid:'EmptyBox', region:'空盒子', sign:'' };
+    const hisMoms = (S.phone.moments||[]).filter(p=>p.k===k && p.img).slice(0,3);
+    body.innerHTML = '<div class="phCardHead" id="fpAvBox">'
+      + '<div class="phBigAv"><img src="'+phAvatarOf(k)+'" style="object-position:'+phAvatarPosOf(k)+'" alt=""></div>'
+      + '<div class="phCardMeta"><b>'+phNameOf(k)+'</b><small>微信号：'+info.wxid+'<br>地区：'+info.region+'</small></div></div>'
+      + '<div class="phGroup">'
+      + '<div class="phRow" id="fpRemark"><span>朋友资料 / 备注</span><div class="phRowR">'+(S.phone.remarks[k]||'未设置')+' ›</div></div>'
+      + '<div class="phRow" id="fpMoms"><span>朋友圈</span><div class="phRowR"><div class="phMomStrip">'+hisMoms.map(p=>'<img src="'+p.img+'" alt="">').join('')+'</div><span>›</span></div></div>'
+      + '</div>'
+      + '<button type="button" class="phBtnFull pri" id="fpSendMsg">发消息</button>'
+      + '<button type="button" class="phBtnFull" id="fpCall">音视频通话</button>';
+    if($('fpAvBox')) $('fpAvBox').onclick = ()=>openAvatarPicker(k);
+    if($('fpRemark')) $('fpRemark').onclick = ()=>{
+      const v = prompt('设置给 ' + phNameOf(k) + ' 的备注（留空恢复默认）：', S.phone.remarks[k] || '');
+      if(v === null) return;
+      if(v.trim()) S.phone.remarks[k] = v.trim(); else delete S.phone.remarks[k];
+      save(); paintPhone();
+    };
+    if($('fpMoms')) $('fpMoms').onclick = ()=>phNav('moments', '', true);
+    if($('fpSendMsg')) $('fpSendMsg').onclick = ()=>phNav('chat', k, true);
+    if($('fpCall')) $('fpCall').onclick = ()=>startVoiceCall(k, 'outgoing');
+    return;
+  }
+
+  // ---- 13. 朋友资料设置（含删除联系人） ----
+  if(phView === 'friend_settings'){
+    back.style.visibility = 'visible';
+    more.style.visibility = 'hidden';
+    title.textContent = '资料设置';
+    const k = phSubKey;
+    body.innerHTML = '<div class="phGroup">'
+      + '<div class="phRow" id="fsRemark"><span>编辑备注</span><div class="phRowR">'+(S.phone.remarks[k]||'未设置')+' ›</div></div>'
+      + '<div class="phRow" id="fsAv"><span>更换 TA 的头像</span><div class="phRowR">›</div></div>'
+      + '<div class="phRow"><span>设为星标朋友</span><button type="button" class="safeSw'+(S.phone.star[k]?' on':'')+'" id="fsStarSw"></button></div>'
+      + '<div class="phRow"><span>加入黑名单</span><button type="button" class="safeSw'+(S.phone.blocked[k]?' on':'')+'" id="fsBlkSw"></button></div>'
+      + '</div>'
+      + '<div class="phGroup"><div class="phRow phRowDanger" id="fsDel">删除联系人</div></div>';
+    if($('fsRemark')) $('fsRemark').onclick = ()=>{
+      const v = prompt('编辑备注（留空恢复默认）：', S.phone.remarks[k] || '');
+      if(v === null) return;
+      if(v.trim()) S.phone.remarks[k] = v.trim(); else delete S.phone.remarks[k];
+      save(); paintPhone();
+    };
+    if($('fsAv')) $('fsAv').onclick = ()=>openAvatarPicker(k);
+    if($('fsStarSw')) $('fsStarSw').onclick = ()=>{ S.phone.star[k] = !S.phone.star[k]; save(); paintPhone(); };
+    if($('fsBlkSw')) $('fsBlkSw').onclick = ()=>{
+      if(k === 'c'){ grpToast('Load 拒绝被拉黑'); return; }
+      S.phone.blocked[k] = !S.phone.blocked[k]; save(); paintPhone();
+    };
+    if($('fsDel')) $('fsDel').onclick = ()=>handleDeleteContact(k);
+    return;
+  }
+
+  // ---- 14. 聊天窗口（P1 布局） ----
+  if(phView === 'chat'){
+    back.style.visibility = 'visible';
+    more.style.visibility = 'visible';
+    more.textContent = '•••';
+    title.textContent = phNameOf(phSubKey);
+    if(S.phone.chatBg[phSubKey]){
+      body.style.backgroundImage = 'linear-gradient(rgba(10,7,18,.48),rgba(10,7,18,.58)), url(' + S.phone.chatBg[phSubKey] + ')';
+      body.style.backgroundSize = 'cover';
+      body.style.backgroundPosition = 'center';
+    }
+    if(phSubKey === 'grp'){
+      const arr = (S.phone && S.phone.grpMsgs) ? S.phone.grpMsgs.slice(-32) : [];
+      body.innerHTML = arr.map(m=>renderBubHtml(m, m.k)).join('');
+      body.scrollTop = body.scrollHeight;
+      return;
+    }
+    const ci = grpIdx(phSubKey), chCur = CHARS[ci];
+    const rawArr = (S.data[ci] && S.data[ci].msgs) ? S.data[ci].msgs.filter(m=>!!m.wx && !m.g).slice(-32) : [];
+    const arr = rawArr.length ? rawArr : (chCur && chCur.wxGreet ? [{r:'assistant', c:chCur.wxGreet, wx:1}] : []);
+    body.innerHTML = arr.map(m=>renderBubHtml(m, phSubKey)).join('');
+    body.scrollTop = body.scrollHeight;
+  }
 }
 
 function paintStickers(){
@@ -5642,18 +6753,30 @@ function paintStickers(){
   });
 }
 
+function syncPhSendBtn(){
+  const pi = $('phInp'), pb = $('phPlusBtn'), ps = $('phSend');
+  if(!pi || !pb || !ps) return;
+  const has = pi.value.trim().length > 0;
+  pb.style.display = has ? 'none' : 'grid';
+  ps.style.display = has ? 'inline-block' : 'none';
+}
+
 async function phoneSendMsg(extra){
-  if(phBusy || phView==='list') return;
+  if(phBusy || phView !== 'chat') return;
+  const target = phSubKey;
   const inpEl = $('phInp');
   const raw = (extra && extra.text) ? extra.text : (inpEl ? inpEl.value.trim() : '');
   if(!raw) return;
-  if(!extra && inpEl) inpEl.value = '';
+  if(!extra && inpEl){ inpEl.value = ''; syncPhSendBtn(); }
   const tp = $('phToolPanel'), sp = $('phStkPanel');
   if(tp) tp.classList.remove('on');
   if(sp) sp.classList.remove('on');
   phBusy = true;
+  phChatReplied = true;
+  delete S.phone.readNoReply[target];
+  clearTimeout(readNoReplyTimers[target]);
 
-  if(phView === 'grp'){
+  if(target === 'grp'){
     S.grp._prevAt = S.grp.lastAt || null;
     S.grp.lastAt = Date.now();
     recordTimeline(S.grp);
@@ -5677,7 +6800,6 @@ async function phoneSendMsg(extra){
       S.phone.grpMsgs.push({r:'assistant', k:'b', c:'（消息发送失败，请检查网络或 API 设置。）', wx:1});
     }
     save(); paintPhone(); phBusy = false;
-    // 如果正面对面和某人在一起却在微信群聊
     if(!document.body.classList.contains('soloHome') && !grpOn){
       const pKey = (CHARS[S.cur] && CHARS[S.cur].key) || 'c';
       inPersonWxCnt[pKey] = (inPersonWxCnt[pKey] || 0) + 1;
@@ -5699,7 +6821,7 @@ async function phoneSendMsg(extra){
     return;
   }
 
-  const ci = grpIdx(phView), prevCur = S.cur;
+  const ci = grpIdx(target), prevCur = S.cur;
   S.cur = ci;
   const d = S.data[ci];
   d._prevAt = d.lastAt || null;
@@ -5719,7 +6841,7 @@ async function phoneSendMsg(extra){
       window._wxBuildMode = true;
       const msgs = buildMessages(extra && extra.imgFull);
       window._wxBuildMode = false;
-      msgs[0].content += '\n【微信聊天模式】你们正在用微信发文字/表情包聊天，请用自然简短的手机微信口吻回复（不要带面对面的长动作描写）。';
+      msgs[0].content += '\n【微信聊天模式】你们正在用微信发文字/表情包聊天，请用自然简短的手机微信口吻回复（不要带面对面的长动作描写）。' + wxStatusPromptFor(target);
       const res = await fetch(CFG.base, {
         method:'POST',
         headers:{'Content-Type':'application/json','Authorization':'Bearer '+CFG.key},
@@ -5740,26 +6862,22 @@ async function phoneSendMsg(extra){
   S.cur = prevCur;
   save(); paintPhone(); phBusy = false;
 
-  // 微信说到「我爱你/爱你/我喜欢你/喜欢你/我想你/想你」时，三个人都有概率忍不住主动打语音电话过来
   const _sweetCallHit = /我爱你|爱你|我喜欢你|喜欢你|我想你|想你/.test(raw);
   let _didSweetCall = false;
   if(_sweetCallHit && Math.random() < 0.42){
     _didSweetCall = true;
-    const _ck = phView;
-    setTimeout(()=>startVoiceCall(_ck, 'incoming_sweet', '她在微信里对你说「' + raw.slice(0,26) + '」，你心动得忍不住立刻打语音电话给她'), 950);
+    setTimeout(()=>startVoiceCall(target, 'incoming_sweet', '她在微信里对你说「' + raw.slice(0,26) + '」，你心动得忍不住立刻打语音电话给她'), 950);
   }
 
-  // 统计是否一直不回 Load 却跟左见/林创聊天
-  if(phView === 'c'){
+  if(target === 'c'){
     S.phone.ignoreLoadCount = 0;
     save();
   }else if(!_didSweetCall){
     S.phone.ignoreLoadCount = (S.phone.ignoreLoadCount || 0) + 1;
     save();
-    const otherName = phView === 'a' ? '左见' : '林创';
+    const otherName = target === 'a' ? '左见' : '林创';
     const isIntimate = /爱你|喜欢你|亲亲|亲你|抱抱|想你|宝贝|老公|一起睡|约会|最喜欢/.test(raw);
     const cnt = S.phone.ignoreLoadCount;
-    // 关闭安全屋且超过 10 句不回 Load：概率直接拿钥匙上门强制单人对话并锁手机
     if(S.safeHouse === false && cnt > 10 && (cnt >= 14 || Math.random() < 0.45)){
       setTimeout(()=>triggerLoadDoorVisit(otherName), 900);
     }else if(isIntimate || (cnt >= 6 && Math.random() < 0.36)){
@@ -5773,12 +6891,11 @@ async function phoneSendMsg(extra){
     }
   }
 
-  // 当着角色的面玩手机（不在自己房间独处 & 非多人模式）
   if(!document.body.classList.contains('soloHome') && !grpOn){
     const pKey = (CHARS[S.cur] && CHARS[S.cur].key) || 'c';
-    const isSelf = (phView === pKey);
+    const isSelf = (target === pKey);
     if(isSelf){
-      const r = buildInPersonReaction(pKey, phView, true, false, 1);
+      const r = buildInPersonReaction(pKey, target, true, false, 1);
       r.presentKey = pKey; r.isSelf = true;
       pendingFaceReact = r;
     }else{
@@ -5789,12 +6906,12 @@ async function phoneSendMsg(extra){
       const mildHit = (pKey==='c' && cNow>=1) || (pKey==='a' && cNow>=2) || (pKey==='b' && cNow>=3);
       if(forceHit){
         inPersonWxCnt[pKey] = 0;
-        const r = buildInPersonReaction(pKey, phView, false, true, cNow);
+        const r = buildInPersonReaction(pKey, target, false, true, cNow);
         r.presentKey = pKey; r.isSelf = false;
         pendingFaceReact = r;
         setTimeout(()=>closePhone(), 750);
       }else if(mildHit){
-        const r = buildInPersonReaction(pKey, phView, false, false, cNow);
+        const r = buildInPersonReaction(pKey, target, false, false, cNow);
         r.presentKey = pKey; r.isSelf = false;
         pendingFaceReact = r;
       }
@@ -5802,7 +6919,7 @@ async function phoneSendMsg(extra){
   }
 }
 
-/* ---- 微信语音通话逻辑（支持主动拨打三人 + Load 监听来电抓包） ---- */
+/* ---- 微信语音通话逻辑（支持主动拨打三人 + 主动来电 + 默认语音转文字） ---- */
 let callTimer = null, callSec = 0, callBusy = false, callHist = [], callCharKey = 'c', callDialT = null;
 function startVoiceCall(k, mode, reason){
   closePhone();
@@ -5834,7 +6951,7 @@ function startVoiceCall(k, mode, reason){
     $('callLiveBtns').style.display = 'none';
     $('mCall').classList.add('on');
   }else{
-    callHist = [{role:'user', content:'（系统提示：你刚才以管理员权限看到她在微信上一直跟别人聊天：' + (reason||'聊得很亲密') + '。你直接打语音电话过来质问她，语气克制又带着占有欲/病娇感，用简短的通话口吻开口。）'}];
+    callHist = [{role:'user', content:'（系统提示：你刚才以管理员权限看到她在微信上一直跟别人聊天或试图删你：' + (reason||'聊得很亲密') + '。你直接打语音电话过来质问她，语气克制又带着占有欲/病娇感，用简短的通话口吻开口。）'}];
     $('callStat').textContent = '邀请你语音通话…';
     $('callMid').style.display = 'none';
     $('callRingBtns').style.display = 'flex';
@@ -5865,7 +6982,6 @@ async function callReply(userTxt){
   if(callBusy) return;
   callBusy = true;
   const log = $('callLog');
-  const dispName = phNameOf(callCharKey);
   if(userTxt){
     callHist.push({role:'user', content:userTxt});
     log.innerHTML += '<div class="callLineMe">' + userTxt.replace(/</g,'&lt;') + '</div>';
@@ -5952,65 +7068,138 @@ function stopCallMic(){
   if(ci) ci.addEventListener('keydown', e=>{ if(e.key==='Enter' && !e.isComposing){ e.preventDefault(); doSend(); } });
 })();
 
-/* ---- 角色主动发微信（受设置开关控制，带“接收中…”转圈） ---- */
+/* ---- 角色低频主动发微信 / 拍一拍 / 发朋友圈 ---- */
 const PRO_WX_LINES = {
   c: ['在干嘛？突然有点想你。', '别忘了回我消息。我一直在看屏幕。', '刚才路过图书馆，想起你了。'],
   a: ['喂，忙完了没？出来透透气呗。', '刚练完琴，手好酸，求安慰。', '你今天怎么这么安静，怪不习惯的。'],
   b: ['……刚画完一幅小画，想第一个发给你看。', '外面起风了，你那边冷不冷？', '……没什么事，就是想问问你现在好不好。']
 };
+const AUTO_MOMENTS_POOL = {
+  c: [
+    { txt:'窗外又下雨了。……你那边冷不冷？', img:'cgs/cg_l_beside1.webp' },
+    { txt:'今天整理旧档案时，翻到了开学典礼那天的记录。', img:'cgs/cg_l_speech1.webp' },
+    { txt:'教室里很安静，同桌的位置一直留着。', img:'cgs/cg_l_mydesk.webp' }
+  ],
+  a: [
+    { txt:'酒吧演完出来吹吹风，这天气还挺舒服。', img:'cgs/cg_b_band2.webp' },
+    { txt:'琴房里待太久差点睡着……有人来叫醒我没？', img:'cgs/cg_b_piano5.webp' },
+    { txt:'想再去一次雪山了，上次挺痛快的。', img:'cgs/cg_b_ski.webp' }
+  ],
+  b: [
+    { txt:'试着做了一锅汤，好像……勉强能喝。', img:'cgs/cg_a_soup.webp' },
+    { txt:'下午躺在花丛边打了会儿盹，光影很好看。', img:'cgs/cg_a_flowers.webp' },
+    { txt:'今天也画了很久的画。', img:'cgs/cg_a_first2.webp' }
+  ]
+};
 setInterval(()=>{
   if(CFG.allowProWx === false) return;
   if(phBusy || breakOn() || propOn) return;
-  if(Math.random() > 0.16) return;
-  const keys = ['c','a','b'];
+  const rRoll = Math.random();
+  // 低频发一条朋友圈（约每3分钟 6% 概率）
+  if(rRoll < 0.06){
+    const ks = ['c','a','b'].filter(k=>!S.phone.deleted[k]);
+    if(ks.length){
+      const k = ks[Math.floor(Math.random()*ks.length)];
+      const pool = AUTO_MOMENTS_POOL[k] || [];
+      const pick = pool[Math.floor(Math.random()*pool.length)];
+      if(pick && !(S.phone.moments||[]).some(m=>m.txt===pick.txt)){
+        S.phone.moments.unshift({ id:'m_'+Date.now(), k, txt:pick.txt, img:pick.img, time:bjTimeHM(), likes:[], cmts:[] });
+        S.phone.newMomentDot = true;
+        save(); syncPhoneBadges();
+        if($('mPhone').classList.contains('on')) paintPhone();
+      }
+    }
+    return;
+  }
+  if(rRoll > 0.20) return;
+  const keys = ['c','a','b'].filter(k=>!S.phone.deleted[k]);
+  if(!keys.length) return;
   const k = keys[Math.floor(Math.random()*keys.length)];
   const ci = grpIdx(k); if(ci < 0 || !S.data[ci]) return;
   const isNegLove = (S.data[ci].love || 0) < 0;
-  if(!$('mCall').classList.contains('on') && (isNegLove ? Math.random() < 0.45 : Math.random() < 0.25)){
+  if(!$('mCall').classList.contains('on') && (isNegLove ? Math.random() < 0.45 : Math.random() < 0.22)){
     const r = isNegLove ? '你现在好感为负、情绪极度偏执失控，忍不住直接打语音电话查岗' : '你突然很想听她的声音，主动给她打了微信语音电话';
     startVoiceCall(k, 'incoming_sweet', r);
     return;
   }
   const line = PRO_WX_LINES[k][Math.floor(Math.random()*PRO_WX_LINES[k].length)];
   phReceiving = true;
-  if($('mPhone').classList.contains('on') && phView==='list') paintPhone();
+  if($('mPhone').classList.contains('on') && phView==='wx_chats') paintPhone();
   setTimeout(()=>{
     phReceiving = false;
+    if(Math.random() < 0.35){
+      const patTxt = phNameOf(k) + ' 拍了拍你' + (S.phone.mePat ? ('“' + S.phone.mePat + '”') : '');
+      S.data[ci].msgs.push({r:'assistant', c:patTxt, wx:1, sys:1});
+    }
     S.data[ci].msgs.push({r:'assistant', c:line, wx:1});
-    save();
-    const dot = document.getElementById('wxPhoneDot'); if(dot) dot.classList.add('on');
+    if(!($('mPhone').classList.contains('on') && phView==='chat' && phSubKey===k)){
+      S.phone.unread[k] = (S.phone.unread[k] || 0) + 1;
+    }
+    save(); syncPhoneBadges();
     if($('mPhone').classList.contains('on')) paintPhone();
     else showMetaBanner(line, k);
   }, 1500);
-}, 180000); // 每3分钟小概率触发一次
+}, 180000);
 
-/* ---- 绑定微信按钮、工具栏、资料设置与角色切换弹窗 ---- */
+/* ---- 绑定小手机 / 微信事件、底部四栏、拍一拍、头像上传与切换角色 ---- */
 let avTarget = 'char';
 (function bindPhoneAndCharPick(){
-  const pb = $('phBack'), hb = $('phHomeBar'), pt = $('phTitle'), pbody = $('phBody'), ps = $('phSend'), pi = $('phInp'), mp = $('mPhone');
-  if(pb) pb.onclick = ()=>{ phView = 'list'; paintPhone(); };
-  if(hb) hb.onclick = closePhone;
-  if(pt) pt.onclick = ()=>{
-    if(phView === 'list' || phView === 'grp') return;
-    const cur = (S.phone.remarks && S.phone.remarks[phView]) || '';
-    const v = prompt('修改给 TA 的微信备注（留空恢复默认名字）：', cur);
-    if(v === null) return;
-    if(v.trim()) S.phone.remarks[phView] = v.trim();
-    else delete S.phone.remarks[phView];
-    save(); paintPhone(); grpToast('备注已更新');
+  const pb = $('phBack'), hb = $('phHomeBar'), pm = $('phMore'), pbody = $('phBody'), ps = $('phSend'), pi = $('phInp'), mp = $('mPhone');
+  if(pb) pb.onclick = ()=>{
+    if(phHistory.length){
+      const prev = phHistory.pop();
+      phNav(prev.v, prev.k, false);
+    }else if(phView === 'chat'){
+      phNav('wx_chats', '', false);
+    }else{
+      phNav('home', '', false);
+    }
   };
+  if(hb) hb.onclick = ()=>{
+    if(phView === 'home') closePhone();
+    else { phHistory = []; phNav('home', '', false); }
+  };
+  if(pm) pm.onclick = ()=>{
+    if(phView === 'chat') phNav('chat_detail', phSubKey, true);
+    else if(phView === 'friend_profile') phNav('friend_settings', phSubKey, true);
+    else if(phView === 'moments'){
+      const txt = prompt('发一条新朋友圈：');
+      if(!txt || !txt.trim()) return;
+      S.phone.moments.unshift({ id:'m_'+Date.now(), k:'me', txt:txt.trim(), img:'', time:bjTimeHM(), likes:[], cmts:[] });
+      save(); paintPhone();
+      setTimeout(()=>{
+        const post = S.phone.moments[0]; if(!post || post.k !== 'me') return;
+        ['c','a','b'].forEach(k=>{ if(!S.phone.deleted[k] && Math.random()<0.65) post.likes.push(k); });
+        if(!S.phone.deleted.c) post.cmts.push({k:'c', t:'第一条赞是我点的，亲爱的。'});
+        save(); if($('mPhone').classList.contains('on') && phView==='moments') paintPhone();
+      }, 2200);
+    }
+  };
+  document.querySelectorAll('#phTabBar .phTab').forEach(tab=>{
+    tab.onclick = ()=>{ phHistory = []; phNav('wx_' + tab.dataset.tab, '', false); };
+  });
+
   if(pbody) pbody.addEventListener('click', e=>{
     const avEl = e.target.closest('.phBubAv[data-av]');
     if(!avEl) return;
     const k = avEl.dataset.av;
     if(!k) return;
-    if(k === 'me'){
-      avTarget = 'me';
-      const ai = $('phAvInp'); if(ai){ ai.value = ''; ai.click(); }
-    }else{
-      openAvatarPicker(k);
+    const now = Date.now();
+    if(k !== 'me' && phLastTap.k === k && (now - phLastTap.t) < 420){
+      phLastTap = { k:'', t:0 };
+      triggerPat(k);
+      return;
     }
+    phLastTap = { k, t:now };
+    setTimeout(()=>{
+      if(phLastTap.t === now){
+        phLastTap = { k:'', t:0 };
+        if(k === 'me'){ avTarget = 'me'; const ai = $('phAvInp'); if(ai){ ai.value=''; ai.click(); } }
+        else phNav('friend_profile', k, true);
+      }
+    }, 340);
   });
+
   if($('avPickCancel')) $('avPickCancel').onclick = ()=>$('mAvPick').classList.remove('on');
   if($('avPickOk')) $('avPickOk').onclick = ()=>{
     if(avPickVal){
@@ -6027,7 +7216,25 @@ let avTarget = 'char';
   if($('mAvPick')) $('mAvPick').addEventListener('click', e=>{ if(e.target===$('mAvPick')) $('mAvPick').classList.remove('on'); });
   if(mp) mp.addEventListener('click', e=>{ if(e.target===mp) closePhone(); });
   if(ps) ps.onclick = ()=>phoneSendMsg();
-  if(pi) pi.addEventListener('keydown', e=>{ if(e.key==='Enter' && !e.isComposing){ e.preventDefault(); phoneSendMsg(); } });
+  if(pi){
+    pi.addEventListener('input', syncPhSendBtn);
+    pi.addEventListener('keydown', e=>{ if(e.key==='Enter' && !e.isComposing){ e.preventDefault(); phoneSendMsg(); } });
+  }
+  const vb = $('phVoiceBtn');
+  if(vb) vb.onclick = ()=>{
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if(!SR){ grpToast('当前浏览器不支持语音识别，请直接打字'); return; }
+    try{
+      const r = new SR(); r.lang = 'zh-CN'; r.interimResults = false;
+      grpToast('正在聆听…说完自动填入');
+      r.onresult = ev=>{
+        const t = ev.results && ev.results[0] && ev.results[0][0] && ev.results[0][0].transcript;
+        if(t && pi){ pi.value = (pi.value ? pi.value + ' ' : '') + t; syncPhSendBtn(); }
+      };
+      r.onerror = ()=>grpToast('未听清或未开启麦克风权限');
+      r.start();
+    }catch(e){ grpToast('语音输入启动失败'); }
+  };
 
   const plusBtn = $('phPlusBtn'), stkBtn = $('phStkBtn'), tp = $('phToolPanel'), sp = $('phStkPanel');
   if(plusBtn) plusBtn.onclick = ()=>{ if(sp) sp.classList.remove('on'); if(tp) tp.classList.toggle('on'); };
@@ -6039,17 +7246,25 @@ let avTarget = 'char';
       if(tp) tp.classList.remove('on');
       if(t === 'photo'){ const phi=$('phPhotoInp'); if(phi){ phi.value=''; phi.click(); } }
       else if(t === 'call'){
-        if(phView === 'grp'){ grpToast('语音通话请先点进单人聊天窗口拨打'); return; }
-        startVoiceCall(phView, 'outgoing');
+        if(phSubKey === 'grp'){ grpToast('语音通话请先点进单人聊天窗口拨打'); return; }
+        startVoiceCall(phSubKey, 'outgoing');
       }else if(t === 'transfer'){
-        const val = prompt('输入微信转账金额（例如：520元 / 1314元）：', '520元');
-        if(val && val.trim()) phoneSendMsg({ text:'（给你发了一笔微信转账：' + val.trim() + '）', card:{t:'💸 微信转账', s:val.trim()} });
+        const val = prompt('输入微信转账金额（元，当前余额 ¥' + Number(S.phone.balance||0).toFixed(2) + '）：', '520');
+        if(val && val.trim()){
+          const num = parseFloat(val);
+          if(!isNaN(num) && num > 0){
+            S.phone.balance = Math.max(0, Math.round((S.phone.balance - num) * 100) / 100);
+            save();
+          }
+          const disp = isNaN(num) ? val.trim() : ('¥' + num.toFixed(2));
+          phoneSendMsg({ text:'（给你发了一笔微信转账：' + disp + '）', card:{t:'微信转账', s:disp} });
+        }
       }else if(t === 'gift'){
         const val = prompt('输入要送给 TA 的礼物名称（例如：草莓蛋糕 / 银耳钉 / 围巾）：', '草莓蛋糕');
-        if(val && val.trim()) phoneSendMsg({ text:'（给你送了一份小礼物：' + val.trim() + '）', card:{t:'🎁 赠送礼物', s:val.trim()} });
+        if(val && val.trim()) phoneSendMsg({ text:'（给你送了一份小礼物：' + val.trim() + '）', card:{t:'赠送礼物', s:val.trim()} });
       }else if(t === 'loc'){
         const sc = (S.data[S.cur] && S.data[S.cur].scene && SCENE_NAMES[S.data[S.cur].scene]) || '我的房间';
-        phoneSendMsg({ text:'（给你发送了当前位置：' + sc + '）', card:{t:'📍 位置共享', s:sc} });
+        phoneSendMsg({ text:'（给你发送了当前位置：' + sc + '）', card:{t:'位置共享', s:sc} });
       }else if(t === 'game'){
         closePhone(); openGame();
       }
@@ -6075,28 +7290,7 @@ let avTarget = 'char';
       save(); paintStickers(); grpToast('表情包已保存');
     }catch(e){}
   });
-
-  // 资料设置（备注 & 头像）
-  const infoBtn = $('phInfoBtn'), profM = $('mPhProfile'), profC = $('phProfClose'), profS = $('phProfSave');
-  if(infoBtn) infoBtn.onclick = ()=>{
-    $('phProfTitle').textContent = phView==='grp' ? '群聊头像设置' : (phNameOf(phView) + ' · 资料设置');
-    $('phRemarkFld').style.display = phView==='grp' ? 'none' : '';
-    $('phChgCharAv').style.display = phView==='grp' ? 'none' : '';
-    $('phRemarkInp').value = (S.phone.remarks && S.phone.remarks[phView]) || '';
-    profM.classList.add('on');
-  };
-  if(profC) profC.onclick = ()=>profM.classList.remove('on');
-  if(profS) profS.onclick = ()=>{
-    if(phView !== 'grp'){
-      const v = $('phRemarkInp').value.trim();
-      if(v) S.phone.remarks[phView] = v; else delete S.phone.remarks[phView];
-      save(); paintPhone(); grpToast('备注已更新');
-    }
-    profM.classList.remove('on');
-  };
-  const cAv = $('phChgCharAv'), mAv = $('phChgMeAv'), avInp = $('phAvInp');
-  if(cAv && avInp) cAv.onclick = ()=>{ avTarget = phView; avInp.value=''; avInp.click(); };
-  if(mAv && avInp) mAv.onclick = ()=>{ avTarget = 'me'; avInp.value=''; avInp.click(); };
+  const avInp = $('phAvInp');
   if(avInp) avInp.addEventListener('change', async ()=>{
     const f = avInp.files && avInp.files[0]; if(!f) return;
     try{
@@ -6104,6 +7298,15 @@ let avTarget = 'char';
       if(avTarget === 'me') S.phone.meAvatar = url;
       else S.phone.avatars[avTarget] = url;
       save(); paintPhone(); grpToast('头像已保存');
+    }catch(e){}
+  });
+  const bgInp = $('phBgInp');
+  if(bgInp) bgInp.addEventListener('change', async ()=>{
+    const f = bgInp.files && bgInp.files[0]; if(!f) return;
+    try{
+      const url = await compressImage(f, 720, 0.72);
+      S.phone.chatBg[phSubKey] = url;
+      save(); paintPhone(); grpToast('聊天背景已设置');
     }catch(e){}
   });
 
@@ -6136,7 +7339,7 @@ let avTarget = 'char';
 })();
 
 updateLocPill();
-openSplash(false);
+syncPhoneBadges();
 
 /* ================= BGM 轮替 ================= */
 let BGM_VOL = Math.max(0, Math.min(1, parseFloat(localStorage.getItem('eb_bgm_vol') || '0.30')));
@@ -6307,6 +7510,7 @@ function bgmPaint(){
     if(S.cur !== bgmChar || sf !== bgmSceneF) bgmPlay(0, true);
   }, 1200);
 })();
+openSplash(false);
 /* ================= 环境音（可与 BGM 同时叠放） ================= */
 const AMB_TRACKS = [];   // 散步 / 商业街两首环境音已下线（玩家反馈吵、影响观感），留空壳方便以后加回
 let ambFile = '', ambPending = '', ambFadeT = null, ambTrack = null;
@@ -8757,6 +9961,6 @@ window.addEventListener('focus', ()=>{
 });
 
 </script>
-<div id="ebVer" style="position:fixed;right:4px;bottom:2px;z-index:99999;font:9px/1 monospace;color:#fff;opacity:.22;pointer-events:none">v12251600-pro</div>
+<div id="ebVer" style="position:fixed;right:4px;bottom:2px;z-index:99999;font:9px/1 monospace;color:#fff;opacity:.22;pointer-events:none">v12251900-pro</div>
 </body>
 </html>
