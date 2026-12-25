@@ -2683,6 +2683,145 @@ body.soloHome #boxwrap{display:none!important}
   80%{transform:translate(0,0);opacity:var(--cop, .88)}
 }
 
+
+/* ==========================================================================
+   V12 精修：压暗SVG乱码 + 更暗红二轮弹窗与暗红按钮 + 提亮左见专属弹窗 + 点×满屏打字刷屏
+   ========================================================================== */
+
+/* 压暗 SVG 乱码块外发光 */
+.spGlitchCluster{
+  filter:drop-shadow(0 0 3px var(--cglow, rgba(96,42,175,.32)))!important;
+}
+
+/* 第二轮暗红小弹窗 & 叠压疯批窗：调得更深暗血红 */
+.spWarnBox.r2Red, .spWarnBox.endCrushCard{
+  background:rgba(10,2,5,.93)!important;
+  border:1px solid rgba(166,22,44,.76)!important;
+  box-shadow:0 14px 36px rgba(0,0,0,.92), 0 0 18px -4px rgba(158,14,36,.52), inset 0 0 18px rgba(130,10,28,.14)!important;
+}
+.spWarnBox.r2Red .spWinBar, .spWarnBox.endCrushCard .spWinBar{
+  background:rgba(148,14,34,.24)!important;
+  border-bottom-color:rgba(176,24,46,.42)!important;
+}
+.spWarnBox.r2Red .spWinBar .wt, .spWarnBox.endCrushCard .spWinBar .wt{
+  color:#d93a54!important;
+  text-shadow:0 0 8px rgba(185,18,44,.65)!important;
+}
+.spWarnBox.r2Red .spWinX, .spWarnBox.endCrushCard .spWinX{
+  background:rgba(150,16,38,.32)!important;
+  border-color:rgba(196,46,68,.46)!important;
+  color:#f0b4be!important;
+}
+.spWarnBox.r2Red .wm, .spWarnBox.endCrushCard .wm{
+  color:#e04862!important;
+  text-shadow:0 0 10px rgba(175,16,42,.58), -1px 0 rgba(185,14,42,.5), 1px 0 rgba(100,28,165,.35)!important;
+}
+
+/* 第二轮红紫模式下：主警告弹窗同步更暗红 + 按钮全部改为暗红色系（不再红窗配紫按钮） */
+#ebSplash.r2.r2RedMode .spWarnBox.spMainModal{
+  background:rgba(12,2,6,.93)!important;
+  border-color:rgba(172,22,46,.82)!important;
+  box-shadow:0 18px 46px rgba(0,0,0,.94), 0 0 22px -4px rgba(162,14,38,.58), inset 0 0 20px rgba(130,10,28,.12)!important;
+}
+#ebSplash.r2.r2RedMode .spWarnBox.spMainModal .spWinBar{
+  background:rgba(150,14,36,.26)!important;
+  border-bottom-color:rgba(182,24,48,.46)!important;
+}
+#ebSplash.r2.r2RedMode .spWarnBox.spMainModal .spWinBar .wt{
+  color:#e0405a!important;
+  text-shadow:0 0 9px rgba(190,18,44,.7)!important;
+}
+#ebSplash.r2.r2RedMode .spWarnBox.spMainModal .spWinX{
+  background:rgba(156,16,38,.34)!important;
+  border-color:rgba(204,48,72,.48)!important;
+  color:#f2bcc6!important;
+}
+#ebSplash.r2.r2RedMode .spWarnBox.spMainModal button.pri{
+  background:linear-gradient(135deg, rgba(146,16,38,.56), rgba(54,6,16,.84))!important;
+  border-color:rgba(202,42,68,.72)!important;
+  color:#ffe6ea!important;
+  box-shadow:0 0 14px -3px rgba(168,18,44,.65), inset 0 1px 0 rgba(255,130,150,.18)!important;
+}
+#ebSplash.r2.r2RedMode .spWarnBox.spMainModal button.pri:active{
+  background:linear-gradient(135deg, rgba(176,22,48,.72), rgba(74,10,22,.9))!important;
+}
+#ebSplash.r2.r2RedMode .spWarnBox.spMainModal button.force{
+  background:rgba(92,10,24,.28)!important;
+  border-color:rgba(176,38,60,.44)!important;
+  color:#e8b8c0!important;
+}
+
+/* 左见专属确认弹窗（P3）：显著提亮，与周围 Load 暗黑血红弹窗拉开清晰层次 */
+.spWarnBox.spEndA{
+  background:linear-gradient(160deg, rgba(44,12,18,.92), rgba(24,6,10,.94))!important;
+  border:1.5px solid rgba(255,96,112,.96)!important;
+  box-shadow:0 18px 50px rgba(0,0,0,.92), 0 0 32px -2px rgba(255,72,92,.78), inset 0 0 22px rgba(255,96,112,.16)!important;
+}
+.spWarnBox.spEndA .spWinBar{
+  background:linear-gradient(90deg, rgba(245,58,78,.36), rgba(196,34,54,.24))!important;
+  border-bottom-color:rgba(255,112,126,.58)!important;
+}
+.spWarnBox.spEndA .spWinBar .wt{
+  color:#ffbfc6!important;
+  text-shadow:0 0 12px rgba(255,82,100,.9)!important;
+}
+.spWarnBox.spEndA .spWinX{
+  background:rgba(245,62,82,.38)!important;
+  border-color:rgba(255,148,158,.68)!important;
+  color:#fff2f4!important;
+}
+.spWarnBox.spEndA .wm{
+  color:#fff4f5!important;
+  text-shadow:0 0 12px rgba(255,110,126,.55)!important;
+}
+.spWarnBox.spEndA button.pri{
+  background:linear-gradient(135deg, rgba(242,58,78,.78), rgba(188,26,48,.88))!important;
+  border:1px solid rgba(255,172,182,.88)!important;
+  color:#ffffff!important;
+  font-weight:600;
+  box-shadow:0 0 20px -2px rgba(255,74,94,.85), inset 0 1px 0 rgba(255,215,220,.35)!important;
+}
+.spWarnBox.spEndA button.pri:active{
+  background:linear-gradient(135deg, rgba(255,78,96,.88), rgba(212,34,58,.94))!important;
+}
+
+/* 点弹窗 × 触发的满屏「不要离开我」打字刷屏层（加载时乱晃动乱码感 + 满屏后慢慢淡化消失） */
+#spTypeFlood{
+  position:fixed;inset:0;z-index:160;display:none;overflow:hidden;
+  background:rgba(4,0,2,.78);
+  opacity:1;
+  transition:opacity 1.2s ease;
+  pointer-events:auto;
+}
+#spTypeFlood.on{display:block}
+#spTypeFlood.fadeOut{opacity:0;pointer-events:none}
+#spTypeFlood .spTfInner{
+  position:absolute;inset:-16px;padding:14px 12px;
+  font-family:"PingFang SC","Noto Sans SC",monospace;
+  font-size:clamp(15px, 4.1vw, 20px);
+  font-weight:700;
+  line-height:1.45;
+  letter-spacing:.06em;
+  color:#d92442;
+  text-shadow:-2px 0 rgba(205,16,48,.82), 2px 0 rgba(124,36,210,.62), 0 0 10px rgba(190,14,42,.55);
+  word-break:break-all;
+  white-space:pre-wrap;
+  user-select:none;
+  animation:spTfJitter .14s steps(2,end) infinite;
+}
+#spTypeFlood .spTfScan{
+  position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(0deg, rgba(210,20,52,.13) 0 2px, transparent 2px 5px);
+  mix-blend-mode:screen;
+}
+@keyframes spTfJitter{
+  0%{transform:translate(0,0) skewX(0deg)}
+  25%{transform:translate(-3px,2px) skewX(-1.5deg)}
+  50%{transform:translate(3px,-2px) skewX(1.5deg)}
+  75%{transform:translate(-2px,-1px) skewX(-.8deg)}
+  100%{transform:translate(2px,1px) skewX(.8deg)}
+}
+
 </style>
 </head>
 <body>
@@ -3038,6 +3177,7 @@ body.soloHome #boxwrap{display:none!important}
   <div id="spWarnLayer"></div>
 </div>
 <div id="spBlackout"><div class="sbRedFlood" id="spBlackFlood"></div><div class="sbRedScan"></div><div class="sbRedGlitchBar"></div></div>
+<div id="spTypeFlood"><div class="spTfInner" id="spTfInner"></div><div class="spTfScan"></div></div>
 
 <!-- 自由地图与偶遇 -->
 <div class="modal" id="mMap">
@@ -5559,6 +5699,7 @@ let spR2Clicks = { a:0, b:0 };
 let spRestoreClicks = 0, spForgiven = false;
 let spSnapAudio = null, spGlitchTick = null, spSliceTick = null;
 let spCrushZ = 520;
+let spXTriggered = false, spTypeTimer = null, spTypeFadeT = null;
 
 function spPlayBgm(round){
   if(localStorage.getItem('eb_bgm')==='0') return;
@@ -5609,45 +5750,117 @@ function spWinHtml(title, msgHtml, btnsHtml){
     + (btnsHtml ? ('<div class="wb">' + btnsHtml + '</div>') : '')
     + '</div>';
 }
-/* 点右上角 × 关不掉：轻轻抖动一下弹窗 */
+/* 点右上角 × 触发一次满屏「不要离开我」加速打字刷屏（加载完淡出并加重乱码），后续仅抖动不重复触发 */
+function spClearTypeFlood(){
+  clearTimeout(spTypeTimer); spTypeTimer = null;
+  clearTimeout(spTypeFadeT); spTypeFadeT = null;
+  const tf = document.getElementById('spTypeFlood');
+  const inner = document.getElementById('spTfInner');
+  if(tf) tf.classList.remove('on','fadeOut');
+  if(inner) inner.textContent = '';
+}
+function spTriggerXFlood(){
+  const sp = document.getElementById('ebSplash');
+  const tf = document.getElementById('spTypeFlood');
+  const inner = document.getElementById('spTfInner');
+  if(!sp || !tf || !inner) return;
+  spClearTypeFlood();
+  spTriggerRgbSnap();
+  tf.classList.remove('fadeOut');
+  tf.classList.add('on');
+  const phrase = '不要离开我';
+  const vw = window.innerWidth || 390, vh = window.innerHeight || 844;
+  const charPx = Math.max(16, Math.min(22, vw * 0.044));
+  const cols = Math.max(14, Math.ceil((vw + 24) / charPx));
+  const rows = Math.max(18, Math.ceil((vh + 32) / (charPx * 1.42)));
+  const totalChars = Math.min(980, cols * rows);
+  const glitchPool = '█▓▒░#@%';
+  let idx = 0, delay = 58, chunk = 1, acc = '';
+
+  function step(){
+    if(!sp.classList.contains('on')){ spClearTypeFlood(); return; }
+    for(let c = 0; c < chunk && idx < totalChars; c++){
+      let ch = phrase[idx % phrase.length];
+      if(Math.random() < 0.055) ch = glitchPool[Math.floor(Math.random() * glitchPool.length)];
+      acc += ch;
+      idx++;
+    }
+    inner.textContent = acc;
+    if(idx >= totalChars){
+      // 铺满后加重当前乱码一档，停顿一拍慢慢淡化到消失
+      const isRed = sp.classList.contains('r2RedMode') || spRound >= 2;
+      let curLv = 1;
+      for(let lv = 5; lv >= 1; lv--){ if(sp.classList.contains('g' + lv)){ curLv = lv; break; } }
+      const nextLv = Math.min(5, curLv + 1);
+      sp.classList.remove('g1','g2','g3','g4','g5');
+      sp.classList.add('g' + nextLv);
+      if(spRound >= 2 && !sp.classList.contains('sev5')){
+        sp.classList.add('sev' + Math.min(5, Math.max(3, nextLv)));
+      }
+      spFillGlitch(nextLv, isRed);
+      const gl = document.getElementById('spGlitchLayer');
+      if(gl) spSpawnGlitchClusters(gl, 8, isRed, 15);
+
+      spTypeFadeT = setTimeout(()=>{
+        tf.classList.add('fadeOut');
+        spTypeFadeT = setTimeout(()=>{
+          tf.classList.remove('on','fadeOut');
+          inner.textContent = '';
+        }, 1250);
+      }, 380);
+      return;
+    }
+    // 越打越快：先缩短间隔，再指数增大每次吐字量
+    if(delay > 16){
+      delay = Math.max(16, Math.round(delay * 0.90));
+    }else{
+      chunk = Math.min(28, Math.ceil(chunk * 1.18) + (idx > 60 ? 1 : 0));
+    }
+    spTypeTimer = setTimeout(step, delay);
+  }
+  step();
+}
 function spBindUnclosableX(box){
   if(!box) return;
   const x = box.querySelector('.spWinX');
   if(x){
     x.onclick = e=>{
       e.stopPropagation();
+      if(!spXTriggered){
+        spXTriggered = true;
+        spTriggerXFlood();
+        return;
+      }
       box.classList.remove('spShakeOnce'); void box.offsetWidth; box.classList.add('spShakeOnce');
     };
   }
 }
 
-/* 纯代码动态生成参考图同款「不规则像素撕裂故障簇」SVG */
+/* 纯代码动态生成暗冷墨色「不规则像素撕裂故障簇」SVG（降亮不刺眼） */
 function spMakeGlitchSvg(w, h, isRedMix){
   const pal = isRedMix
-    ? ['#e11d48','#ff2a55','#9333ea','#c026d3','#fda4af','#38bdf8']
-    : ['#7c3aed','#a855f7','#6366f1','#38bdf8','#c4b5fd','#e2e8f0'];
-  const rows = Math.max(7, Math.floor(h / 2.6));
+    ? ['#7f1d1d','#881337','#9f1239','#581c87','#4c1d95','#6b21a8']
+    : ['#3b1d7a','#4c1d95','#312e81','#1e3a8a','#5b21b6','#334155'];
+  const rows = Math.max(6, Math.floor(h / 2.6));
   let rects = '';
   for(let r=0; r<rows; r++){
     const y = (r * (h / rows)).toFixed(1);
-    const rh = (1.1 + Math.random()*2.3).toFixed(1);
+    const rh = (1.0 + Math.random()*2.4).toFixed(1);
     const segs = 1 + Math.floor(Math.random()*4);
     for(let s=0; s<segs; s++){
-      // 中间更宽、边缘参差收尖，还原参考图的不规则撕裂轮廓
-      const centerBias = 1 - Math.abs((r / rows) - 0.5) * 1.5;
-      const maxSpan = w * Math.max(0.22, centerBias + 0.35);
-      const rw = Math.max(3, Math.round(4 + Math.random() * maxSpan * 0.62));
+      const centerBias = 1 - Math.abs((r / rows) - 0.5) * 1.45;
+      const maxSpan = w * Math.max(0.20, centerBias + 0.36);
+      const rw = Math.max(3, Math.round(3 + Math.random() * maxSpan * 0.64));
       const rx = Math.max(0, Math.min(w - rw, Math.round((w - maxSpan)/2 + Math.random() * Math.max(4, maxSpan - rw))));
       const col = pal[Math.floor(Math.random()*pal.length)];
-      const op = (0.42 + Math.random()*0.56).toFixed(2);
+      const op = (0.24 + Math.random()*0.42).toFixed(2);
       rects += '<rect x="'+rx+'" y="'+y+'" width="'+rw+'" height="'+rh+'" fill="'+col+'" fill-opacity="'+op+'"/>';
     }
-    // 偶发细碎像素噪点
-    if(Math.random() < 0.65){
+    if(Math.random() < 0.58){
       const px = Math.round(Math.random()*Math.max(4, w - 4));
-      const pw = Math.round(2 + Math.random()*5);
+      const pw = Math.round(2 + Math.random()*6);
       const col2 = pal[Math.floor(Math.random()*pal.length)];
-      rects += '<rect x="'+px+'" y="'+y+'" width="'+pw+'" height="1.6" fill="'+col2+'" fill-opacity="0.9"/>';
+      rects += '<rect x="'+px+'" y="'+y+'" width="'+pw+'" height="1.5" fill="'+col2+'" fill-opacity="0.62"/>';
     }
   }
   return '<svg viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none">' + rects + '</svg>';
@@ -5659,18 +5872,32 @@ function spSpawnGlitchClusters(container, count, isRedMix, zBase){
   for(let i=0; i<count; i++){
     const el = document.createElement('div');
     el.className = 'spGlitchCluster';
-    const isBlock = Math.random() < 0.25;
-    const cw = isBlock ? Math.round(68 + Math.random()*74) : Math.round(115 + Math.random()*155);
-    const ch = isBlock ? Math.round(34 + Math.random()*36) : Math.round(16 + Math.random()*26);
-    const lx = Math.round(Math.max(-12, Math.random() * Math.max(20, vw - cw + 12)));
-    const ty = Math.round(22 + Math.random() * Math.max(40, vh - ch - 96));
-    const cdur = (0.65 + Math.random()*1.15).toFixed(2) + 's';
-    const cdel = (Math.random()*0.9).toFixed(2) + 's';
-    const rShift = ()=>(Math.random()<0.5?-1:1)*Math.round(3 + Math.random()*8);
+    // 大大小小错落分布：微型碎块 / 细长撕裂条 / 中型块 / 大型撕裂块
+    const kind = Math.random();
+    let cw, ch;
+    if(kind < 0.28){
+      cw = Math.round(38 + Math.random()*48);
+      ch = Math.round(10 + Math.random()*18);
+    }else if(kind < 0.60){
+      cw = Math.round(105 + Math.random()*165);
+      ch = Math.round(10 + Math.random()*20);
+    }else if(kind < 0.85){
+      cw = Math.round(72 + Math.random()*82);
+      ch = Math.round(28 + Math.random()*36);
+    }else{
+      cw = Math.round(150 + Math.random()*130);
+      ch = Math.round(34 + Math.random()*42);
+    }
+    // 允许溢出屏幕四周边缘显示一半，整体更散乱
+    const lx = Math.round(-cw * 0.52 + Math.random() * (vw + cw * 0.06));
+    const ty = Math.round(-ch * 0.35 + Math.random() * (vh - ch * 0.15));
+    const cdur = (0.65 + Math.random()*1.25).toFixed(2) + 's';
+    const cdel = (Math.random()*0.95).toFixed(2) + 's';
+    const rShift = ()=>(Math.random()<0.5?-1:1)*Math.round(3 + Math.random()*9);
     el.style.cssText = 'left:'+lx+'px;top:'+ty+'px;width:'+cw+'px;height:'+ch+'px;z-index:'+(zBase || 14)+';'
-      + '--cdur:'+cdur+';--cdel:'+cdel+';--cop:'+(0.72+Math.random()*0.26).toFixed(2)+';'
+      + '--cdur:'+cdur+';--cdel:'+cdel+';--cop:'+(0.58+Math.random()*0.30).toFixed(2)+';'
       + '--cx1:'+rShift()+'px;--cy1:'+(Math.random()<0.5?-1:1)+'px;--cx2:'+rShift()+'px;--cy2:'+(Math.random()<0.5?1:-1)+'px;--cx3:'+rShift()+'px;'
-      + '--cglow:'+(isRedMix ? 'rgba(235,32,68,.58)' : 'rgba(138,76,255,.52)')+';';
+      + '--cglow:'+(isRedMix ? 'rgba(155,18,44,.38)' : 'rgba(88,42,168,.34)')+';';
     el.innerHTML = spMakeGlitchSvg(cw, ch, isRedMix);
     container.appendChild(el);
   }
@@ -5724,10 +5951,12 @@ function spFillGlitch(level, isRedMix){
     }
   }, Math.max(120, 320 - level * 35));
 
-  // 第二轮起铺设纯代码不规则 SVG 像素撕裂故障簇
+  // 铺设纯代码不规则 SVG 像素撕裂故障簇（数量更密、更散乱、边缘可裁切）
   if(spRound >= 2){
-    const clCnt = isRedMix ? Math.min(18, 6 + level * 2) : 6;
+    const clCnt = isRedMix ? Math.min(28, 12 + level * 3) : 13;
     spSpawnGlitchClusters(gl, clCnt, isRedMix, 14);
+  }else if(level >= 2){
+    spSpawnGlitchClusters(gl, level * 3, false, 14);
   }
 
   // 第二轮红紫阶段叠加短促 0.14s 紫红信号撕裂瞬闪
@@ -5772,6 +6001,8 @@ function openSplash(force, roundNum){
   spRestoreClicks = 0;
   spForgiven = false;
   spCrushZ = 520;
+  spXTriggered = false;
+  spClearTypeFlood();
   spClearPopTimers();
   spStopFxLoops();
   const wl = document.getElementById('spWarnLayer'); if(wl) wl.innerHTML = '';
@@ -5798,6 +6029,7 @@ function openSplash(force, roundNum){
 
 function finishSplash(k){
   sessionStorage.setItem('eb_splash_done', '1');
+  spClearTypeFlood();
   spStopFxLoops();
   spStopBgm();
   const el = document.getElementById('ebSplash');
@@ -5905,8 +6137,8 @@ function spAppendEndCrushCards(wl, btnRect, count){
           else if(side === 1){ px = Math.round(Math.max(6, Math.min(vw - cw - 6, btnRect.left - 28 + Math.random()*120))); py = Math.round(Math.min(vh - chEst - 84, btnRect.bottom + 16 + Math.random()*64)); }
           else { px = (i%2===0) ? Math.round(4 + Math.random()*18) : Math.round(vw - cw - 4 - Math.random()*18); py = Math.round(Math.max(40, btnRect.top - 72 + Math.random()*100)); }
         }else{
-          px = Math.round(4 + Math.random() * Math.max(10, vw - cw - 8));
-          py = Math.round(24 + Math.random() * Math.max(40, vh - chEst - 108));
+          px = Math.round(-cw * 0.42 + Math.random() * (vw - cw * 0.16));
+          py = Math.round(-16 + Math.random() * Math.max(60, vh - chEst - 44));
         }
         // 严格避开中间红/蓝按钮的文字与可点击区
         if(btnRect){
@@ -5989,10 +6221,9 @@ function spRandomGhostPos(wl, cardW){
   const estH = 82;
   const wbEl = wl.querySelector('.spMainModal .wb');
   const wbRect = wbEl ? wbEl.getBoundingClientRect() : null;
-  for(let tries=0; tries<18; tries++){
-    const maxLeft = Math.max(8, vw - cardW - 6);
-    const px = Math.round(6 + Math.random() * maxLeft);
-    const py = Math.round(14 + Math.random() * Math.max(40, vh - estH - 94));
+  for(let tries=0; tries<22; tries++){
+    const px = Math.round(-cardW * 0.42 + Math.random() * (vw - cardW * 0.16));
+    const py = Math.round(-18 + Math.random() * Math.max(60, vh - estH - 36));
     if(wbRect && wbRect.width > 0){
       const ox = Math.max(0, Math.min(px + cardW, wbRect.right) - Math.max(px, wbRect.left));
       const oy = Math.max(0, Math.min(py + estH, wbRect.bottom + 4) - Math.max(py, wbRect.top - 4));
@@ -6072,7 +6303,7 @@ function spDeleteCharacter(targetKey){
   if(!spDeleted[otherKey]){
     main.innerHTML = spWinHtml(
       'ENTITY ERASED · ' + (targetKey==='a'?'SAKEN':'RINSO'),
-      '……' + tName + '已经不存在了。<br>亲爱的，现在你应该能专心看着我了吧？（或者……你还想点' + oName + '吗？）',
+      '……' + tName + '已经不存在了。<br>亲爱的，现在你应该能专心看着我了吧？',
       '<button type="button" class="pri" id="swLoadOnly">选择 Load</button>'
     );
     spBindUnclosableX(main);
@@ -6391,9 +6622,9 @@ if(S.phone.newMomentDot === undefined) S.phone.newMomentDot = false;
 if(S.phone.newReqDot === undefined) S.phone.newReqDot = false;
 if(!Array.isArray(S.phone.moments) || !S.phone.moments.length){
   S.phone.moments = [
-    { id:'m1', k:'c', txt:'今晚图书馆闭馆前起风了。……你记得早点睡。', img:'cgs/cg_l_confess1.webp', time:'2小时前', likes:['a','b'], cmts:[{k:'b', t:'会长也早点休息。'}] },
-    { id:'m2', k:'a', txt:'新编的吉他段落终于顺了，下次第一个弹给你听。', img:'cgs/cg_b_guitar.webp', time:'昨天', likes:['b'], cmts:[] },
-    { id:'m3', k:'b', txt:'风吹过来的时候，樱花刚好落在了画纸边上。', img:'cgs/cg_a_sakura.webp', time:'2天前', likes:['a'], cmts:[{k:'a', t:'画得不错啊林创'}] }
+    { id:'m1', k:'a', txt:'刚排练完出来吹风，饿死了，有没有人一起去吃宵夜？', img:'', time:'2小时前', likes:['b'], cmts:[] },
+    { id:'m2', k:'b', txt:'画纸边上落了一片樱花，就顺手夹进本子里了。', img:'cgs/cg_a_sakura.webp', time:'昨天', likes:['a'], cmts:[{k:'a', t:'画得不错啊林创'}] },
+    { id:'m3', k:'c', txt:'图书馆闭馆了。……你今晚记得早点睡。', img:'', time:'3天前', likes:['b'], cmts:[] }
   ];
 }
 if(S.safeHouse === undefined) S.safeHouse = true;
@@ -6700,28 +6931,33 @@ const LOAD_WATCH_BANNERS = [
 ];
 const AUTO_MOMENTS_POOL = {
   c: [
-    { txt:'窗外又下雨了。……你那边冷不冷？', img:'cgs/cg_l_beside1.webp' },
-    { txt:'今天整理旧档案时，翻到了开学典礼那天的记录。', img:'cgs/cg_l_speech1.webp' },
-    { txt:'教室里很安静，同桌的位置一直留着。', img:'cgs/cg_l_mydesk.webp' },
-    { txt:'晚自习后的走廊一个人也没有。……我在等你。', img:'cgs/cg_l_class1.webp' },
-    { txt:'递出去的手帕，你好像一直留着。', img:'cgs/cg_l_tissue.webp' },
+    { txt:'窗外起风了。……你那边冷不冷？', img:'' },
+    { txt:'整理完学生会档案，比平时早十分钟结束。', img:'' },
+    { txt:'今天很安静。', img:'' },
+    { txt:'某个人今天好像又晚睡了。', img:'' },
+    { txt:'顺手把明天下午的日程空出来了。', img:'' },
     { txt:'今晚月色很好，和那晚一模一样。', img:'cgs/cg_l_confess2.webp' }
   ],
   a: [
-    { txt:'酒吧演完出来吹吹风，这天气还挺舒服。', img:'cgs/cg_b_band2.webp' },
-    { txt:'琴房里待太久差点睡着……有人来叫醒我没？', img:'cgs/cg_b_piano5.webp' },
+    { txt:'新买了一盒拨片，手感意外地顺！', img:'' },
+    { txt:'琴房里待太久差点睡着……有人来叫醒我没？', img:'' },
+    { txt:'刚刚路过一家烤肉店香得要命，明天必须去吃。', img:'' },
+    { txt:'今晚现场气氛炸了，可惜某个家伙没来前排。', img:'' },
+    { txt:'怎么突然降温了，出门差点被风吹傻。', img:'' },
+    { txt:'刚顺出来一段新副歌，下次第一个弹给你听。', img:'' },
+    { txt:'半夜睡不着，数天花板上的裂纹中。', img:'' },
     { txt:'想再去一次雪山了，上次挺痛快的。', img:'cgs/cg_b_ski.webp' },
-    { txt:'今晚现场气氛炸了，可惜某个家伙没来前排。', img:'cgs/cg_b_band1.webp' },
-    { txt:'翻墙那会儿风可真大，现在想想还挺有意思。', img:'cgs/cg_b_wall.webp' },
-    { txt:'雪地里躺着看天其实还挺凉快的。', img:'cgs/cg_b_snow2.webp' }
+    { txt:'酒吧演完出来吹吹风，这天气还挺舒服。', img:'cgs/cg_b_band2.webp' }
   ],
   b: [
-    { txt:'试着做了一锅汤，好像……勉强能喝。', img:'cgs/cg_a_soup.webp' },
+    { txt:'今天调出了一个很柔和的浅蓝色。', img:'' },
+    { txt:'画室窗外的云飘得很慢，不知不觉看了半小时。', img:'' },
+    { txt:'试着烤了一盘小饼干，好像……稍微有点焦了。', img:'' },
+    { txt:'天气变凉了，记得多加一件外套。', img:'' },
+    { txt:'刚刚整理画架，翻出了之前画的一张速写。', img:'' },
+    { txt:'安静待了一整个下午，有点想见你。', img:'' },
     { txt:'下午躺在花丛边打了会儿盹，光影很好看。', img:'cgs/cg_a_flowers.webp' },
-    { txt:'今天也画了很久的画。', img:'cgs/cg_a_first2.webp' },
-    { txt:'樱花落下来的时候，鸽子一点也不怕人。', img:'cgs/cg_a_sakura2.webp' },
-    { txt:'厨房好像真的不太适合我……下次还是先练习一下吧。', img:'cgs/cg_a_burnt.webp' },
-    { txt:'记得那天十指交握的温度。', img:'cgs/cg_a_hands_talk.webp' }
+    { txt:'樱花落下来的时候，鸽子一点也不怕人。', img:'cgs/cg_a_sakura2.webp' }
   ]
 };
 
@@ -8218,10 +8454,14 @@ setInterval(async ()=>{
   if(phBusy || breakOn() || propOn) return;
   checkLateNightSleepNotice();
   const rRoll = Math.random();
-  if(rRoll < 0.06){
-    const ks = ['c','a','b'].filter(k=>!S.phone.deleted[k] && !S.phone.blocked[k]);
+  if(rRoll < 0.08){
+    // 发圈频率按人设权重：左见最活跃(55%)、林创温和低频(30%)、Load克制极低频(15%)
+    const wMap = { a:55, b:30, c:15 };
+    const ks = ['a','b','c'].filter(k=>!S.phone.deleted[k] && !S.phone.blocked[k]);
     if(ks.length){
-      const k = ks[Math.floor(Math.random()*ks.length)];
+      const sumW = ks.reduce((s, x)=>s + (wMap[x]||20), 0);
+      let rv = Math.random() * sumW, k = ks[0];
+      for(const x of ks){ rv -= (wMap[x]||20); if(rv <= 0){ k = x; break; } }
       const pool = AUTO_MOMENTS_POOL[k] || [];
       const pick = pickNoRepeat('mom_' + k, pool);
       if(pick && !(S.phone.moments||[]).some(m=>m.txt===pick.txt)){
@@ -11092,6 +11332,6 @@ window.addEventListener('focus', ()=>{
 });
 
 </script>
-<div id="ebVer" style="position:fixed;right:4px;bottom:2px;z-index:99999;font:9px/1 monospace;color:#fff;opacity:.22;pointer-events:none">v12252110-pro</div>
+<div id="ebVer" style="position:fixed;right:4px;bottom:2px;z-index:99999;font:9px/1 monospace;color:#fff;opacity:.22;pointer-events:none">v12252155-pro</div>
 </body>
 </html>
