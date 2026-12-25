@@ -2124,6 +2124,13 @@ body:not(.grp) #fig.on, body:not(.grp) #figCloth.on{
 #ebSplash.r2.sev3 .spStage{animation:spShakeExtreme 1.15s steps(2,end) infinite!important}
 #ebSplash.r2.sev4 .spStage{animation:spShakeExtreme .72s steps(2,end) infinite!important;filter:contrast(1.18) saturate(1.25)}
 #ebSplash.r2.sev5 .spStage{animation:spShakeExtreme .46s steps(2,end) infinite!important;filter:contrast(1.28) saturate(1.4)}
+#ebSplash.spShakeMild .spStage{animation:spShakeSoft 2.8s steps(2,end) infinite!important;filter:none!important}
+@keyframes spShakeSoft{
+  0%,82%,100%{transform:translate(0,0)}
+  86%{transform:translate(-2px,1px)}
+  90%{transform:translate(2px,-1px)}
+  94%{transform:translate(-1px,1px)}
+}
 @keyframes spShakeExtreme{
   0%,62%,100%{transform:translate(0,0)}
   66%{transform:translate(-6px,3px)}
@@ -5861,24 +5868,59 @@ function spStopBgm(){
     if(a){ a.pause(); a._spSrc = ''; }
   }catch(e){}
 }
+let spSnapCtx = null, spSnapBuf = null, spSnapLoading = false;
+function spLoadSnapBuf(){
+  if(spSnapBuf || spSnapLoading) return;
+  spSnapLoading = true;
+  fetch('audio/sfx_snap.mp3')
+    .then(r=>r.arrayBuffer())
+    .then(ab=>{
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if(!AC) return;
+      if(!spSnapCtx) spSnapCtx = new AC();
+      return spSnapCtx.decodeAudioData(ab.slice(0));
+    })
+    .then(buf=>{ if(buf) spSnapBuf = buf; spSnapLoading = false; })
+    .catch(()=>{ spSnapLoading = false; });
+}
 function spPrimeSnap(){
   try{
-    if(!spSnapAudio){ spSnapAudio = new Audio('audio/sfx_snap.mp3'); }
-    spSnapAudio.muted = true;
-    spSnapAudio.volume = 0.88;
-    const p = spSnapAudio.play();
-    if(p && p.then){
-      p.then(()=>{ spSnapAudio.pause(); spSnapAudio.currentTime = 0; spSnapAudio.muted = false; }).catch(()=>{ spSnapAudio.muted = false; });
-    }else{
-      spSnapAudio.pause(); spSnapAudio.currentTime = 0; spSnapAudio.muted = false;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if(AC){
+      if(!spSnapCtx) spSnapCtx = new AC();
+      if(spSnapCtx.state === 'suspended') spSnapCtx.resume().catch(()=>{});
+      // 在点击手势内播放 1 帧静音缓冲，彻底解锁 iOS Safari 后续延时播放
+      const b = spSnapCtx.createBuffer(1, 1, 22050);
+      const s = spSnapCtx.createBufferSource();
+      s.buffer = b; s.connect(spSnapCtx.destination);
+      if(s.start) s.start(0);
     }
+    spLoadSnapBuf();
   }catch(e){}
 }
 function spPlaySnap(){
   try{
+    // 响指瞬间短暂压低背景音乐 0.45s，让响指声更清脆
+    const bgmA = document.getElementById('bgm');
+    if(bgmA && !bgmA.paused){
+      const prevV = bgmA.volume;
+      ebSetAudioVol(bgmA, Math.max(0.04, prevV * 0.25));
+      setTimeout(()=>{ if(bgmA && !bgmA.paused) ebSetAudioVol(bgmA, BGM_VOL); }, 480);
+    }
+    if(spSnapCtx && spSnapBuf){
+      if(spSnapCtx.state === 'suspended') spSnapCtx.resume().catch(()=>{});
+      const src = spSnapCtx.createBufferSource();
+      const gain = spSnapCtx.createGain();
+      src.buffer = spSnapBuf;
+      gain.gain.value = 0.96;
+      src.connect(gain);
+      gain.connect(spSnapCtx.destination);
+      src.start(0);
+      return;
+    }
     if(!spSnapAudio){ spSnapAudio = new Audio('audio/sfx_snap.mp3'); }
     spSnapAudio.muted = false;
-    spSnapAudio.volume = 0.88;
+    spSnapAudio.volume = 0.92;
     spSnapAudio.currentTime = 0;
     spSnapAudio.play().catch(()=>{});
   }catch(e){}
@@ -6062,7 +6104,9 @@ function spMakeGlitchSvg(w, h, isRedMix){
 
 function spProtectLoadFace(){
   const wl = document.getElementById('spWarnLayer');
-  return !(wl && wl.querySelector('.spWarnBox'));
+  if(!wl) return true;
+  if(wl.querySelector('#spLoveMsg')) return true;
+  return !wl.querySelector('.spWarnBox');
 }
 function spHitsLoadFacePx(x, y, w, h, vw, vh){
   const fx1 = vw * 0.32, fx2 = vw * 0.68;
@@ -6112,15 +6156,15 @@ function spSpawnGlitchClusters(container, count, isRedMix, zBase){
   }
 }
 
-function spFillGlitch(level, isRedMix){
+function spFillGlitch(level, isRedMix, mildMode){
   const gl = document.getElementById('spGlitchLayer'); if(!gl) return;
   spStopFxLoops();
   gl.innerHTML = '';
   if(level <= 0) return;
   const toksPur = ['0x4C4F4144','ERR::LOVE_LOCK','亲爱的','为什么不选我','CHAPTER_01','MEMORY_LEAK','ACCESS_DENIED','不要走','我爱你','NULL_PTR','[OVERRIDE]'];
   const toksRed = ['ERR::DELETE_DATA','为什么不选我','不要离开我','爱我吧','FATAL_OVERRIDE','PURGE_ENTITY','求求你','NULL_ENTITY','只看着我','[ERASED]','我爱你','选我'];
-  const cntMap = [0, 9, 16, 24, 34, 46];
-  const cnt = cntMap[Math.min(5, level)] || 24;
+  const cntMap = mildMode ? [0, 5, 9, 13, 18, 22] : [0, 9, 16, 24, 34, 46];
+  const cnt = cntMap[Math.min(5, level)] || (mildMode ? 12 : 24);
   const nodes = [];
   for(let i=0; i<cnt; i++){
     const s = document.createElement('div');
@@ -6168,7 +6212,10 @@ function spFillGlitch(level, isRedMix){
   }, Math.max(120, 320 - level * 35));
 
   // 铺设纯代码不规则 SVG 像素撕裂故障簇（数量更密、更散乱、边缘可裁切）
-  if(spRound >= 2){
+  if(mildMode){
+    const clCnt = Math.max(2, level * 2);
+    spSpawnGlitchClusters(gl, clCnt, isRedMix, 14);
+  }else if(spRound >= 2){
     const clCnt = isRedMix ? Math.min(28, 12 + level * 3) : 13;
     spSpawnGlitchClusters(gl, clCnt, isRedMix, 14);
   }else if(level >= 2){
@@ -6234,7 +6281,7 @@ function openSplash(force, roundNum){
   if(ia) ia.src = 'sprites/a_normal.webp';
   if(ic) ic.src = spRound >= 2 ? 'sprites/c_closed.webp' : 'sprites/c_normal.webp';
   if(ib) ib.src = 'sprites/b_normal.webp';
-  el.classList.remove('g1','g2','g3','g4','g5','r2','r2RedMode','glitch','sev2','sev3','sev4','sev5','spRgbHit');
+  el.classList.remove('g1','g2','g3','g4','g5','r2','r2RedMode','glitch','sev2','sev3','sev4','sev5','spRgbHit','spShakeMild');
   el.querySelectorAll('.spChar').forEach(c=>c.classList.remove('lit','cold','purpleDeep','purpleCalm','spDeleting','spGone','spRestoring'));
   el.querySelectorAll('.spBtn').forEach(b=>b.classList.remove('spGone'));
   const sub = document.getElementById('spSub');
@@ -6257,7 +6304,7 @@ function finishSplash(k){
   spStopFxLoops();
   spStopBgm();
   const el = document.getElementById('ebSplash');
-  if(el) el.classList.remove('on','g1','g2','g3','g4','g5','r2','r2RedMode','sev2','sev3','sev4','sev5','spRgbHit');
+  if(el) el.classList.remove('on','g1','g2','g3','g4','g5','r2','r2RedMode','sev2','sev3','sev4','sev5','spRgbHit','spShakeMild');
   document.body.classList.remove('soloHome');
   const ci = CHARS.findIndex(c=>c.key===k);
   if(ci >= 0){
@@ -6304,7 +6351,8 @@ function spStartBlackFx(){
   const rCtx = rainCv.getContext('2d');
   const sCtx = snowCv.getContext('2d');
   const fontSize = 13;
-  const cols = Math.max(18, Math.ceil(vw / 14));
+  const colStep = 11;
+  const cols = Math.max(24, Math.ceil(vw / colStep));
   const drops = Array.from({length: cols}, ()=> Math.floor(Math.random() * (vh / fontSize)));
   const rainChars = '01011001アイウエオカキクケコサシスセソタチツテト█▓▒░#@%$?!:;+=-';
 
@@ -6346,32 +6394,32 @@ function spStartBlackFx(){
     const blk = document.getElementById('spBlackout');
     if(!blk || !blk.classList.contains('on')){ spStopBlackFx(); return; }
 
-    // 1. 底层极暗血红竖排代码雨（~22fps）
+    // 1. 底层暗血红竖排代码雨（~22fps，拉长拖尾 + 微亮下落头，清晰流动但不抢前面字）
     if(ts - lastRainTs > 44){
       lastRainTs = ts;
-      rCtx.fillStyle = 'rgba(0,0,0,0.18)';
+      rCtx.fillStyle = 'rgba(0,0,0,0.075)';
       rCtx.fillRect(0, 0, vw, vh);
-      rCtx.font = fontSize + 'px ui-monospace,"SF Mono",Menlo,monospace';
+      rCtx.font = '600 ' + fontSize + 'px ui-monospace,"SF Mono",Menlo,monospace';
       for(let i = 0; i < cols; i++){
         const ch = rainChars[Math.floor(Math.random() * rainChars.length)];
-        const x = i * 14;
+        const x = i * colStep;
         const y = drops[i] * fontSize;
-        const roll = Math.random();
-        if(roll < 0.08){
-          rCtx.fillStyle = 'rgba(165,16,32,0.44)';
-        }else if(roll < 0.45){
-          rCtx.fillStyle = 'rgba(110,8,20,0.32)';
-        }else{
-          rCtx.fillStyle = 'rgba(68,5,13,0.26)';
+        // 先用较暗血红覆盖上一格，形成自然雨帘拖尾
+        if(drops[i] > 1){
+          const prevCh = rainChars[Math.floor(Math.random() * rainChars.length)];
+          rCtx.fillStyle = Math.random() < 0.5 ? 'rgba(155,16,32,0.58)' : 'rgba(118,10,24,0.48)';
+          rCtx.fillText(prevCh, x, (drops[i] - 1) * fontSize);
         }
+        // 雨滴最前端微亮暗红高光头
+        rCtx.fillStyle = Math.random() < 0.35 ? 'rgba(232,42,64,0.82)' : 'rgba(198,26,46,0.72)';
         rCtx.fillText(ch, x, y);
         // 随机中段字符闪烁跳变
-        if(Math.random() < 0.14){
+        if(Math.random() < 0.18){
           const ry = Math.floor(Math.random() * (vh / fontSize)) * fontSize;
-          rCtx.fillStyle = 'rgba(128,12,24,0.28)';
+          rCtx.fillStyle = 'rgba(176,22,40,0.46)';
           rCtx.fillText(rainChars[Math.floor(Math.random() * rainChars.length)], x, ry);
         }
-        if(y > vh && Math.random() > 0.965) drops[i] = 0;
+        if(y > vh && Math.random() > 0.955) drops[i] = 0;
         else drops[i]++;
       }
     }
@@ -6576,8 +6624,15 @@ function showLoadConfirmModal(){
   spClearPopTimers();
   spStopFxLoops();
   spNoLoveCount = 0;
-  sp.classList.remove('g1','g2','g3','g4','g5','r2','r2RedMode','glitch','sev2','sev3','sev4','sev5');
-  spFillGlitch(0, false);
+
+  // 记录进入确认框前的乱码状态与颜色（第一轮纯紫；第二轮未点别人为纯紫，点过别人为红紫）
+  let prevLv = 0;
+  for(let lv = 5; lv >= 1; lv--){ if(sp.classList.contains('g' + lv)){ prevLv = lv; break; } }
+  const hadOther = (spRound >= 2) || (spAttempts > 0) || (prevLv > 0);
+  const keepRed = (spRound >= 2) && (spR2Red || sp.classList.contains('r2RedMode'));
+  let curLoadLv = hadOther ? Math.max(1, prevLv - 1) : 0;
+
+  sp.classList.remove('g1','g2','g3','g4','g5','r2','r2RedMode','glitch','sev2','sev3','sev4','sev5','spShakeMild');
   const ic = document.getElementById('spImgC'), spC = sp.querySelector('.spC');
   if(spC){ spC.classList.remove('cold','purpleDeep'); spC.classList.add('purpleCalm'); }
   if(ic) ic.src = 'sprites/c_blush_smile.webp';
@@ -6594,6 +6649,20 @@ function showLoadConfirmModal(){
   wl.appendChild(box);
   spBindUnclosableX(box);
 
+  function applyLoadGlitch(lv){
+    sp.classList.remove('g1','g2','g3','g4','g5','r2','r2RedMode','spShakeMild');
+    if(lv <= 0){
+      spFillGlitch(0, false, true);
+      return;
+    }
+    const clamped = Math.min(4, lv);
+    if(spRound >= 2) sp.classList.add('r2');
+    if(keepRed) sp.classList.add('r2RedMode');
+    sp.classList.add('g' + clamped, 'spShakeMild');
+    spFillGlitch(clamped, keepRed, true);
+  }
+  applyLoadGlitch(curLoadLv);
+
   box.querySelector('#spYesLove').onclick = ()=>finishSplash('c');
   const noBtn = box.querySelector('#spNoLove');
   const msgEl = box.querySelector('#spLoveMsg');
@@ -6606,6 +6675,8 @@ function showLoadConfirmModal(){
     spNoLoveCount++;
     box.classList.remove('spShakeOnce'); void box.offsetWidth; box.classList.add('spShakeOnce');
     if(msgEl) msgEl.textContent = lines[Math.min(spNoLoveCount - 1, lines.length - 1)];
+    curLoadLv = Math.min(4, curLoadLv + 1);
+    applyLoadGlitch(curLoadLv);
     if(spNoLoveCount >= 3){
       noBtn.remove();
     }
@@ -11842,6 +11913,6 @@ window.addEventListener('focus', ()=>{
 });
 
 </script>
-<div id="ebVer" style="position:fixed;right:4px;bottom:2px;z-index:99999;font:9px/1 monospace;color:#fff;opacity:.22;pointer-events:none">v12260005-pro</div>
+<div id="ebVer" style="position:fixed;right:4px;bottom:2px;z-index:99999;font:9px/1 monospace;color:#fff;opacity:.22;pointer-events:none">v12260020-pro</div>
 </body>
 </html>
