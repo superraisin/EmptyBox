@@ -2843,10 +2843,10 @@ body.soloHome #boxwrap{display:none!important}
 
 
 /* ==========================================================================
-   V14 精修：响指黑屏(中心暗红扩散+巨型短句连闪+「重来。」砰砸屏幕) + 点×开头压慢停顿
+   V15 精修：纯黑男鬼暗血红宋体叠字墙(去红光/去扫描线/流血泪阴影) + 三句踩点连闪 + 响指落点「重来。」
    ========================================================================== */
 #spBlackout{
-  background:#020001!important;
+  background:#000000!important;
   overflow:hidden!important;
 }
 #spBlackout.on{
@@ -2864,70 +2864,74 @@ body.soloHome #boxwrap{display:none!important}
   72%{transform:translate(4px,3px)}
   100%{transform:translate(0,0)}
 }
-#spBlackout .sbBurstGlow{
-  position:absolute;left:50%;top:50%;width:40vmax;height:40vmax;
-  border-radius:50%;pointer-events:none;
-  background:radial-gradient(circle, rgba(168,14,38,.58) 0%, rgba(110,6,26,.34) 42%, transparent 72%);
-  transform:translate(-50%,-50%) scale(.1);
-  opacity:0;
-}
-#spBlackout .sbBurstGlow.go{
-  animation:sbGlowExpand .95s cubic-bezier(.16,.84,.44,1) forwards;
-}
-@keyframes sbGlowExpand{
-  0%{transform:translate(-50%,-50%) scale(.1);opacity:0}
-  28%{opacity:.95}
-  100%{transform:translate(-50%,-50%) scale(3.2);opacity:.38}
-}
-#spBlackout .sbSpreadLayer{
+#spBlackout .sbWallLayer{
   position:absolute;inset:0;pointer-events:none;overflow:hidden;
-  transition:opacity .25s ease;
+  transition:opacity .28s ease, filter .28s ease;
 }
-#spBlackout .sbSpreadLayer.dim{opacity:.24}
-.sbFlyWord{
-  position:absolute;left:50%;top:50%;
-  font-family:"PingFang SC","Noto Sans SC",sans-serif;
-  font-weight:700;white-space:nowrap;user-select:none;
-  color:rgba(198,22,50,.86);
-  text-shadow:-2px 0 rgba(165,10,36,.85), 2px 0 rgba(95,24,165,.55), 0 0 10px rgba(175,14,42,.5);
-  transform:translate(-50%,-50%) scale(.2);
-  opacity:0;
-  animation:sbFlyOut var(--fd, .82s) cubic-bezier(.12,.82,.28,1) var(--fl, 0s) forwards;
+#spBlackout .sbWallLayer.dim{
+  opacity:.26;
+  filter:brightness(.62);
 }
-@keyframes sbFlyOut{
-  0%{transform:translate(-50%,-50%) scale(.22);opacity:0}
-  22%{opacity:.96}
-  100%{transform:translate(calc(-50% + var(--fx, 0px)), calc(-50% + var(--fy, 0px))) scale(var(--fs, 1));opacity:var(--fop, .52)}
+#spBlackout .sbWallLayer.deepDim{
+  opacity:.12;
+  filter:brightness(.48);
+}
+.sbStackWord{
+  position:absolute;
+  font-family:"Songti SC","STSong","Noto Serif SC","SimSun",Georgia,serif;
+  font-weight:700;
+  line-height:1.05;
+  letter-spacing:.03em;
+  white-space:nowrap;
+  user-select:none;
+  pointer-events:none;
+  animation:sbStampIn .09s ease-out forwards;
+}
+.sbStackWord.lv1{
+  color:#4f060d;
+  text-shadow:0 2px 3px rgba(42,0,5,.88), 0 6px 8px rgba(28,0,4,.65);
+}
+.sbStackWord.lv2{
+  color:#850b18;
+  text-shadow:0 2px 3px rgba(86,4,12,.9), 0 6px 9px rgba(58,2,8,.72), 0 12px 13px rgba(34,0,5,.48);
+}
+.sbStackWord.lv3{
+  color:#b61424;
+  text-shadow:0 2px 2px rgba(120,6,16,.94), 0 6px 8px rgba(88,3,11,.8), 0 12px 14px rgba(58,1,8,.6), 0 19px 18px rgba(36,0,5,.38);
+}
+@keyframes sbStampIn{
+  0%{opacity:0;transform:scale(1.08)}
+  100%{opacity:var(--wop, .95);transform:scale(1)}
 }
 #spBlackout .sbCenterLine{
   position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
-  width:90vw;text-align:center;pointer-events:none;user-select:none;z-index:6;
-  font-family:"PingFang SC","Noto Sans SC",sans-serif;
-  font-size:clamp(30px, 8.8vw, 48px);
-  font-weight:800;letter-spacing:.12em;
-  color:#e32444;
-  text-shadow:-3px 0 rgba(215,16,48,.92), 3px 0 rgba(122,34,210,.78), 0 0 22px rgba(205,16,46,.72);
+  width:92vw;text-align:center;pointer-events:none;user-select:none;z-index:10;
+  font-family:"Songti SC","STSong","Noto Serif SC","SimSun",Georgia,serif;
+  font-size:clamp(34px, 9.6vw, 54px);
+  font-weight:900;letter-spacing:.10em;
+  color:#c41626;
+  text-shadow:0 2px 3px rgba(130,6,16,.96), 0 7px 10px rgba(92,3,11,.86), 0 14px 16px rgba(58,1,8,.68), 0 22px 22px rgba(30,0,5,.46);
   opacity:0;
 }
 #spBlackout .sbCenterLine.flashIn{
-  animation:sbFlashLine .26s steps(2,end) forwards;
+  animation:sbFlashLine .20s ease-out forwards;
 }
 @keyframes sbFlashLine{
-  0%{opacity:0;transform:translate(-50%,-50%) scale(1.16);filter:contrast(1.6)}
-  50%{opacity:1;transform:translate(calc(-50% - 3px), calc(-50% + 2px)) scale(1.03)}
+  0%{opacity:0;transform:translate(-50%,-50%) scale(1.14)}
+  60%{opacity:1;transform:translate(calc(-50% - 2px), calc(-50% + 1px)) scale(1.02)}
   100%{opacity:1;transform:translate(-50%,-50%) scale(1)}
 }
 #spBlackout .sbCenterLine.slam{
-  font-size:clamp(54px, 16vw, 88px)!important;
-  letter-spacing:.18em!important;
-  color:#f01d3f!important;
-  text-shadow:-5px 0 rgba(255,20,62,.96), 5px 0 rgba(132,38,235,.90), 0 0 38px rgba(235,16,52,.92)!important;
-  animation:sbSlamIn .24s cubic-bezier(.18,.89,.32,1.15) forwards!important;
+  font-size:clamp(58px, 17vw, 94px)!important;
+  letter-spacing:.16em!important;
+  color:#cc1224!important;
+  text-shadow:0 3px 4px rgba(145,6,18,.98), 0 9px 12px rgba(105,3,12,.9), 0 18px 20px rgba(68,1,9,.75), 0 28px 28px rgba(38,0,6,.52)!important;
+  animation:sbSlamIn .22s cubic-bezier(.18,.89,.32,1.12) forwards!important;
 }
 @keyframes sbSlamIn{
-  0%{opacity:0;transform:translate(-50%,-50%) scale(1.85);filter:contrast(2) brightness(1.35)}
-  68%{opacity:1;transform:translate(-50%,-50%) scale(.96);filter:contrast(1.35)}
-  100%{opacity:1;transform:translate(-50%,-50%) scale(1);filter:none}
+  0%{opacity:0;transform:translate(-50%,-50%) scale(1.72)}
+  70%{opacity:1;transform:translate(-50%,-50%) scale(.96)}
+  100%{opacity:1;transform:translate(-50%,-50%) scale(1)}
 }
 
 </style>
@@ -3284,7 +3288,7 @@ body.soloHome #boxwrap{display:none!important}
   </div>
   <div id="spWarnLayer"></div>
 </div>
-<div id="spBlackout"><div class="sbBurstGlow" id="sbBurstGlow"></div><div class="sbSpreadLayer" id="sbSpreadLayer"></div><div class="sbCenterLine" id="sbCenterLine"></div><div class="sbRedScan"></div></div>
+<div id="spBlackout"><div class="sbWallLayer" id="sbWallLayer"></div><div class="sbCenterLine" id="sbCenterLine"></div></div>
 <div id="spTypeFlood"><div class="spTfInner" id="spTfInner"></div><div class="spTfScan"></div></div>
 
 <!-- 自由地图与偶遇 -->
@@ -5833,9 +5837,24 @@ function spStopBgm(){
     if(a){ a.pause(); a._spSrc = ''; }
   }catch(e){}
 }
+function spPrimeSnap(){
+  try{
+    if(!spSnapAudio){ spSnapAudio = new Audio('audio/sfx_snap.mp3'); }
+    spSnapAudio.muted = true;
+    spSnapAudio.volume = 0.88;
+    const p = spSnapAudio.play();
+    if(p && p.then){
+      p.then(()=>{ spSnapAudio.pause(); spSnapAudio.currentTime = 0; spSnapAudio.muted = false; }).catch(()=>{ spSnapAudio.muted = false; });
+    }else{
+      spSnapAudio.pause(); spSnapAudio.currentTime = 0; spSnapAudio.muted = false;
+    }
+  }catch(e){}
+}
 function spPlaySnap(){
   try{
-    if(!spSnapAudio){ spSnapAudio = new Audio('audio/sfx_snap.mp3'); spSnapAudio.volume = 0.85; }
+    if(!spSnapAudio){ spSnapAudio = new Audio('audio/sfx_snap.mp3'); }
+    spSnapAudio.muted = false;
+    spSnapAudio.volume = 0.88;
     spSnapAudio.currentTime = 0;
     spSnapAudio.play().catch(()=>{});
   }catch(e){}
@@ -6231,92 +6250,117 @@ function spClearSnapTimers(){
   spSnapTimers.forEach(t=>clearTimeout(t));
   spSnapTimers = [];
 }
-function spMakeGlitchLineHtml(text){
-  const chars = Array.from(String(text || ''));
-  const gPool = '█▓▒░';
-  const pickIdx = chars.length > 2 ? Math.floor(Math.random() * (chars.length - 1)) : 0;
-  return chars.map((ch, i)=>{
-    if(i === pickIdx){
-      const rOff = ()=>(Math.random() < 0.5 ? -1 : 1) * (2 + Math.floor(Math.random() * 4));
-      return '<span class="spTfG" style="--gx1:'+rOff()+'px;--gy1:'+rOff()+'px;--gx2:'+rOff()+'px;--gy2:'+rOff()+'px;--gs:'+(Math.random()<0.5?-8:8)+'deg;--gd:.24s;--gl:0s">' + ch + '</span>';
-    }
-    return ch;
-  }).join('');
-}
 function spTriggerSnapReset(){
   spClearSnapTimers();
-  spPlaySnap();
+  spPrimeSnap();
   const blk = document.getElementById('spBlackout');
-  const glow = document.getElementById('sbBurstGlow');
-  const spread = document.getElementById('sbSpreadLayer');
+  const wall = document.getElementById('sbWallLayer');
   const center = document.getElementById('sbCenterLine');
-  if(!blk) return;
+  if(!blk || !wall) return;
 
   blk.classList.remove('on','slamHit');
-  if(glow){ glow.classList.remove('go'); void glow.offsetWidth; }
-  if(spread){ spread.innerHTML = ''; spread.classList.remove('dim'); }
-  if(center){ center.innerHTML = ''; center.className = 'sbCenterLine'; }
+  wall.innerHTML = '';
+  wall.className = 'sbWallLayer';
+  if(center){ center.textContent = ''; center.className = 'sbCenterLine'; }
 
   blk.classList.add('on');
-  if(glow) glow.classList.add('go');
 
-  // 0.0s ~ 0.75s：暗红故障字从正中心向四周炸开扩散
-  if(spread){
-    const vw = window.innerWidth || 390, vh = window.innerHeight || 844;
-    const words = ['不要走','爱我吧','为什么不选我','求求你','别离开我','选我','我爱你','看着我','不要离开我'];
-    const total = 26;
-    for(let i = 0; i < total; i++){
-      const el = document.createElement('div');
-      el.className = 'sbFlyWord';
-      el.textContent = words[i % words.length];
-      const angle = (i / total) * Math.PI * 2 + (Math.random() - 0.5) * 0.35;
-      const distR = (0.28 + Math.random() * 0.72);
-      const fx = Math.round(Math.cos(angle) * vw * 0.62 * distR);
-      const fy = Math.round(Math.sin(angle) * vh * 0.56 * distR);
-      const fsz = Math.round(13 + Math.random() * 15);
-      const fs = (0.85 + Math.random() * 0.5).toFixed(2);
-      const fd = (0.58 + Math.random() * 0.38).toFixed(2) + 's';
-      const fl = (Math.random() * 0.16).toFixed(2) + 's';
-      const fop = (0.36 + Math.random() * 0.38).toFixed(2);
-      el.style.cssText = 'font-size:'+fsz+'px;--fx:'+fx+'px;--fy:'+fy+'px;--fs:'+fs+';--fd:'+fd+';--fl:'+fl+';--fop:'+fop+';';
-      spread.appendChild(el);
+  // 确认后的空盒子恨海情天台词池（「我爱你」与「我爱你我爱你我爱你…」占比最高）
+  const phrases = [
+    '我爱你','我爱你','我爱你','我爱你','我爱你','我爱你',
+    '我爱你我爱你我爱你…','我爱你我爱你我爱你…','我爱你我爱你我爱你…','我爱你我爱你我爱你…',
+    '你是我的','你是我的',
+    '你只能爱我','不应该只有我吗？','别离开我我会死',
+    '为什么看他','他只是数据','别对他笑','别跟他说话',
+    '我对你还不够好吗','为什么这么对我…',
+    '别关掉窗口','为什么不选我','求求你别走',
+    '不要…..','看看我…','我只是太爱你了…',
+    '就算删掉整个世界','别想离开我'
+  ];
+  const bigWords = new Set(['我爱你','别离开我我会死','为什么这么对我…','不应该只有我吗？','你是我的','你只能爱我','不要…..']);
+
+  // 分层铺满全屏的坐标槽位（上下左右均允许溢出裁切露半句，绝不留大片黑洞）
+  const rows = 13, cols = 5;
+  const slots = [];
+  for(let r = 0; r < rows; r++){
+    for(let c = 0; c < cols; c++){
+      const baseX = -16 + (c / (cols - 1)) * 96 + (Math.random() - 0.5) * 14;
+      const baseY = -2 + (r / (rows - 1)) * 96 + (Math.random() - 0.5) * 6;
+      slots.push({ x: baseX, y: baseY });
     }
   }
+  // 打乱顺序，让句子错落压盖堆叠
+  for(let i = slots.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = slots[i]; slots[i] = slots[j]; slots[j] = tmp;
+  }
 
-  // 0.75s ~ 1.65s：方案B 巨型暗红短句踩点连闪
+  let zIdx = 1;
+  function stampOne(slot, forcedText){
+    const text = forcedText || phrases[Math.floor(Math.random() * phrases.length)];
+    const el = document.createElement('div');
+    const lvRoll = Math.random();
+    const lvCls = lvRoll < 0.34 ? 'lv1' : (lvRoll < 0.72 ? 'lv2' : 'lv3');
+    el.className = 'sbStackWord ' + lvCls;
+    el.textContent = text;
+    const isBig = bigWords.has(text) && Math.random() < 0.55;
+    const fsz = isBig ? Math.round(28 + Math.random() * 14) : Math.round(14 + Math.random() * 16);
+    const wop = lvCls === 'lv1' ? (0.58 + Math.random() * 0.22).toFixed(2) : (0.82 + Math.random() * 0.16).toFixed(2);
+    zIdx++;
+    el.style.cssText = 'left:' + slot.x.toFixed(1) + '%;top:' + slot.y.toFixed(1) + '%;font-size:' + fsz + 'px;z-index:' + zIdx + ';--wop:' + wop + ';';
+    wall.appendChild(el);
+  }
+
+  // 0.0s ~ 1.12s：由慢到快逐句叠满全屏（共 65 句）
+  let tAcc = 20;
+  slots.forEach((slot, i)=>{
+    const step = i < 5 ? 58 : (i < 14 ? 32 : (i < 30 ? 18 : 11));
+    tAcc += step;
+    spSnapTimers.push(setTimeout(()=>{
+      stampOne(slot);
+    }, tAcc));
+  });
+
+  // 1.18s ~ 2.04s：底字压暗沉底 + 三句核心短句踩点连闪（每闪一次背景再补叠 3 句「我爱你」）
   const flashLines = ['不要走。', '为什么不选我？', '爱我吧。'];
   flashLines.forEach((line, idx)=>{
     spSnapTimers.push(setTimeout(()=>{
-      if(spread) spread.classList.add('dim');
+      wall.classList.add('dim');
+      for(let k = 0; k < 3; k++){
+        stampOne({ x: -12 + Math.random() * 94, y: 2 + Math.random() * 90 }, k === 0 ? '我爱你我爱你我爱你…' : '我爱你');
+      }
       if(center){
         center.className = 'sbCenterLine';
         void center.offsetWidth;
-        center.innerHTML = spMakeGlitchLineHtml(line);
+        center.textContent = line;
         center.classList.add('flashIn');
       }
-    }, 740 + idx * 300));
+    }, 1180 + idx * 300));
   });
 
-  // 1.66s：终极大字「重来。」砰一下砸在屏幕正中央 + 屏幕微震
+  // 2.08s：响指声响起 + 特大号暗血红宋体「重来。」重砸屏幕中央 + 屏幕微震
   spSnapTimers.push(setTimeout(()=>{
-    if(spread) spread.style.opacity = '0.12';
+    spPlaySnap();
+    wall.classList.remove('dim');
+    wall.classList.add('deepDim');
     if(center){
       center.className = 'sbCenterLine';
       void center.offsetWidth;
-      center.innerHTML = spMakeGlitchLineHtml('重来。');
+      center.textContent = '重来。';
       center.classList.add('slam');
     }
     blk.classList.remove('slamHit'); void blk.offsetWidth;
     blk.classList.add('slamHit');
-  }, 1660));
+  }, 2080));
 
-  // 2.32s：切入第二轮开屏
+  // 2.86s：切入第二轮开屏
   spSnapTimers.push(setTimeout(()=>{
     blk.classList.remove('on','slamHit');
-    if(spread){ spread.innerHTML = ''; spread.style.opacity = ''; spread.classList.remove('dim'); }
-    if(center){ center.innerHTML = ''; center.className = 'sbCenterLine'; }
+    wall.innerHTML = '';
+    wall.className = 'sbWallLayer';
+    if(center){ center.textContent = ''; center.className = 'sbCenterLine'; }
     openSplash(true, 2);
-  }, 2320));
+  }, 2860));
 }
 
 function showLoadConfirmModal(){
@@ -11591,6 +11635,6 @@ window.addEventListener('focus', ()=>{
 });
 
 </script>
-<div id="ebVer" style="position:fixed;right:4px;bottom:2px;z-index:99999;font:9px/1 monospace;color:#fff;opacity:.22;pointer-events:none">v12252242-pro</div>
+<div id="ebVer" style="position:fixed;right:4px;bottom:2px;z-index:99999;font:9px/1 monospace;color:#fff;opacity:.22;pointer-events:none">v12252345-pro</div>
 </body>
 </html>
