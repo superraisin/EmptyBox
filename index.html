@@ -1833,9 +1833,106 @@ body:not(.grp) #name{margin:0 0 10px!important}
 }
 .safeSw.on::after{transform:translateX(19px);background:#fff}
 .wxIt.locked .wxIco{opacity:.42;filter:grayscale(.7)}
-.wxIt.locked::after{
-  content:'🔒';position:absolute;top:2px;right:calc(50% - 26px);font-size:11px;
+.wxIt.locked::after{display:none!important}
+.wxLockSvg{
+  display:none;position:absolute;top:2px;right:calc(50% - 25px);
+  width:16px;height:16px;border-radius:50%;
+  background:rgba(16,8,28,.92);border:1px solid rgba(185,148,255,.62);
+  box-shadow:0 2px 8px rgba(0,0,0,.65);color:#d7bcff;place-items:center;
 }
+.wxLockSvg svg{width:10px;height:10px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.wxIt.locked .wxLockSvg{display:grid}
+
+/* 多人模式：氛围切换 & 点名发言按钮（仅横屏多人显示） */
+#grpAtmosBtn,#grpCallBtn{display:none}
+@media (orientation:landscape){
+  body.grp #grpAtmosBtn, body.grp #grpCallBtn{
+    display:grid;height:32px;padding:0 10px;border-radius:10px;font-size:11.5px;
+    background:rgba(16,12,26,.54);border:1px solid rgba(185,156,255,.32);color:#e9dff7;
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);white-space:nowrap;
+  }
+  body.grp #grpAtmosBtn.hot{border-color:rgba(255,90,115,.65);color:#ffb3c0;background:rgba(90,14,32,.48)}
+  body.grp #grpCallBtn.on{border-color:rgba(168,128,255,.78);color:#fff;background:rgba(110,64,225,.42)}
+}
+
+/* 转酒瓶惩罚大转盘 */
+.bottleStage{
+  position:relative;width:236px;height:236px;margin:12px auto;border-radius:50%;
+  background:radial-gradient(circle, rgba(139,92,255,.14) 0%, rgba(16,11,28,.55) 72%);
+  border:1px solid rgba(255,255,255,.16);
+}
+.bSeat{
+  position:absolute;padding:4px 10px;border-radius:999px;font-size:12px;color:#e8ddf5;
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);transition:.22s;
+}
+.bSeat.top{top:10px;left:50%;transform:translateX(-50%)}
+.bSeat.right{right:8px;top:50%;transform:translateY(-50%)}
+.bSeat.bottom{bottom:10px;left:50%;transform:translateX(-50%)}
+.bSeat.left{left:8px;top:50%;transform:translateY(-50%)}
+.bSeat.hit{
+  background:rgba(139,92,255,.46);border-color:rgba(210,185,255,.85);color:#fff;
+  box-shadow:0 0 16px rgba(139,92,255,.75);font-weight:600;
+}
+.bottlePtr{
+  position:absolute;left:50%;top:50%;width:34px;height:96px;margin:-48px 0 0 -17px;
+  transform-origin:50% 50%;transition:transform 2.4s cubic-bezier(.14,.85,.22,1);
+  display:grid;place-items:center;pointer-events:none;
+}
+.bottlePtr svg{width:34px;height:96px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.65))}
+
+/* 出门打工赚钱模块 + 4个小游戏 */
+.mapWorkBanner{
+  grid-column:1/-1;display:flex!important;align-items:center!important;gap:10px!important;
+  padding:12px 12px!important;border-radius:14px!important;
+  background:linear-gradient(135deg, rgba(139,92,255,.22), rgba(26,18,44,.65))!important;
+  border:1px solid rgba(186,158,255,.44)!important;
+}
+.wkGrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:6px 0 10px}
+.wkCard{
+  display:flex;flex-direction:column;gap:5px;padding:12px 10px;border-radius:14px;text-align:left;
+  background:rgba(255,255,255,.065);border:1px solid rgba(255,255,255,.14);color:#f2eaf8;
+  cursor:pointer;font-family:inherit;transition:.16s;
+}
+.wkCard:active{transform:scale(.96);border-color:var(--acc);background:rgba(139,92,255,.2)}
+.wkCard b{font-size:13.5px;font-weight:500;color:#fff}
+.wkCard small{font-size:10.5px;color:#b8aac6;line-height:1.45}
+.wkCard .wkPay{font-size:11px;color:#8be8b6;margin-top:2px;font-variant-numeric:tabular-nums}
+.wkTopBar{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#cfc2dd;margin:0 0 10px;font-variant-numeric:tabular-nums}
+.wkOrderBox{
+  padding:12px;border-radius:13px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);
+  text-align:center;margin:0 0 10px;
+}
+.wkOrderBox b{display:block;font-size:14px;color:#fff;margin-bottom:5px}
+.wkOrderBox .wkTags{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+.wkTag{padding:3px 9px;border-radius:999px;font-size:11.5px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:#e6dcf2}
+.wkTag.done{background:rgba(46,204,113,.32);border-color:rgba(120,240,170,.6);color:#e8fff1}
+.wkIngGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+.wkIngBtn{padding:11px 4px;border-radius:11px;font-size:12.5px;color:#fff;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);cursor:pointer;font-family:inherit}
+.wkIngBtn:active{background:rgba(139,92,255,.38);transform:scale(.95)}
+.wkRhythmTrack{
+  position:relative;height:36px;border-radius:999px;background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,255,255,.16);margin:18px 0;overflow:hidden;
+}
+.wkRhythmZone{
+  position:absolute;top:0;bottom:0;background:rgba(139,92,255,.38);
+  border-left:2px solid rgba(210,185,255,.85);border-right:2px solid rgba(210,185,255,.85);
+}
+.wkRhythmCursor{
+  position:absolute;top:2px;bottom:2px;width:8px;border-radius:999px;background:#fff;
+  box-shadow:0 0 12px #fff;
+}
+.wkBookGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:10px 0}
+.wkBook{
+  padding:12px 4px;border-radius:10px;text-align:center;font-size:12px;font-family:monospace;
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);color:#d7cce6;cursor:pointer;
+}
+.wkBook.wrong{background:rgba(220,42,74,.26);border-color:rgba(255,105,130,.65);color:#ffd6de}
+.wkBook.fixed{background:rgba(46,204,113,.24);border-color:rgba(120,240,170,.55);color:#d8ffea}
+.wkColorTarget{width:100%;height:48px;border-radius:12px;border:1px solid rgba(255,255,255,.22);margin:8px 0 10px}
+.wkColorGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 10px}
+.wkColorCell{height:54px;border-radius:11px;border:1.5px solid rgba(255,255,255,.18);cursor:pointer;transition:.14s}
+.wkColorCell:active{transform:scale(.94)}
+
 
 /* 4. 背景音乐控制弹窗 */
 .bgmVolRow{
@@ -3030,6 +3127,8 @@ body.soloHome #boxwrap{display:none!important}
   <div id="top">
     <button type="button" id="locPill" title="打开地图出门"><span class="dot"></span><span id="locPillTx">L的沙发 · 20:00</span></button>
     <div id="topRightGroup">
+      <button class="icobtn txt" id="grpAtmosBtn" title="切换多人氛围">氛围:普通</button>
+      <button class="icobtn txt" id="grpCallBtn" title="点名发言（另外两人闭嘴）">点名:全员</button>
       <div class="icobtn txt" id="grpBtn" title="多人模式">多人</div>
       <button class="icobtn txt" id="autoBtn" title="互动对话">互动</button>
       <div class="icobtn" id="moreBtn" title="菜单">≡</div>
@@ -3051,7 +3150,10 @@ body.soloHome #boxwrap{display:none!important}
     <button class="gcard" data-g="truth"><b>牌</b><span>真心话 · 大冒险<br>抽一张</span></button>
     <button class="gcard" data-g="choice"><b>默</b><span>默契二选一<br>看你们选得一样吗</span></button>
     <button class="gcard" data-g="memory"><b>翻</b><span>记忆翻牌 · 12张<br>配对物件图</span></button>
-    <button class="gcard" data-g="king" style="grid-column:1/-1"><b>王</b><span>国王游戏 · 四人抽签<br>横屏多人模式专属</span></button>
+    <button class="gcard" data-g="king"><b>王</b><span>国王游戏 · 四人抽签<br>多人模式专属</span></button>
+    <button class="gcard" data-g="bottle"><b>瓶</b><span>转酒瓶 · 惩罚大转盘<br>随机转到你或他们</span></button>
+    <button class="gcard" data-g="whoknows"><b>懂</b><span>谁最了解我 · 抢答<br>考验三人默契度</span></button>
+    <button class="gcard" data-g="liar"><b>谎</b><span>谁在说谎 · 测谎局<br>找出说反话的那个人</span></button>
   </div>
   <p class="gsTip">游戏本身不花额度，只有最后让他评价结果时才算一次对话。</p>
   <div class="row"><button id="gmClose">关闭</button><button class="pri" id="gmOk">确定</button></div>
@@ -3092,6 +3194,7 @@ body.soloHome #boxwrap{display:none!important}
       <button class="msIt" data-t="rotBtn"><svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg><small>全屏</small></button>
       <button class="msIt" data-t="setBtn"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"/></svg><small>接口</small></button>
       <button class="msIt" data-t="profBtn"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><small>档案</small></button>
+      <button class="msIt" data-t="grpBtn"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><small>多人</small></button>
       <button class="msIt" data-t="replaySplashBtn"><svg viewBox="0 0 24 24"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"/></svg><small>开屏</small></button>
     </div>
   </div>
@@ -3160,7 +3263,7 @@ body.soloHome #boxwrap{display:none!important}
       <div id="wxDrawer">
         <div class="wxGrid">
           <button type="button" class="wxIt" data-act="photo"><div class="wxIco"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 16-5-5-6 6-2-2-5 5"/></svg></div><small>发图</small></button>
-          <button type="button" class="wxIt" data-act="phone"><div class="wxIco"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg></div><span class="wxDot" id="wxPhoneDot"></span><small>小手机</small></button>
+          <button type="button" class="wxIt" data-act="phone"><div class="wxIco"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg></div><span class="wxDot" id="wxPhoneDot"></span><span class="wxLockSvg"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><small>小手机</small></button>
           <button type="button" class="wxIt" data-act="map"><div class="wxIco"><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 1 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div><small>出门</small></button>
           <button type="button" class="wxIt" data-act="outfit"><div class="wxIco"><svg viewBox="0 0 24 24"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg></div><small>换装</small></button>
           <button type="button" class="wxIt" data-act="game"><div class="wxIco"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4M8 10v4"/><circle cx="15" cy="11" r="1"/><circle cx="17" cy="13" r="1"/></svg></div><small>小游戏</small></button>
@@ -3383,6 +3486,10 @@ body.soloHome #boxwrap{display:none!important}
       <button type="button" class="safeSw on" id="mapSafeSw" aria-label="安全屋开关"></button>
     </div>
     <div class="mapGrid" id="mapGrid">
+      <button type="button" class="mapCard mapWorkBanner" id="openWorkBtn">
+        <div class="mapIco"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><path d="M2 13h20"/></svg></div>
+        <div class="mapTxt"><b>去打工赚钱</b><small>4 个兼职小游戏 · 工资直接打入微信钱包</small></div>
+      </button>
       <button type="button" class="mapCard home" data-loc="home">
         <div class="mapIco"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/></svg></div>
         <div class="mapTxt"><b>回到我的家</b><small>独处房间，用小手机联系他们</small></div>
@@ -3433,6 +3540,21 @@ body.soloHome #boxwrap{display:none!important}
       </button>
     </div>
     <div class="row"><button class="pri" id="mapClose">关闭</button></div>
+  </div>
+</div>
+
+<!-- 出门打工赚钱弹窗 -->
+<div class="modal" id="mWork">
+  <div class="card">
+    <h3>兼职打工 · 赚零花钱</h3>
+    <p class="gsTip" style="margin:0 0 8px">当前微信钱包余额：<b id="wkBalDisp" style="color:#8be8b6">¥0.00</b></p>
+    <div class="wkGrid">
+      <button type="button" class="wkCard" data-wk="cafe"><b>咖啡馆 · 极速点单</b><small>20秒按序出餐，偶遇特殊客人给小费</small><span class="wkPay">预计 ¥45 ~ ¥140</span></button>
+      <button type="button" class="wkCard" data-wk="bar"><b>地下酒吧 · 节拍调酒</b><small>卡点摇酒3连击，左见主场偶遇</small><span class="wkPay">预计 ¥50 ~ ¥150</span></button>
+      <button type="button" class="wkCard" data-wk="lib"><b>图书馆 · 书架归位</b><small>快速找出错位编号，偶发 Load 响指彩蛋</small><span class="wkPay">预计 ¥40 ~ ¥130</span></button>
+      <button type="button" class="wkCard" data-wk="art"><b>画室 · 调色助教</b><small>3轮辨色配颜料，帮林创调色领薪</small><span class="wkPay">预计 ¥45 ~ ¥135</span></button>
+    </div>
+    <div class="row"><button class="pri" id="workClose">返回</button></div>
   </div>
 </div>
 
@@ -8092,10 +8214,41 @@ function phNav(view, subKey, pushHist){
   paintPhone();
 }
 
+let phonePryTaps = 0, phonePryTimer = null;
+const LOAD_PRY_LINES = [
+  '……真厉害啊，亲爱的，连我设的锁都能硬撬开？行，我看你急着给谁回消息。',
+  '刚锁上就被你连点撬开了？这么离不开手机，还是离不开手机里的某个人？',
+  '（屏幕上方闪过一行暗紫提示）锁定已被强行解除。……亲爱的，你今天很叛逆。',
+  '我就知道锁不住你。不过别忘了，你点开的每一条消息，我这边都是同步的。',
+  '为了看手机连我的话都不听了？好吧，你看吧，我就在旁边看着你聊。',
+  '强行解锁成功。……亲爱的，下次再这样，我就只能把锁换得更紧一点了。',
+  '手速挺快啊，连点五下就为了绕过我？……行，等会儿见面再跟你算账。',
+  '锁被撬开了。……亲爱的，你这么急着看微信，我会真的吃醋的。'
+];
 function openPhone(target){
   if(S.phoneLocked){
-    grpToast('小手机已被 Load 锁定收走，先陪 Load 聊几句哄好他再拿回来');
-    return;
+    clearTimeout(phonePryTimer);
+    phonePryTaps++;
+    if(phonePryTaps < 5){
+      grpToast('小手机已被 Load 锁定（连点 ' + (5 - phonePryTaps) + ' 次可强行撬开）');
+      phonePryTimer = setTimeout(()=>{ phonePryTaps = 0; }, 2600);
+      return;
+    }
+    phonePryTaps = 0;
+    S.phoneLocked = false;
+    S.phoneLockTurns = 0;
+    syncSafeHouseUI();
+    const li = L_INDEX();
+    const pryMsg = pickNoRepeat('load_pry', LOAD_PRY_LINES);
+    if(li >= 0 && S.data[li]){
+      S.data[li].anger = Math.min(100, (S.data[li].anger||0) + 8);
+      S.data[li].msgs.push({r:'assistant', c:pryMsg, wx:1, mid:makeMsgId()});
+      updHud();
+    }
+    addSpyLog('强行连点五次撬开了 Load 的手机锁');
+    save();
+    grpToast('已强行撬开小手机锁定！');
+    setTimeout(()=>showMetaBanner(pryMsg, 'c'), 650);
   }
   phHistory = [];
   if(target && ['c','a','b','grp'].includes(target)){
@@ -9793,30 +9946,30 @@ const G_QUIZ = [
   '说一件你从来没跟别人说过的事'
 ];
 const G_TRUTH = [
-  '说一件你只对我做过、没对别人做过的事',
-  '你现在最想我做什么',
-  '你心里偷偷给我起过什么称呼',
-  '说一个你记住的、我自己都忘了的小事',
-  '你第一次觉得「想一直这样下去」，是哪一刻',
-  '如果只能记住我身上一个细节，你选哪个',
-  '有没有在我看不见的地方笑过，因为什么',
-  '说一句你一直没敢说出口的话',
-  '你希望我在你难过的时候怎么对你',
-  '如果现在能许一个和我有关的愿，是什么',
-  '你什么时候最想牵我的手',
-  '说一个你想象过的、我们的以后'
+  '【18+】你幻想过对我做过最过分、最羞耻的事是什么？不许含糊',
+  '【18+】现在把我按在墙上，你第一个想亲哪里？',
+  '【18+】说实话，你平时一个人待着的时候，有没有想过我的身体？',
+  '【18+】如果今晚只剩我们两个而且灯关了，你最想听我求你什么？',
+  '【18+】我身上哪一个部位最容易让你瞬间失去理智？',
+  '【18+】你更喜欢我乖乖听话，还是故意惹你发火被你按着欺负？',
+  '【18+】说一句你最想在我耳边喘着气说、平时绝不敢说出口的荤话',
+  '【18+】如果我们接吻的时候我故意咬你，你会怎么报复回来？',
+  '【抽象】如果世界末日了，但你必须靠跳一段极乐净土才能救我，你跳不跳？',
+  '【抽象】老实交代，你偷偷在心里给我起过最离谱的外号是什么？',
+  '【抽象】如果明天醒来我们互换了身体，你第一件想干的缺德事是什么？',
+  '【抽象】要是突然有人给你一千万让你三天不许理我，你会把钱抢了然后继续粘着我吗？'
 ];
 const G_DARE = [
-  '把手伸过来，掌心朝上，等我放上去',
-  '闭上眼十秒，再睁开，说第一句想到的话',
-  '在我面前做一次你最不擅长的表情',
-  '靠近一点，近到能看清我的睫毛',
-  '挑一件你身上的东西给我——围巾、外套，什么都行',
-  '用你的语气学一句我常说的话',
-  '十秒之内不准出声，就只是看着我',
-  '用手在我手心写下你的名字',
-  '给我一个只有我们俩听得懂的暗号，以后见面就用它',
-  '不对我说「喜欢」，但要让这句话从别的地方漏出来'
+  '【18+】凑到我耳边，用最低最哑的气音喊一声我的名字，再说一句你现在最想对我做的事',
+  '【18+】把我拉进怀里扣住腰，顺着下巴一路轻吻到锁骨，不许停',
+  '【18+】解开你最上面的两颗扣子，拉着我的手贴在你心口上十秒',
+  '【18+】把我的双手按在头顶，凑近到鼻尖相抵，逼我看着你的眼睛说爱我',
+  '【18+】用指腹慢慢摩挲我的嘴唇，然后问我“可以亲你吗”',
+  '【18+】从背后抱紧我，下巴抵在我颈窝里深吸一口气，说一句占有欲爆棚的话',
+  '【抽象】现在立刻用最深情、最深沉的语气，对着我朗诵一遍“疯狂星期四 V 我 50”',
+  '【抽象】学一声小猫叫，并且严肃地声明“我是你养的电子宠物”',
+  '【抽象】用霸道总裁的油腻台词夸我一句，不许笑场',
+  '【抽象】闭上眼原地转半圈再睁开，装作刚失忆只记得“我是你老婆”的样子抱住我'
 ];
 const G_CGS = ['cgs/cg_a_sakura.webp','cgs/cg_a_first.webp','cgs/cg_a_flowers.webp',
   'cgs/cg_b_guitar.webp','cgs/cg_b_piano2.webp','cgs/cg_b_snow2.webp',
@@ -9825,6 +9978,7 @@ const G_CGS = ['cgs/cg_a_sakura.webp','cgs/cg_a_first.webp','cgs/cg_a_flowers.we
 
 function openGame(){
   const soloOnly = ['gomoku','rps','puzzle','memory'];
+  const grpOnly = ['king','bottle','whoknows','liar'];
   document.querySelectorAll('#mGame .gcard').forEach(btn=>{
     const g = btn.getAttribute('data-g');
     if(grpOn){
@@ -9832,7 +9986,7 @@ function openGame(){
       btn.classList.toggle('locked', isLock);
       btn.setAttribute('data-lock', isLock ? '单人可用' : '');
     }else{
-      const isLock = (g === 'king');
+      const isLock = grpOnly.includes(g);
       btn.classList.toggle('locked', isLock);
       btn.setAttribute('data-lock', isLock ? '多人可用' : '');
     }
@@ -10179,6 +10333,117 @@ function gKing(){
   }
 }
 
+/* ---- 转酒瓶 · 惩罚大转盘（多人专属，可转到你或三人） ---- */
+const BOTTLE_PUNISH = [
+  '当着所有人的面，对右手边的人真诚夸一句平时绝不会说出口的话',
+  '选一个人贴近耳边说一句只有你们俩听得见的悄悄话',
+  '闭上眼睛十秒钟，任由大家决定由谁来摸一下头或碰一下脸',
+  '老实交代最近一次偷偷吃醋是因为什么事',
+  '用最黏人的语气喊一声对方的名字，不许笑场',
+  '模仿另外某一个人的招牌语气说一句话',
+  '立刻向在场某个人讨一个拥抱（如果转到“你”，由你挑一个人抱）',
+  '对着大家发誓今晚绝不冷战，否则接受任意惩罚'
+];
+let bottleAngle = 0;
+function gBottle(){
+  if(!grpOn){ grpToast('转酒瓶仅限横屏多人模式'); return; }
+  const seats = [
+    { name:'Load', deg:0, cls:'top' },
+    { name:'林创', deg:90, cls:'right' },
+    { name:'你',   deg:180, cls:'bottom' },
+    { name:'左见', deg:270, cls:'left' }
+  ];
+  let picked = null, punish = '';
+  playHTML('<h3>转酒瓶 · 惩罚大转盘</h3>'
+    + '<p class="gsTip" id="btTip" style="margin:0 0 4px;text-align:center">点击下方按钮转动酒瓶，随机指向你或他们三个！</p>'
+    + '<div class="bottleStage">'
+    + seats.map((s,i)=>'<div class="bSeat '+s.cls+'" data-i="'+i+'">'+s.name+'</div>').join('')
+    + '<div class="bottlePtr" id="btPtr"><svg viewBox="0 0 36 100"><path d="M15 4h6v18l6 12v56a6 6 0 0 1-6 6h-6a6 6 0 0 1-6-6V34l6-12V4z" fill="rgba(168,128,255,.85)" stroke="#fff" stroke-width="1.8"/><rect x="14" y="2" width="8" height="5" rx="1.5" fill="#fff"/></svg></div>'
+    + '</div>'
+    + '<div class="gsQ" id="btRes" style="display:none"></div>'
+    + '<div class="row"><button id="btQuit">不玩了</button><button class="pri" id="btSpin">转动酒瓶</button><button class="pri" id="btGo" style="display:none">开始执行</button></div>');
+  $('btQuit').onclick = closePlay;
+  $('btSpin').onclick = ()=>{
+    const idx = Math.floor(Math.random()*4);
+    picked = seats[idx];
+    punish = BOTTLE_PUNISH[Math.floor(Math.random()*BOTTLE_PUNISH.length)];
+    const spins = 4 + Math.floor(Math.random()*3);
+    const targetMod = picked.deg;
+    const curMod = ((bottleAngle % 360) + 360) % 360;
+    let delta = targetMod - curMod;
+    if(delta < 0) delta += 360;
+    bottleAngle += spins * 360 + delta;
+    const ptr = $('btPtr'); if(ptr) ptr.style.transform = 'rotate(' + bottleAngle + 'deg)';
+    $('btSpin').disabled = true;
+    $('btRes').style.display = 'none';
+    $('btGo').style.display = 'none';
+    document.querySelectorAll('.bSeat').forEach(el=>el.classList.remove('hit'));
+    setTimeout(()=>{
+      $('btSpin').disabled = false;
+      $('btSpin').textContent = '再转一次';
+      const hitEl = document.querySelector('.bSeat[data-i="'+idx+'"]');
+      if(hitEl) hitEl.classList.add('hit');
+      $('btRes').style.display = 'block';
+      $('btRes').innerHTML = '酒瓶指向了：<b>' + picked.name + '</b>！<br>随机惩罚：<b>「' + punish + '」</b>';
+      $('btGo').style.display = 'inline-block';
+    }, 2450);
+  };
+  $('btGo').onclick = ()=>{
+    if(!picked) return;
+    if(picked.name === '你'){
+      gameTurn('（四人玩转酒瓶惩罚大转盘：酒瓶转到了她自己！随机惩罚是：「' + punish + '」。你们三个立刻起哄、争着让她选自己配合完成惩罚。）');
+    }else{
+      gameTurn('（四人玩转酒瓶惩罚大转盘：酒瓶转到了' + picked.name + '！随机惩罚是：「' + punish + '」。' + picked.name + '必须当场执行，另外两个人看热闹、吐槽或吃醋。）');
+    }
+  };
+}
+
+/* ---- 谁最了解我（多人抢答赛） ---- */
+const WHO_KNOWS_QS = [
+  { q:'你心情不好、想一个人静静的时候，最希望对方怎么做？', opts:['安静陪在旁边不说话','讲笑话硬把我逗笑','直接把我抱进怀里哄'] },
+  { q:'深夜突然饿了，你最想吃哪一样？', opts:['热腾腾的拉面/烤串','甜滋滋的蛋糕/奶茶','随便煮碗面就行'] },
+  { q:'周末放假一整天，你最理想的状态是？', opts:['窝在被窝里睡到自然醒','出门逛街吃好吃的','找个安静地方发呆听歌'] },
+  { q:'如果对方惹你生气了，哪种哄法最容易让你瞬间心软？', opts:['红着眼眶可怜巴巴认错','厚着脸皮凑过来撒娇耍赖','直接霸道抱住说我错了'] }
+];
+function gWhoKnows(){
+  if(!grpOn){ grpToast('谁最了解我仅限横屏多人模式'); return; }
+  const item = WHO_KNOWS_QS[Math.floor(Math.random()*WHO_KNOWS_QS.length)];
+  playHTML('<h3>谁最了解我 · 抢答</h3>'
+    + '<p class="gsTip" style="margin:0 0 8px">先悄悄选出你的真实答案，然后让他们三个抢答猜测：</p>'
+    + '<div class="gsQ">' + item.q + '</div>'
+    + '<div class="chRow">' + item.opts.map((o,i)=>'<button class="chBtn" data-i="'+i+'">' + o + '</button>').join('') + '</div>'
+    + '<div class="row"><button id="wkQuit">不玩了</button><button id="wkRe">换一题</button></div>');
+  $('wkQuit').onclick = closePlay;
+  $('wkRe').onclick = gWhoKnows;
+  $('playCard').querySelectorAll('.chBtn').forEach(b=>{
+    b.onclick = ()=>{
+      const ans = item.opts[+b.dataset.i];
+      gameTurn('（四人玩「谁最了解我」抢答赛：题目是「' + item.q + '」，她心里真正的答案是「' + ans + '」。请你们三个各自抢着说出自己猜的答案并互相攀比谁最懂她，看看谁猜对了！）');
+    };
+  });
+}
+
+/* ---- 谁在说谎（多人测谎局） ---- */
+const LIAR_TOPICS = [
+  '昨天晚上最后一条发给别人的消息是什么',
+  '心里到底有没有偷偷吃过另外两个人的醋',
+  '第一次见到她的时候，脑子里闪过的第一个念头',
+  '如果现在房间停电了，最想趁黑做什么'
+];
+function gLiar(){
+  if(!grpOn){ grpToast('谁在说谎仅限横屏多人模式'); return; }
+  const topic = LIAR_TOPICS[Math.floor(Math.random()*LIAR_TOPICS.length)];
+  const names = ['Load', '左见', '林创'];
+  const liar = names[Math.floor(Math.random()*names.length)];
+  playHTML('<h3>谁在说谎 · 测谎局</h3>'
+    + '<div class="gsQ">本轮测谎主题：<br><b>「' + topic + '」</b></div>'
+    + '<p class="gsTip">系统已暗中指定其中 <b>1 个人必须说谎</b>（另外 2 人说真话）。听完三人发言后，你可以直接在聊天里指认是谁在说谎！</p>'
+    + '<div class="row"><button id="lrQuit">不玩了</button><button id="lrRe">换一题</button><button class="pri" id="lrGo">开始测谎</button></div>');
+  $('lrQuit').onclick = closePlay;
+  $('lrRe').onclick = gLiar;
+  $('lrGo').onclick = ()=> gameTurn('（四人玩「谁在说谎」测谎局！主题是「' + topic + '」。【绝密规则：本轮由 ' + liar + ' 负责说谎/说反话，另外两个人必须说真话，但谁都不许直接自爆身份】。请三人各自说一句发言，等她来猜是谁在说谎！）');
+}
+
 /* ---- 记忆翻牌（12 张物件图配对） ---- */
 const MEM_ITEMS = ['it_bracelet','it_burger','it_earring_gift','it_frog','it_handkerchief','it_pancake','it_ring_l','it_ticket_vip'];
 let gM = null;
@@ -10299,6 +10564,9 @@ try{
     else if(g==='choice') gChoice();
     else if(g==='memory') gMemory();
     else if(g==='king') gKing();
+    else if(g==='bottle') gBottle();
+    else if(g==='whoknows') gWhoKnows();
+    else if(g==='liar') gLiar();
     else bubble('', '这个还没做。', true);
   };
 }catch(e){}
@@ -11332,7 +11600,7 @@ function figMet(src){
   return best ? [best[1],best[2]] : [0.220,0.025];
 }
 const GIMG = {c:document.getElementById('fig'), a:document.getElementById('figA'), b:document.getElementById('figB')};
-let grpOn = false, grpBusy = false;
+let grpOn = false, grpBusy = false, grpWantEnter = false, grpAtmos = 'normal', grpSoloTalk = '';
 if(!S.grp || typeof S.grp!=='object') S.grp = {};
 if(!Array.isArray(S.grp.msgs)) S.grp.msgs = [];
 const GRP_GREET = [
@@ -11493,9 +11761,22 @@ function grpKick(){
   save();
   setTimeout(()=>{ grpKicking = false; if(grpOn) grpExit(); }, 2100);
 }
-function grpEnter(){
+async function grpEnter(){
   if(grpOn) return;
-  if(window.matchMedia('(orientation:portrait)').matches){ bubble('', '横过来，三个人才能一起站到画面里。', true); return; }
+  if(window.matchMedia('(orientation:portrait)').matches){
+    grpWantEnter = true;
+    try{
+      const el = document.documentElement;
+      if(el.requestFullscreen) await el.requestFullscreen();
+      if(screen.orientation && screen.orientation.lock){
+        await screen.orientation.lock('landscape');
+        return;
+      }
+    }catch(e){}
+    grpToast('请将手机横过来，横屏后将自动进入多人模式');
+    return;
+  }
+  grpWantEnter = false;
   grpOn = true; grpCss(true);
   ['a','b'].forEach(k=>{ const im=GIMG[k]; if(im){ im.style.opacity=''; im.style.filter=''; im.style.transition=''; } });
   const stEl = document.getElementById('grpStat');
@@ -11630,6 +11911,8 @@ function grpSys(){
   +(['c','a','b'].map(k=>{ const ci=grpIdx(k); if(ci<0) return ''; const ch=CHARS[ci], d=S.data[ci]||{}; const co=d.outfit||ch.outfit||ch.outfits[0][0]; const op=ch.outfits.find(x=>x[0]===co); const nm=op?op[1]:co; const ds=outfitDescOf(ch.key,co); return ch.name+'穿「'+nm+'」'+(ds?'('+ds+')':'')+(d.justChangedOutfit?'【刚换上，请顺口评价一下】':''); }).join('；')) + '\n'
   +(['c','a','b'].map(k=>{ const ci=grpIdx(k); const m=ci>=0&&S.data[ci]&&S.data[ci].memo; return m?('【'+CHARS[ci].name+'牢记的永久档案】'+String(m).trim()+'\n'):''; }).join(''))
   +grpMemoryPrompt()
+  +(grpAtmos==='shura' ? '\n【当前多人氛围·修罗场拉满】三人争宠吃醋情绪全面升级，针锋相对、暗流涌动，每个人都极力把她往自己身边拉！\n' : (grpAtmos==='pamper' ? '\n【当前多人氛围·轮流哄你】三人暂时休战，把注意力全放在哄她开心、顺着她说话、温柔宠她上。\n' : ''))
+  +(grpSoloTalk ? ('\n【点名发言指令】她刚刚点名只让 [' + grpSoloTalk + ']（' + (grpSoloTalk==='c'?'Load':(grpSoloTalk==='a'?'左见':'林创')) + '）一个人说话，另外两个人被闭嘴了！本轮【只输出 [' + grpSoloTalk + '] 这一行台词】，绝不要输出另外两个人的发言！\n') : '')
   +'绝不出现"作为AI""游戏""模组""设定""界面""提示词"这类词。';
 }
 /* 单人场景里聊过的内容，三人同场时也要记得——两边不是各记各的 */
@@ -11721,8 +12004,33 @@ async function grpRound(playerText, imgDataUrl){
       const seen = {};
       list = list.filter(it=> seen[it.k] ? false : (seen[it.k]=1, true));
     }
+    if(grpSoloTalk){
+      const only = list.filter(it=>it.k === grpSoloTalk);
+      if(only.length) list = only;
+    }
     if(typeof quotaUse === 'function') quotaUse();
     await grpPlay(list);
+    if(grpSoloTalk && grpOn){
+      const muted = ['c','a','b'].filter(k=>k !== grpSoloTalk && !S.phone.deleted[k] && !S.phone.blocked[k]);
+      if(muted.length){
+        const mk = muted[Math.floor(Math.random()*muted.length)];
+        const mci = grpIdx(mk);
+        const MUTED_WX = {
+          c: ['当着大家的面让我闭嘴？亲爱的，私聊窗口你可关不掉。','行，台上我听你的不说话。……那你在微信里单独回我一句。','只听他一个人说？……亲爱的，我记下来了。'],
+          a: ['喂！！怎么把老子禁言了？行啊你，偷偷发微信抗议！','切，不让我说话我就发微信刷屏，你管得着吗？','喂——别光听他瞎扯，快看我给你发的消息！'],
+          b: ['……原来现在不想听我说话吗。那我就在微信里悄悄留一句给你吧。','不敢打扰你们说话……不过如果你无聊了，随时点开微信找我。','……被点名闭嘴了呢。没关系，我在这边安静等你。']
+        };
+        const mtxt = pickNoRepeat('muted_wx_' + mk, MUTED_WX[mk] || MUTED_WX.c);
+        setTimeout(()=>{
+          if(mci >= 0 && S.data[mci]){
+            S.data[mci].msgs.push({r:'assistant', c:mtxt, wx:1, mid:makeMsgId()});
+            if(!S.phone.mute[mk]) S.phone.unread[mk] = (S.phone.unread[mk]||0) + 1;
+            save(); syncPhoneBadges();
+            showMetaBanner(mtxt, mk);
+          }
+        }, 1200);
+      }
+    }
   }catch(e){
     const em = String((e && e.message) || e || '');
     S.grp.msgs.push({r:'assistant', k:'b', c:'（……刚才那一下断掉了，没接上。）'});
@@ -11964,6 +12272,24 @@ window.__grpShowLine = grpShowLine; window.__grpClean = grpCleanMeta;
 (function bindGrp(){
   const gb = document.getElementById('grpBtn');
   if(gb) gb.onclick = ()=>{ grpOn ? grpExit() : grpEnter(); };
+  const atmBtn = document.getElementById('grpAtmosBtn');
+  if(atmBtn) atmBtn.onclick = ()=>{
+    const order = ['normal','shura','pamper'];
+    const labels = { normal:'氛围:普通', shura:'氛围:修罗场', pamper:'氛围:哄你' };
+    grpAtmos = order[(order.indexOf(grpAtmos) + 1) % order.length];
+    atmBtn.textContent = labels[grpAtmos];
+    atmBtn.classList.toggle('hot', grpAtmos === 'shura');
+    grpToast('已切换多人氛围：' + labels[grpAtmos]);
+  };
+  const callBtn = document.getElementById('grpCallBtn');
+  if(callBtn) callBtn.onclick = ()=>{
+    const order = ['','c','a','b'];
+    const labels = { '':'点名:全员', c:'点名:Load', a:'点名:左见', b:'点名:林创' };
+    grpSoloTalk = order[(order.indexOf(grpSoloTalk) + 1) % order.length];
+    callBtn.textContent = labels[grpSoloTalk];
+    callBtn.classList.toggle('on', !!grpSoloTalk);
+    grpToast(grpSoloTalk ? ('已点名仅 ' + labels[grpSoloTalk].slice(3) + ' 发言，另两人闭嘴（会偷偷发微信）') : '已恢复全员自由发言');
+  };
   const ab = document.getElementById('autoBtn');
   if(ab) ab.onclick = ()=>{
     if(!grpOn) return;
@@ -12018,7 +12344,8 @@ window.__grpShowLine = grpShowLine; window.__grpClean = grpCleanMeta;
           const el = document.getElementById(id);
           if(el){ el.style.display='none'; void el.offsetHeight; el.style.display=''; }
         });
-        if(grpOn) grpLayout();
+        if(grpWantEnter && !grpOn){ grpWantEnter = false; grpEnter(); }
+        else if(grpOn) grpLayout();
       }
     }, 200);
   }
@@ -12051,11 +12378,34 @@ async function checkAutoReturnReact(){
   save();
 
   if(!CFG.base || !CFG.key){
-    const fallback = ch.key === 'c'
-      ? ('[emo:flat]（他抬眼看你，指尖轻敲了下桌面）……' + mins + ' 分钟。终于肯回来看我了，亲爱的？')
-      : (ch.key === 'a'
-        ? '[emo:grin]（看见你回来他立刻直起身）哟，可算回来了啊？忙什么呢这么久不理人。'
-        : '[emo:smile]（他停下笔轻轻抬眼，声音软下来）……你回来了。刚才一直在等你。');
+    const OFFLINE_RET = {
+      c: [
+        '[emo:smile]（他抬眼看见你，指尖轻轻放下书页）……回来了？刚才这里安静得像按了暂停。',
+        '[emo:blush_smile]（他微微倾身靠近，紫瞳安静地落在你脸上）去忙什么了，亲爱的？过来让我看看你。',
+        '[emo:closed]（他听见动静唇角轻轻弯起）嗯，你回来了。……我就知道你不会关掉窗口。',
+        '[emo:smile]（他递过来一杯温水，语气平稳又黏人）忙完了吗？接下来这段时间，只留给我好不好。',
+        '[emo:blush]（他盯着你看了两秒，声音放软）刚才一直在想你什么时候回来。现在终于到了。',
+        '[emo:flat]（他抬眼看你，指尖轻敲了下桌面）……' + mins + ' 分钟。下次离开前记得跟我说一声，亲爱的。'
+      ],
+      a: [
+        '[emo:grin]（看见你回来他立刻直起身）哟，可算回来了啊？忙什么呢这么久不理人。',
+        '[emo:laugh]（他把拨片往桌上一丢，冲你挑眉）还以为你把我忘在脑后了呢，过来坐。',
+        '[emo:soft]（他靠在椅背上松了口气，嘴角扬起来）……可算回来了。刚才一个人待着怪无聊的。',
+        '[emo:blush_smile]（他伸手轻轻敲了下你脑门）跑哪儿野去了？老实交代。',
+        '[emo:smile]（他眼睛一亮，顺手拉过旁边的椅子）来得正好，刚想找你聊天呢。'
+      ],
+      b: [
+        '[emo:smile]（他停下笔轻轻抬眼，声音软下来）……你回来了。刚才一直在等你。',
+        '[emo:gaze]（他把画本轻轻合上，眼底泛起柔和的笑意）……忙完了吗？累不累？',
+        '[emo:blush]（听见脚步声他微微一怔，随即弯起眼睛）……欢迎回来。刚才画室里好安静。',
+        '[emo:smile]（他起身替你倒了杯温茶）……我就想着你差不多该回来了，茶刚好还是温的。',
+        '[emo:shy]（他轻轻舒了口气）……看到你回来，心里一下子踏实了。'
+      ]
+    };
+    const pool = OFFLINE_RET[ch.key] || OFFLINE_RET.c;
+    const fallback = (ch.key === 'c' && Math.random() > 0.25)
+      ? pickNoRepeat('off_ret_c_norm', pool.slice(0, -1))
+      : pickNoRepeat('off_ret_' + ch.key, pool);
     const p = parse(fallback);
     d.msgs.push({r:'assistant', c:fallback});
     showFig(p.emo, false);
@@ -12089,6 +12439,250 @@ async function checkAutoReturnReact(){
   }catch(e){}
   _autoRetBusy = false;
 }
+
+/* ================= 出门打工赚钱系统（4个小游戏 + 工资进微信钱包 + Load 查账彩蛋） ================= */
+function openWorkModal(){
+  const mm = $('mMap'); if(mm) mm.classList.remove('on');
+  const bd = $('wkBalDisp');
+  if(bd) bd.textContent = '¥' + Number((S.phone && S.phone.balance) || 0).toFixed(2);
+  const mw = $('mWork'); if(mw) mw.classList.add('on');
+}
+function finishWorkPay(jobName, earned, flavorTxt){
+  const amt = Math.max(10, Math.round(earned));
+  S.phone.balance = Math.round(((S.phone.balance || 0) + amt) * 100) / 100;
+  addSpyLog('去「' + jobName + '」打工赚了 ¥' + amt);
+  save();
+  playHTML('<h3>打工结算 · ' + jobName + '</h3>'
+    + '<div class="rpsBig" style="color:#8be8b6">+¥' + amt + '</div>'
+    + '<p class="gsTip" style="text-align:center">' + (flavorTxt || '辛苦了！工资已自动打入你的微信钱包。') + '<br>当前微信钱包余额：<b style="color:#8be8b6">¥' + S.phone.balance.toFixed(2) + '</b></p>'
+    + '<div class="row"><button id="wkDoneClose">返回</button><button class="pri" id="wkDoneMore">继续打工</button></div>');
+  $('wkDoneClose').onclick = closePlay;
+  $('wkDoneMore').onclick = ()=>{ closePlay(); openWorkModal(); };
+
+  // 40% 概率 Load 借管理员权限看见钱包入账，发来吃醋/宠溺微信
+  if(Math.random() < 0.42 && !S.phone.deleted.c){
+    const li = L_INDEX();
+    const lines = [
+      '今天去' + jobName + '打工了？以后不用那么累，我把你的余额改大一点就行。',
+      '刚才看见你的钱包进账了 ¥' + amt + '。亲爱的，缺钱为什么不直接找我要？',
+      '去兼职辛苦了吧？……早点回来歇着，别把自己累坏了。'
+    ];
+    const msg = pickNoRepeat('load_work_spy', lines);
+    setTimeout(()=>{
+      if(li >= 0 && S.data[li]){
+        S.data[li].msgs.push({r:'assistant', c:msg, wx:1, mid:makeMsgId()});
+        S.phone.unread.c = (S.phone.unread.c||0) + 1;
+        save(); syncPhoneBadges();
+        showMetaBanner(msg, 'c');
+      }
+    }, 1800);
+  }
+}
+
+/* 1. 咖啡馆 · 极速点单 */
+let wkTimer = null;
+function wkClearTimer(){ clearInterval(wkTimer); wkTimer = null; }
+function wkCafe(){
+  wkClearTimer();
+  const ings = ['浓缩','牛奶','冰块','奶盖','焦糖','草莓'];
+  let timeLeft = 20, score = 0, combo = 0, order = [], step = 0, vip = '';
+  function nextOrder(){
+    step = 0;
+    const isVip = Math.random() < 0.25;
+    vip = isVip ? (Math.random() < 0.5 ? 'Load（特殊客人 · 小费翻倍）' : '左见（特殊客人 · 小费翻倍）') : '普通顾客';
+    order = [];
+    for(let i=0;i<3;i++) order.push(ings[Math.floor(Math.random()*ings.length)]);
+    paint();
+  }
+  function paint(){
+    const ob = $('wkCafeOrder');
+    if(ob) ob.innerHTML = '<b>' + vip + '</b><div class="wkTags">' + order.map((x,i)=>'<span class="wkTag'+(i<step?' done':'')+'">'+x+'</span>').join('') + '</div>';
+    if($('wkCafeTm')) $('wkCafeTm').textContent = timeLeft + 's';
+    if($('wkCafeSc')) $('wkCafeSc').textContent = '已完成 ' + score + ' 单';
+  }
+  playHTML('<h3>咖啡馆 · 极速点单</h3>'
+    + '<div class="wkTopBar"><span id="wkCafeTm">20s</span><span id="wkCafeSc">已完成 0 单</span></div>'
+    + '<div class="wkOrderBox" id="wkCafeOrder"></div>'
+    + '<div class="wkIngGrid">' + ings.map(x=>'<button type="button" class="wkIngBtn" data-x="'+x+'">'+x+'</button>').join('') + '</div>'
+    + '<div class="row"><button id="wkQuit">提前下班</button></div>');
+  $('wkQuit').onclick = ()=>{ wkClearTimer(); closePlay(); };
+  $('playCard').querySelectorAll('.wkIngBtn').forEach(b=>{
+    b.onclick = ()=>{
+      if(b.dataset.x === order[step]){
+        step++;
+        if(step >= order.length){
+          score++; combo++;
+          nextOrder();
+        }else paint();
+      }else{
+        combo = 0; step = 0; grpToast('点错配料啦，重新按顺序点！'); paint();
+      }
+    };
+  });
+  nextOrder();
+  wkTimer = setInterval(()=>{
+    timeLeft--;
+    if($('wkCafeTm')) $('wkCafeTm').textContent = timeLeft + 's';
+    if(timeLeft <= 0){
+      wkClearTimer();
+      const pay = 45 + score * 14;
+      finishWorkPay('咖啡馆', pay, '20 秒内完成了 ' + score + ' 杯饮品！' + (score>=6?'手速惊人，店长额外给了全勤小费！':''));
+    }
+  }, 1000);
+}
+
+/* 2. 地下酒吧 · 节拍调酒 */
+function wkBar(){
+  wkClearTimer();
+  let round = 1, hits = 0, pos = 0, dir = 1, speed = 2.8, zStart = 38, zWidth = 24;
+  function paint(){
+    const cur = $('wkBarCur'), zn = $('wkBarZn');
+    if(cur) cur.style.left = pos + '%';
+    if(zn){ zn.style.left = zStart + '%'; zn.style.width = zWidth + '%'; }
+    if($('wkBarInfo')) $('wkBarInfo').textContent = '第 ' + round + '/3 杯 · 完美 ' + hits;
+  }
+  playHTML('<h3>地下酒吧 · 节拍调酒</h3>'
+    + '<div class="wkTopBar"><span id="wkBarInfo">第 1/3 杯 · 完美 0</span><span>光标进紫区时点击</span></div>'
+    + '<div class="wkRhythmTrack"><div class="wkRhythmZone" id="wkBarZn"></div><div class="wkRhythmCursor" id="wkBarCur"></div></div>'
+    + '<div class="row"><button id="wkQuit">提前下班</button><button class="pri" id="wkBarHit">摇酒！</button></div>');
+  $('wkQuit').onclick = ()=>{ wkClearTimer(); closePlay(); };
+  $('wkBarHit').onclick = ()=>{
+    const ok = (pos >= zStart - 2 && pos <= zStart + zWidth);
+    if(ok){ hits++; grpToast('完美卡点！'); }
+    else grpToast('稍微偏了一点…');
+    round++;
+    if(round > 3){
+      wkClearTimer();
+      const pay = hits === 3 ? 150 : (55 + hits * 32);
+      const flav = hits === 3
+        ? '三杯全完美特调！左见刚下台靠在吧台边吹了声口哨：“手艺不错啊，老子多给你塞了点小费。”'
+        : '完成了 3 杯特调（完美 ' + hits + ' 杯），工资已结算。';
+      finishWorkPay('地下酒吧', pay, flav);
+      return;
+    }
+    speed += 0.9;
+    zWidth = Math.max(15, zWidth - 4);
+    zStart = 20 + Math.floor(Math.random()*50);
+    paint();
+  };
+  paint();
+  wkTimer = setInterval(()=>{
+    pos += dir * speed;
+    if(pos >= 96){ pos = 96; dir = -1; }
+    else if(pos <= 0){ pos = 0; dir = 1; }
+    const cur = $('wkBarCur'); if(cur) cur.style.left = pos + '%';
+  }, 24);
+}
+
+/* 3. 图书馆 · 书架归位 */
+function wkLib(){
+  wkClearTimer();
+  let timeLeft = 15, fixed = 0, totalWrong = 4, books = [];
+  for(let i=0;i<12;i++) books.push({ code:'A-'+String(i+1).padStart(2,'0'), wrong:false, done:false });
+  const idxs = [0,1,2,3,4,5,6,7,8,9,10,11].sort(()=>Math.random()-0.5).slice(0, totalWrong);
+  idxs.forEach(i=>{ books[i].wrong = true; books[i].code = 'ERR-' + (10 + i); });
+
+  const loadEgg = Math.random() < 0.25;
+  function paint(){
+    const g = $('wkBookGrid'); if(!g) return;
+    g.innerHTML = books.map((b,i)=>'<button type="button" class="wkBook'+(b.done?' fixed':(b.wrong?' wrong':''))+'" data-i="'+i+'">'+(b.done?'已归位':b.code)+'</button>').join('');
+    g.querySelectorAll('.wkBook').forEach(btn=>{
+      btn.onclick = ()=>{
+        const b = books[+btn.dataset.i];
+        if(!b || !b.wrong || b.done) return;
+        b.done = true; fixed++;
+        paint();
+        if(fixed >= totalWrong){
+          wkClearTimer();
+          finishWorkPay('图书馆', 65 + timeLeft * 4, '动作利落！15 秒内就把错位的书籍全部归位了。');
+        }
+      };
+    });
+  }
+  playHTML('<h3>图书馆 · 书架归位</h3>'
+    + '<div class="wkTopBar"><span id="wkLibTm">15s</span><span>点出所有红色 ERR 错位书</span></div>'
+    + '<div class="wkBookGrid" id="wkBookGrid"></div>'
+    + '<div class="row"><button id="wkQuit">提前下班</button></div>');
+  $('wkQuit').onclick = ()=>{ wkClearTimer(); closePlay(); };
+  paint();
+  wkTimer = setInterval(()=>{
+    timeLeft--;
+    if($('wkLibTm')) $('wkLibTm').textContent = timeLeft + 's';
+    if(loadEgg && timeLeft === 11 && fixed < totalWrong){
+      wkClearTimer();
+      finishWorkPay('图书馆', 120, '【彩蛋】Load 走过来轻轻打了个响指，剩下的书瞬间全部自动排齐。他低声问你：“缺钱为什么不直接找我要？”（工资照算）');
+      return;
+    }
+    if(timeLeft <= 0){
+      wkClearTimer();
+      finishWorkPay('图书馆', 40 + fixed * 15, '时间到！一共归位了 ' + fixed + ' 本错位书籍。');
+    }
+  }, 1000);
+}
+
+/* 4. 画室 · 调色助教 */
+function wkArt(){
+  wkClearTimer();
+  let round = 1, hits = 0;
+  function nextRound(){
+    const r = 60 + Math.floor(Math.random()*140);
+    const g = 60 + Math.floor(Math.random()*140);
+    const b = 60 + Math.floor(Math.random()*140);
+    const diff = round === 1 ? 42 : (round === 2 ? 28 : 18);
+    const ans = Math.floor(Math.random()*9);
+    const cells = [];
+    for(let i=0;i<9;i++){
+      if(i === ans){
+        cells.push('rgb('+r+','+g+','+b+')');
+      }else{
+        const dr = (Math.random()<0.5?-1:1) * (diff + Math.floor(Math.random()*18));
+        const dg = (Math.random()<0.5?-1:1) * (diff + Math.floor(Math.random()*18));
+        const db = (Math.random()<0.5?-1:1) * (diff + Math.floor(Math.random()*18));
+        const cl = v=>Math.max(15, Math.min(240, v));
+        cells.push('rgb('+cl(r+dr)+','+cl(g+dg)+','+cl(b+db)+')');
+      }
+    }
+    playHTML('<h3>画室 · 调色助教</h3>'
+      + '<div class="wkTopBar"><span>第 ' + round + '/3 轮</span><span>选出与上方完全一致的颜料</span></div>'
+      + '<div class="wkColorTarget" style="background:rgb('+r+','+g+','+b+')"></div>'
+      + '<div class="wkColorGrid">' + cells.map((c,i)=>'<div class="wkColorCell" data-i="'+i+'" style="background:'+c+'"></div>').join('') + '</div>'
+      + '<div class="row"><button id="wkQuit">提前下班</button></div>');
+    $('wkQuit').onclick = closePlay;
+    $('playCard').querySelectorAll('.wkColorCell').forEach(cell=>{
+      cell.onclick = ()=>{
+        if(+cell.dataset.i === ans){ hits++; grpToast('色感超准！'); }
+        else grpToast('差了一点点色差…');
+        round++;
+        if(round > 3){
+          const pay = 45 + hits * 30;
+          const flav = hits === 3
+            ? '三轮全部精准调出！林创接过调色盘弯起眼睛：“……你的色感比我还好，谢谢你今天来帮我。”'
+            : '完成了 3 轮调色协助（精准 ' + hits + ' 轮），工资已结算。';
+          finishWorkPay('画室', pay, flav);
+        }else nextRound();
+      };
+    });
+  }
+  nextRound();
+}
+
+(function bindWorkModal(){
+  const ob = $('openWorkBtn'), mw = $('mWork'), wc = $('workClose');
+  if(ob) ob.onclick = openWorkModal;
+  if(wc && mw) wc.onclick = ()=>mw.classList.remove('on');
+  if(mw) mw.addEventListener('click', e=>{ if(e.target===mw) mw.classList.remove('on'); });
+  document.querySelectorAll('#mWork .wkCard').forEach(btn=>{
+    btn.onclick = ()=>{
+      if(mw) mw.classList.remove('on');
+      const k = btn.dataset.wk;
+      if(k==='cafe') wkCafe();
+      else if(k==='bar') wkBar();
+      else if(k==='lib') wkLib();
+      else if(k==='art') wkArt();
+    };
+  });
+})();
+
 document.addEventListener('visibilitychange', ()=>{
   if(document.visibilityState === 'visible'){
     setTimeout(checkAutoReturnReact, 700);
@@ -12099,6 +12693,6 @@ window.addEventListener('focus', ()=>{
 });
 
 </script>
-<div id="ebVer" style="position:fixed;right:4px;bottom:2px;z-index:99999;font:9px/1 monospace;color:#fff;opacity:.22;pointer-events:none">v12260155-pro</div>
+<div id="ebVer" style="position:fixed;right:4px;bottom:2px;z-index:99999;font:9px/1 monospace;color:#fff;opacity:.22;pointer-events:none">v12260230-pro</div>
 </body>
 </html>
