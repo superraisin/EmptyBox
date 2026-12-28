@@ -3978,6 +3978,196 @@ body.grp #hud{display:flex!important}
 }
 .apiActRow button:active{background:rgba(168,132,255,.35)}
 
+
+/* V22: 酒馆式模型选择弹窗 + 输入框快捷选择按钮 */
+.mdlRow{display:flex;gap:6px;align-items:center}
+.mdlRow input{flex:1;min-width:0}
+.mdlPickBtn{
+  flex:0 0 auto;height:36px;padding:0 11px;border-radius:11px;font-size:12px;cursor:pointer;font-family:inherit;
+  background:rgba(168,132,255,.28)!important;border:1px solid rgba(228,214,255,.42)!important;color:#fff!important;
+  white-space:nowrap;
+}
+.mdlPickBtn:active{transform:scale(.95)}
+#mModelPick{z-index:92}
+#mpSearch{
+  width:100%;padding:9px 12px;border-radius:11px;font-size:13px;color:#fff;margin-bottom:10px;
+  background:rgba(232,220,255,.12);border:1px solid rgba(228,214,255,.26);outline:none;font-family:inherit;
+}
+#mpList{
+  max-height:52vh;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:6px;
+}
+.mpItem{
+  width:100%;text-align:left;padding:10px 12px;border-radius:11px;font-size:12.5px;color:#f6f1ff;
+  background:rgba(226,212,255,.11);border:1px solid rgba(232,220,255,.20);cursor:pointer;font-family:inherit;
+  word-break:break-all;transition:.14s;
+}
+.mpItem.on{
+  background:linear-gradient(135deg, rgba(168,132,255,.46), rgba(114,82,214,.62));
+  border-color:rgba(228,214,255,.55);font-weight:600;
+}
+.mpItem:active{transform:scale(.98)}
+
+
+/* ==========================================================================
+   V23 精修：方向三「冷银冰雾玻璃」（去紫极透、金属银细边、极简底栏）+ 真搜索栏 + 豆包呆萌聊天
+   ========================================================================== */
+.card, .msCard, .peekCard, #pickWho .pwCard{
+  background:linear-gradient(155deg, rgba(226,236,248,.11) 0%, rgba(16,20,30,.42) 100%)!important;
+  border:1px solid rgba(228,238,252,.22)!important;
+  box-shadow:0 24px 58px rgba(0,0,0,.46), inset 0 1px 0 rgba(255,255,255,.32), inset 0 0 24px rgba(220,235,255,.04)!important;
+  backdrop-filter:blur(28px) saturate(135%)!important;
+  -webkit-backdrop-filter:blur(28px) saturate(135%)!important;
+}
+.modal{
+  background:rgba(6,9,16,.38)!important;
+  backdrop-filter:blur(10px)!important;-webkit-backdrop-filter:blur(10px)!important;
+}
+#locPill, #moreBtn, #hud, #hudFoldBtn, #duoExitBtn{
+  background:linear-gradient(145deg, rgba(228,238,250,.11), rgba(18,24,36,.32))!important;
+  border:1px solid rgba(228,238,252,.22)!important;
+  box-shadow:0 8px 24px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.28)!important;
+  backdrop-filter:blur(20px) saturate(135%)!important;-webkit-backdrop-filter:blur(20px) saturate(135%)!important;
+  color:#f2f6fc!important;
+}
+#inrow{
+  margin-top:6px!important;
+  padding:2px 6px 2px 14px!important;
+  border-radius:999px!important;
+  background:linear-gradient(145deg, rgba(230,240,252,.10), rgba(16,20,30,.34))!important;
+  border:1px solid rgba(228,238,252,.22)!important;
+  box-shadow:0 6px 20px rgba(0,0,0,.24), inset 0 1px 0 rgba(255,255,255,.26)!important;
+  backdrop-filter:blur(22px) saturate(135%)!important;-webkit-backdrop-filter:blur(22px) saturate(135%)!important;
+  min-height:38px!important;
+}
+#inp{
+  padding:5px 4px!important;min-height:30px!important;font-size:13.5px!important;color:#f5f8fd!important;
+}
+#inp::placeholder{color:rgba(222,232,246,.48)!important}
+#imgBtn, #send{
+  width:30px!important;height:30px!important;border-radius:50%!important;
+  background:transparent!important;border:none!important;box-shadow:none!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  color:rgba(240,246,255,.88)!important;
+}
+#imgBtn:active, #send:active{
+  background:rgba(255,255,255,.14)!important;transform:scale(.9);
+}
+#imgBtn.open{
+  background:rgba(235,244,255,.22)!important;color:#fff!important;
+}
+#wxDrawer{
+  background:linear-gradient(155deg, rgba(226,236,248,.12), rgba(14,18,28,.48))!important;
+  border:1px solid rgba(228,238,252,.20)!important;
+  box-shadow:0 16px 38px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.24)!important;
+}
+.wxIco{
+  background:rgba(232,242,255,.09)!important;
+  border:1px solid rgba(228,238,252,.18)!important;
+  color:#eef4fc!important;
+}
+.row button, .peekBtns button, .msIt, .gcard, .apiPreBtn, .memoTab, .memoSecTab, .memoIoGrid button,
+.soloBtns button, .mapCard, .chBtn, .kPickBtn, .rpsBtn, .logMemoBtn, .segBtn, .grpCtrlBtn, .apiActRow button, .mpItem{
+  background:rgba(232,242,255,.08)!important;
+  border:1px solid rgba(228,238,252,.18)!important;
+  color:#f2f6fc!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18)!important;
+}
+.row button.pri, .peekBtns button.pri, .soloBtns button.pri, .memoTab.on, .memoSecTab.on, .kPickBtn.on, .segBtn.on, .grpCtrlBtn.on, .mpItem.on, .mdlPickBtn{
+  background:linear-gradient(135deg, rgba(235,244,255,.24), rgba(190,210,235,.14))!important;
+  border:1px solid rgba(240,248,255,.46)!important;
+  color:#ffffff!important;
+  box-shadow:0 4px 16px rgba(180,210,245,.20), inset 0 1px 0 rgba(255,255,255,.38)!important;
+}
+.fld input, .fld select, #memoArea, #memoDailyArea, .logEdit, #mpSearch{
+  background:rgba(232,242,255,.07)!important;
+  border:1px solid rgba(228,238,252,.18)!important;
+  color:#f5f8fd!important;
+}
+.fld input:focus, .fld select:focus, #mpSearch:focus{
+  background:rgba(235,245,255,.12)!important;
+  border-color:rgba(235,245,255,.42)!important;
+}
+.safeRow, .segRow, .favDetails{
+  background:rgba(230,240,252,.06)!important;
+  border:1px solid rgba(228,238,252,.16)!important;
+}
+.safeSw.on{
+  background:linear-gradient(135deg, rgba(215,232,252,.78), rgba(155,188,226,.78))!important;
+  border-color:rgba(245,250,255,.72)!important;
+}
+#grpToast{
+  background:linear-gradient(145deg, rgba(226,236,248,.18), rgba(16,22,34,.66))!important;
+  border:1px solid rgba(228,238,252,.28)!important;
+}
+#regenBtn{
+  background:rgba(230,240,252,.09)!important;
+  border:1px solid rgba(228,238,252,.18)!important;
+  color:#eef4fc!important;
+}
+
+/* 淘宝/饿了么/拼多多：真实搜索栏 + 底部轻量换一批 */
+.appSearchForm{
+  display:flex;align-items:center;gap:6px;margin-bottom:9px;
+  height:34px;padding:0 4px 0 12px;border-radius:999px;background:#fff;
+  border:1.5px solid #ff6a2b;box-shadow:0 3px 10px rgba(96,154,218,.1);
+}
+.appSearchForm.elm{border-color:#1c9eff}
+.appSearchForm.pdd{border-color:#e01d35}
+.appSearchInp{
+  flex:1;min-width:0;border:none;outline:none;background:transparent;
+  font-size:12px;color:#1e3148;font-family:inherit;
+}
+.appSearchInp::placeholder{color:#8aa2bc}
+.appSearchGo{
+  height:26px;padding:0 12px;border-radius:999px;border:none;font-size:11px;font-weight:600;
+  color:#fff;cursor:pointer;font-family:inherit;white-space:nowrap;
+  background:linear-gradient(135deg,#ff7d38,#ff4a18);
+}
+.appSearchForm.elm .appSearchGo{background:linear-gradient(135deg,#32adff,#0082f0)}
+.appSearchForm.pdd .appSearchGo{background:linear-gradient(135deg,#ff4d5f,#e01d35)}
+.appBalBar{
+  display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#6582a2;
+  margin:-3px 4px 8px;
+}
+.appBottomRef{
+  width:100%;margin-top:10px;padding:8px;border-radius:12px;border:1px dashed rgba(146,188,232,.6);
+  background:rgba(255,255,255,.72);color:#4a79ad;font-size:11.5px;cursor:pointer;font-family:inherit;
+}
+.appBottomRef:active{background:#e8f4ff}
+
+/* 豆包呆萌一问一答界面 */
+.dbWrap{display:flex;flex-direction:column;height:100%;margin:-12px;background:#f4f9ff}
+.dbList{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px}
+.dbRow{display:flex;gap:8px;margin-bottom:12px;align-items:flex-start}
+.dbRow.me{flex-direction:row-reverse}
+.dbAv{
+  width:34px;height:34px;border-radius:50%;flex:0 0 34px;display:grid;place-items:center;
+  background:linear-gradient(135deg,#7ac0ff,#a8d8ff);color:#fff;font-size:15px;font-weight:700;
+  box-shadow:0 3px 10px rgba(108,176,245,.32);border:1.5px solid #fff;
+}
+.dbRow.me .dbAv{background:#fff;overflow:hidden}
+.dbRow.me .dbAv img{width:100%;height:100%;object-fit:cover}
+.dbBub{
+  max-width:76%;padding:9px 12px;border-radius:16px;font-size:12.8px;line-height:1.58;
+  background:#fff;color:#1f334a;border:1px solid rgba(168,206,244,.58);
+  box-shadow:0 3px 10px rgba(96,154,218,.12);word-break:break-word;
+}
+.dbRow.me .dbBub{
+  background:linear-gradient(135deg,#6eb2f7,#8ec5fc);color:#fff;border:none;
+}
+.dbFoot{
+  display:flex;gap:7px;padding:8px 10px;background:rgba(255,255,255,.92);
+  border-top:1px solid rgba(168,206,244,.38);align-items:center;
+}
+.dbFoot input{
+  flex:1;height:35px;padding:0 13px;border-radius:999px;border:1px solid rgba(162,202,244,.55);
+  background:#eef5fc;color:#1f334a;font-size:12.8px;outline:none;font-family:inherit;
+}
+.dbFoot button{
+  height:35px;padding:0 14px;border-radius:999px;border:none;color:#fff;font-size:12.5px;
+  background:linear-gradient(135deg,#6eb2f7,#8ec5fc);cursor:pointer;font-family:inherit;font-weight:500;
+}
+
 </style>
 </head>
 <body>
@@ -4190,7 +4380,8 @@ body.grp #hud{display:flex!important}
     </div>
     <div class="fld"><label>主接口 Base URL（酒馆逻辑：填域名或 /v1 自动补全）</label><input id="sBase" placeholder="https://你的中转站/v1"></div>
     <div class="fld"><label>主 API Key</label><input id="sKey" placeholder="填入 Key"></div>
-    <div class="fld"><label>主模型</label><input id="sModel" placeholder="模型名称（可点下方自动拉取）" list="sModelList"><datalist id="sModelList"></datalist>
+    <div class="fld"><label>主模型</label>
+      <div class="mdlRow"><input id="sModel" placeholder="点右侧选模型或先拉取"><button type="button" class="mdlPickBtn" id="sOpenModelPick">选模型 ▾</button></div>
       <div class="apiActRow"><button type="button" id="sFetchModels">↻ 拉取模型列表</button><button type="button" id="sTestConn">✦ 测试连接</button></div>
     </div>
     <details class="favDetails" id="phApiDetails">
@@ -4203,12 +4394,14 @@ body.grp #hud{display:flex!important}
       <div id="phApiCustomBox" style="display:none">
         <div class="fld" style="margin-bottom:8px;padding-bottom:6px"><label>小手机 Base URL</label><input id="phApiBase" placeholder="https://便宜中转站/v1"></div>
         <div class="fld" style="margin-bottom:8px;padding-bottom:6px"><label>小手机 API Key</label><input id="phApiKey" placeholder="填入 Key"></div>
-        <div class="fld" style="margin-bottom:4px;padding-bottom:0;border:none"><label>小手机模型</label><input id="phApiModel" placeholder="模型名称" list="phModelList"><datalist id="phModelList"></datalist>
+        <div class="fld" style="margin-bottom:4px;padding-bottom:0;border:none"><label>小手机模型</label>
+          <div class="mdlRow"><input id="phApiModel" placeholder="点右侧选模型或先拉取"><button type="button" class="mdlPickBtn" id="phOpenModelPick">选模型 ▾</button></div>
           <div class="apiActRow"><button type="button" id="phFetchModels">↻ 拉取模型</button><button type="button" id="phTestConn">✦ 测试连接</button></div>
         </div>
       </div>
     </details>
     <div class="fld"><label>上下文条数</label><input id="sHistN" type="number" min="6" max="200" step="2" placeholder="20"></div>
+    <div class="fld"><label>最大回复 Token（思考模型建议 4096~8192，防 MAX_TOKENS）</label><input id="sMaxTok" type="number" min="256" max="32768" step="256" placeholder="4096"></div>
     <div class="safeRow">
       <div class="srTxt"><b>角色语音</b><small id="ttsStatHint">已关闭</small></div>
       <button type="button" class="safeSw" id="ttsToggle" aria-label="角色语音开关"></button>
@@ -4240,6 +4433,16 @@ body.grp #hud{display:flex!important}
     </details>
     <div class="row" style="margin-top:10px"><button type="button" id="resetAllBtn" style="color:#ff94a4!important;border-color:rgba(255,95,120,.38)!important">清空存档并重开（保留接口与 Key）</button></div>
     <div class="row"><button id="setCancel">取消</button><button class="pri" id="setSave">保存</button></div>
+  </div>
+</div>
+
+<!-- 模型选择弹窗 -->
+<div class="modal" id="mModelPick">
+  <div class="card">
+    <h3 id="mpTitle">选择模型</h3>
+    <input id="mpSearch" placeholder="搜索模型名（如 gemini / deepseek / claude）…">
+    <div id="mpList"></div>
+    <div class="row"><button type="button" id="mpClose">取消</button></div>
   </div>
 </div>
 
@@ -4932,7 +5135,11 @@ function getPhoneApi(){
   const ok = !!(CFG.base && CFG.key);
   return { enabled:ok, base:ebApiEndpoint(CFG.base), key:CFG.key, model:CFG.model };
 }
-let CFG = Object.assign({herName:'',gameName:'',herBirthday:'',base:'',model:'',key:'',temp:0.85,histN:20,figScale:100,autoApiMode:'balanced',phApiMode:'follow',phApiBase:'',phApiKey:'',phApiModel:''},
+function ebMaxTok(minTok){
+  const v = parseInt(CFG && CFG.maxTokens, 10) || 4096;
+  return Math.max(minTok || 0, Math.min(32768, v));
+}
+let CFG = Object.assign({herName:'',gameName:'',herBirthday:'',base:'',model:'',key:'',temp:0.85,histN:20,maxTokens:4096,figScale:100,autoApiMode:'balanced',phApiMode:'follow',phApiBase:'',phApiKey:'',phApiModel:''},
   (()=>{try{return JSON.parse(localStorage.getItem('eb_cfg')||'{}')}catch(e){return {}}})());
 function save(){
   try{
@@ -5413,7 +5620,7 @@ async function maybeSummarizeGrpDaily(){
         method:'POST',
         headers:{'Content-Type':'application/json','Authorization':'Bearer '+CFG.key},
         body: JSON.stringify({
-          model: CFG.model, temperature: 0.3, max_tokens: 180,
+          model: CFG.model, temperature: 0.3, max_tokens:ebMaxTok(),
           messages:[
             {role:'system', content:'请把下面几条三人同场共同事件记录，浓缩成1到2句极简回忆摘要（总字数不超过70字），保留重要事件与互动，直接输出摘要不要解释。'},
             {role:'user', content: lines}
@@ -5653,7 +5860,7 @@ async function maybeSummarizeDaily(ci){
         method:'POST',
         headers:{'Content-Type':'application/json','Authorization':'Bearer '+CFG.key},
         body: JSON.stringify({
-          model: CFG.model, temperature: 0.3, max_tokens: 180,
+          model: CFG.model, temperature: 0.3, max_tokens:ebMaxTok(),
           messages:[
             {role:'system', content:'请把下面几条日常事件记录，按日期浓缩成1到2句极简的回忆摘要（总字数不超过70字），保留重要地点、约定和情绪，直接输出摘要不要解释。'},
             {role:'user', content: lines}
@@ -5952,7 +6159,7 @@ async function send(optsArg){
     const res = await fetch(ebApiEndpoint(CFG.base), {
       method:'POST',
       headers:{'Content-Type':'application/json','Authorization':'Bearer '+CFG.key},
-      body: JSON.stringify({model:CFG.model, temperature:+CFG.temp||0.85, max_tokens:900, messages:buildMessages(imgObj && imgObj.full)})
+      body: JSON.stringify({model:CFG.model, temperature:+CFG.temp||0.85, max_tokens:ebMaxTok(), messages:buildMessages(imgObj && imgObj.full)})
     });
     const js = await res.json();
     let out = js?.choices?.[0]?.message?.content;
@@ -5960,7 +6167,7 @@ async function send(optsArg){
       const r2 = await fetch(ebApiEndpoint(CFG.base), {
         method:'POST',
         headers:{'Content-Type':'application/json','Authorization':'Bearer '+CFG.key},
-        body: JSON.stringify({model:CFG.model, temperature:+CFG.temp||0.85, max_tokens:1600, messages:buildMessages(imgObj && imgObj.full)})
+        body: JSON.stringify({model:CFG.model, temperature:+CFG.temp||0.85, max_tokens:ebMaxTok(), messages:buildMessages(imgObj && imgObj.full)})
       });
       const j2 = await r2.json(); out = j2?.choices?.[0]?.message?.content;
     }
@@ -8645,7 +8852,7 @@ async function genAutoLine(chKey, kind, promptHint, fallbackText){
     const res = await fetch(ebApiEndpoint(CFG.base), {
       method:'POST',
       headers:{'Content-Type':'application/json','Authorization':'Bearer '+CFG.key},
-      body: JSON.stringify({model:CFG.model, temperature:+CFG.temp||0.85, max_tokens:220, messages:baseMsgs})
+      body: JSON.stringify({model:CFG.model, temperature:+CFG.temp||0.85, max_tokens:ebMaxTok(), messages:baseMsgs})
     });
     const js = await res.json();
     const out = js?.choices?.[0]?.message?.content;
@@ -9646,7 +9853,7 @@ function paintPhone(){
         else if(a === 'pdd') phNav('app_pdd', '', true);
         else if(a === 'lock'){ phHistory=[]; phNav('lock', '', false); }
         else if(a === 'music'){ bgmToggle(); paintPhone(); }
-        else if(a === 'doubao') grpToast('豆包：我在！不过今天先陪 Load 他们玩吧~');
+        else if(a === 'doubao') phNav('app_doubao', '', true);
         else grpToast('还在完善～');
       };
     });
@@ -9789,9 +9996,15 @@ function paintPhone(){
   if(!Array.isArray(S.phone.elmItems) || !S.phone.elmItems.length) S.phone.elmItems = DEF_ELM_ITEMS.slice();
   if(!Array.isArray(S.phone.pddItems) || !S.phone.pddItems.length) S.phone.pddItems = DEF_PDD_ITEMS.slice();
 
-  async function refreshShopByApi(kind){
+  async function refreshShopByApi(kind, kw){
     const api = getPhoneApi();
+    const q = String(kw || '').trim();
     if(!api.enabled){
+      if(q){
+        grpToast('已为你筛选「' + q + '」（开启小手机 API 可搜全网新品）');
+        paintPhone();
+        return;
+      }
       grpToast('小手机 API 未开启，已为你洗牌内置商品~');
       if(kind==='tb') S.phone.tbItems.sort(()=>Math.random()-0.5);
       else if(kind==='elm') S.phone.elmItems.sort(()=>Math.random()-0.5);
@@ -9799,17 +10012,18 @@ function paintPhone(){
       save(); paintPhone();
       return;
     }
-    grpToast('正在调用小手机 API 刷新新品…');
+    grpToast(q ? ('正在搜索「' + q + '」…') : '正在刷新一批新品…');
     try{
+      const qHint = q ? ('，且必须全部围绕关键词「' + q + '」来生成') : '';
       const promptMap = {
-        tb: '生成6个适合二次元恋爱乙游淘宝逛街的商品JSON数组，每项含 n(商品名), p(整数价格20-300), d(10字内卖点), cat(饰品/穿搭/好物), shop(店名), sales(如"5000+人付款"), tag(如"包邮")。只输出纯JSON数组。',
-        elm: '生成5个适合情侣点外卖投喂的美食JSON数组，每项含 n(餐品名), p(整数价格18-88), d(10字内描述), shop(店名), score(如"4.9"), sales(如"月售2000+"), time(如"25分钟"), tag(如"满30减8")。只输出纯JSON数组。',
-        pdd: '生成4个搞笑又诱人的拼多多砍一刀商品JSON数组，每项含 n(商品名), pct(如"99.99%"), left(如"0.01"), d(10字内催砍文案)。只输出纯JSON数组。'
+        tb: '生成6个适合二次元恋爱乙游淘宝逛街的商品JSON数组'+qHint+'，每项含 n(商品名), p(整数价格20-300), d(10字内卖点), cat(饰品/穿搭/好物), shop(店名), sales(如"5000+人付款"), tag(如"包邮")。只输出纯JSON数组。',
+        elm: '生成5个适合情侣点外卖投喂的美食JSON数组'+qHint+'，每项含 n(餐品名), p(整数价格18-88), d(10字内描述), shop(店名), score(如"4.9"), sales(如"月售2000+"), time(如"25分钟"), tag(如"满30减8")。只输出纯JSON数组。',
+        pdd: '生成4个搞笑又诱人的拼多多砍一刀商品JSON数组'+qHint+'，每项含 n(商品名), pct(如"99.99%"), left(如"0.01"), d(10字内催砍文案)。只输出纯JSON数组。'
       };
       const res = await fetch(api.base, {
         method:'POST',
         headers:{'Content-Type':'application/json','Authorization':'Bearer '+api.key},
-        body: JSON.stringify({ model:api.model, temperature:0.9, max_tokens:650, messages:[{role:'user', content:promptMap[kind]}] })
+        body: JSON.stringify({ model:api.model, temperature:0.9, max_tokens:ebMaxTok(), messages:[{role:'user', content:promptMap[kind]}] })
       });
       const js = await res.json();
       const txt = String(js?.choices?.[0]?.message?.content || '').replace(/```json|```/gi,'').trim();
@@ -9820,7 +10034,7 @@ function paintPhone(){
           if(kind==='tb') S.phone.tbItems = arr;
           else if(kind==='elm') S.phone.elmItems = arr;
           else S.phone.pddItems = arr;
-          save(); paintPhone(); grpToast('已刷新一批全新商品！');
+          save(); paintPhone(); grpToast(q ? ('找到 ' + arr.length + ' 个相关结果！') : '已刷新一批全新商品！');
           return;
         }
       }
@@ -9829,22 +10043,28 @@ function paintPhone(){
       grpToast('刷新失败：请检查小手机 API 设置');
     }
   }
+  window._refreshShopByApi = refreshShopByApi;
 
   if(phView === 'app_tb'){
     back.style.visibility = 'visible';
-    more.style.visibility = 'hidden';
+    more.style.visibility = 'visible';
+    more.textContent = '↻';
     title.textContent = '淘宝';
     const curCat = window._tbCat || '全部';
+    const kw = (window._tbKw || '').trim().toLowerCase();
     const cats = ['全部','饰品','穿搭','好物'];
     const all = S.phone.tbItems || DEF_TB_ITEMS;
-    const list = curCat === '全部' ? all : all.filter(x=>(x.cat||'好物')===curCat);
-    body.innerHTML = '<div class="appHeadBar"><div class="appSearchBox">🔍 搜好物 · 钱包 ¥'+Number(S.phone.balance||0).toFixed(2)+'</div><button type="button" class="appRefBtn" id="tbRefBtn">↻ 刷新商品</button></div>'
+    let list = curCat === '全部' ? all : all.filter(x=>(x.cat||'好物')===curCat);
+    if(kw && !getPhoneApi().enabled) list = list.filter(x=>(x.n+x.d+(x.shop||'')).toLowerCase().includes(kw));
+    body.innerHTML = '<form class="appSearchForm" id="tbSearchForm"><input class="appSearchInp" id="tbSearchInp" value="'+(window._tbKw||'').replace(/"/g,'&quot;')+'" placeholder="搜你想买的宝贝…"><button type="submit" class="appSearchGo">搜索</button></form>'
+      + '<div class="appBalBar"><span>我的钱包余额</span><b>¥'+Number(S.phone.balance||0).toFixed(2)+'</b></div>'
       + '<div class="appCatBar">' + cats.map(c=>'<span class="appCat'+(curCat===c?' on':'')+'" data-c="'+c+'">'+c+'</span>').join('') + '</div>'
-      + '<div class="shopGrid">'
-      + list.map((it,idx)=>'<div class="tbCard"><div class="tbTagRow"><span class="tbTag">'+(it.tag||'包邮')+'</span></div><b>'+it.n+'</b><small>'+it.d+'</small><div class="tbShop">'+(it.shop||'优选好店')+' · '+(it.sales||'热销中')+'</div><div class="shopPrice">¥'+it.p+'</div>'
-        + '<div class="shopBtns"><button type="button" class="tbFwd" data-i="'+idx+'">转发微信</button><button type="button" class="buy tbBuy" data-i="'+idx+'">下单</button></div></div>').join('')
-      + '</div>';
-    if($('tbRefBtn')) $('tbRefBtn').onclick = ()=>refreshShopByApi('tb');
+      + (list.length ? '<div class="shopGrid">' + list.map((it,idx)=>'<div class="tbCard"><div class="tbTagRow"><span class="tbTag">'+(it.tag||'包邮')+'</span></div><b>'+it.n+'</b><small>'+it.d+'</small><div class="tbShop">'+(it.shop||'优选好店')+' · '+(it.sales||'热销中')+'</div><div class="shopPrice">¥'+it.p+'</div>'
+        + '<div class="shopBtns"><button type="button" class="tbFwd" data-i="'+idx+'">转发微信</button><button type="button" class="buy tbBuy" data-i="'+idx+'">下单</button></div></div>').join('') + '</div>'
+        : '<p class="gsTip" style="text-align:center;margin:24px 0">没找到相关宝贝，点右上角 ↻ 换一批吧</p>')
+      + '<button type="button" class="appBottomRef" id="tbBotRef">↻ 换一批新品</button>';
+    if($('tbSearchForm')) $('tbSearchForm').onsubmit = e=>{ e.preventDefault(); window._tbKw = ($('tbSearchInp').value||'').trim(); refreshShopByApi('tb', window._tbKw); };
+    if($('tbBotRef')) $('tbBotRef').onclick = ()=>{ window._tbKw = ''; refreshShopByApi('tb', ''); };
     body.querySelectorAll('.appCat').forEach(el=>{ el.onclick = ()=>{ window._tbCat = el.dataset.c; paintPhone(); }; });
     body.querySelectorAll('.tbBuy').forEach(b=>{
       b.onclick = ()=>{
@@ -9869,14 +10089,21 @@ function paintPhone(){
 
   if(phView === 'app_elm'){
     back.style.visibility = 'visible';
-    more.style.visibility = 'hidden';
+    more.style.visibility = 'visible';
+    more.textContent = '↻';
     title.textContent = '饿了么';
-    const foods = S.phone.elmItems || DEF_ELM_ITEMS;
-    body.innerHTML = '<div class="appHeadBar"><div class="appSearchBox elm">📍 空盒子校区 · 余额 ¥'+Number(S.phone.balance||0).toFixed(2)+'</div><button type="button" class="appRefBtn elm" id="elmRefBtn">↻ 刷新美食</button></div>'
-      + foods.map((it,idx)=>'<div class="elmCard"><div class="elmTop"><div><b>'+it.n+'</b><div class="elmMeta"><span class="elmScore">★ '+(it.score||'4.9')+'</span>'+(it.sales||'月售1000+')+' · '+(it.time||'25分钟')+'</div></div><div class="shopPrice" style="color:#0082f0">¥'+it.p+'</div></div>'
+    const kw = (window._elmKw || '').trim().toLowerCase();
+    let foods = S.phone.elmItems || DEF_ELM_ITEMS;
+    if(kw && !getPhoneApi().enabled) foods = foods.filter(x=>(x.n+x.d+(x.shop||'')).toLowerCase().includes(kw));
+    body.innerHTML = '<form class="appSearchForm elm" id="elmSearchForm"><input class="appSearchInp" id="elmSearchInp" value="'+(window._elmKw||'').replace(/"/g,'&quot;')+'" placeholder="搜想吃的奶茶、烧烤、甜品…"><button type="submit" class="appSearchGo">搜索</button></form>'
+      + '<div class="appBalBar"><span>📍 空盒子校区</span><b>余额 ¥'+Number(S.phone.balance||0).toFixed(2)+'</b></div>'
+      + (foods.length ? foods.map((it,idx)=>'<div class="elmCard"><div class="elmTop"><div><b>'+it.n+'</b><div class="elmMeta"><span class="elmScore">★ '+(it.score||'4.9')+'</span>'+(it.sales||'月售1000+')+' · '+(it.time||'25分钟')+'</div></div><div class="shopPrice" style="color:#0082f0">¥'+it.p+'</div></div>'
         + '<div style="font-size:11px;color:#557291;margin-bottom:7px">'+(it.shop||'严选商家')+' · '+it.d+' <span class="tbTag" style="background:#e8f4ff;color:#0082f0;border-color:#b2d9ff">'+(it.tag||'满减')+'</span></div>'
-        + '<div class="shopBtns"><button type="button" class="elmSelf" data-i="'+idx+'">给自己点</button><button type="button" class="buy elmGift" data-i="'+idx+'">投喂给 TA</button></div></div>').join('');
-    if($('elmRefBtn')) $('elmRefBtn').onclick = ()=>refreshShopByApi('elm');
+        + '<div class="shopBtns"><button type="button" class="elmSelf" data-i="'+idx+'">给自己点</button><button type="button" class="buy elmGift" data-i="'+idx+'">投喂给 TA</button></div></div>').join('')
+        : '<p class="gsTip" style="text-align:center;margin:24px 0">没找到相关美食，点右上角 ↻ 换一批吧</p>')
+      + '<button type="button" class="appBottomRef" id="elmBotRef">↻ 换一批美食</button>';
+    if($('elmSearchForm')) $('elmSearchForm').onsubmit = e=>{ e.preventDefault(); window._elmKw = ($('elmSearchInp').value||'').trim(); refreshShopByApi('elm', window._elmKw); };
+    if($('elmBotRef')) $('elmBotRef').onclick = ()=>{ window._elmKw = ''; refreshShopByApi('elm', ''); };
     body.querySelectorAll('.elmSelf').forEach(b=>{
       b.onclick = ()=>{
         const it = foods[+b.dataset.i]; if(!it) return;
@@ -9901,17 +10128,22 @@ function paintPhone(){
 
   if(phView === 'app_pdd'){
     back.style.visibility = 'visible';
-    more.style.visibility = 'hidden';
+    more.style.visibility = 'visible';
+    more.textContent = '↻';
     title.textContent = '拼多多';
-    const pddItems = S.phone.pddItems || DEF_PDD_ITEMS;
-    body.innerHTML = '<div class="pddHero"><div style="display:flex;justify-content:space-between;align-items:center"><div><b style="font-size:15px">砍价免费拿 · 0元带走</b><div style="font-size:10.5px;opacity:.9">邀好友砍一刀，仅差最后 0.01 元！</div></div><button type="button" class="appRefBtn pdd" id="pddRefBtn" style="background:rgba(255,255,255,.22)">↻ 刷新</button></div>'
+    const kw = (window._pddKw || '').trim().toLowerCase();
+    let pddItems = S.phone.pddItems || DEF_PDD_ITEMS;
+    if(kw && !getPhoneApi().enabled) pddItems = pddItems.filter(x=>(x.n+x.d).toLowerCase().includes(kw));
+    body.innerHTML = '<form class="appSearchForm pdd" id="pddSearchForm"><input class="appSearchInp" id="pddSearchInp" value="'+(window._pddKw||'').replace(/"/g,'&quot;')+'" placeholder="搜想 0 元砍价拿的好物…"><button type="submit" class="appSearchGo">搜砍价</button></form>'
+      + '<div class="pddHero"><b style="font-size:14.5px">砍价免费拿 · 0元带走</b><div style="font-size:10.5px;opacity:.9;margin-top:2px">邀好友砍一刀，仅差最后 0.01 元！</div>'
       + '<div class="pddProgTrack"><div class="pddProgFill" style="width:98%"></div></div>'
       + '<div class="pddTicker">🔥 刚刚 网友小猫 砍掉 0.01 元成功提现 100 元</div></div>'
-      + '<div class="shopGrid">'
-      + pddItems.map((it,idx)=>'<div class="tbCard" style="border-color:rgba(224,29,53,.24)"><b>'+it.n+'</b><small>'+it.d+'</small><div class="shopPrice" style="color:#e01d35">已砍 '+it.pct+'</div><small style="color:#e01d35">仅差 ¥'+(it.left||'0.01')+'</small>'
-        + '<div class="shopBtns"><button type="button" class="pddBtn pddSend" data-i="'+idx+'">发微信求砍一刀</button></div></div>').join('')
-      + '</div>';
-    if($('pddRefBtn')) $('pddRefBtn').onclick = ()=>refreshShopByApi('pdd');
+      + (pddItems.length ? '<div class="shopGrid">' + pddItems.map((it,idx)=>'<div class="tbCard" style="border-color:rgba(224,29,53,.24)"><b>'+it.n+'</b><small>'+it.d+'</small><div class="shopPrice" style="color:#e01d35">已砍 '+it.pct+'</div><small style="color:#e01d35">仅差 ¥'+(it.left||'0.01')+'</small>'
+        + '<div class="shopBtns"><button type="button" class="pddBtn pddSend" data-i="'+idx+'">发微信求砍一刀</button></div></div>').join('') + '</div>'
+        : '<p class="gsTip" style="text-align:center;margin:24px 0">没找到相关砍价商品，点右上角 ↻ 换一批吧</p>')
+      + '<button type="button" class="appBottomRef" id="pddBotRef">↻ 换一批砍价好物</button>';
+    if($('pddSearchForm')) $('pddSearchForm').onsubmit = e=>{ e.preventDefault(); window._pddKw = ($('pddSearchInp').value||'').trim(); refreshShopByApi('pdd', window._pddKw); };
+    if($('pddBotRef')) $('pddBotRef').onclick = ()=>{ window._pddKw = ''; refreshShopByApi('pdd', ''); };
     body.querySelectorAll('.pddSend').forEach(b=>{
       b.onclick = ()=>{
         const it = pddItems[+b.dataset.i]; if(!it) return;
@@ -9928,6 +10160,59 @@ function paintPhone(){
         );
       };
     });
+    return;
+  }
+
+  if(phView === 'app_doubao'){
+    back.style.visibility = 'visible';
+    more.style.visibility = 'visible';
+    more.textContent = '清空';
+    title.textContent = '豆包';
+    if(!Array.isArray(S.phone.doubaoMsgs) || !S.phone.doubaoMsgs.length){
+      S.phone.doubaoMsgs = [{r:'assistant', c:'哇呀！你终于点开豆包啦~ (๑•̀ㅂ•́)و✧ 有什么想问豆包的吗？虽然豆包偶尔会迷糊，但一定会认真帮你想办法哒！'}];
+    }
+    const meAv = phAvatarOf('me');
+    const meAvHtml = meAv ? '<img src="'+meAv+'" alt="">' : '我';
+    body.innerHTML = '<div class="dbWrap"><div class="dbList" id="dbList">'
+      + S.phone.doubaoMsgs.map(m=>'<div class="dbRow'+(m.r==='user'?' me':'')+'">'
+        + '<div class="dbAv">'+(m.r==='user'?meAvHtml:'豆')+'</div>'
+        + '<div class="dbBub">'+String(m.c||'').replace(/</g,'&lt;').replace(/\n/g,'<br>')+'</div></div>').join('')
+      + '</div><form class="dbFoot" id="dbForm"><input id="dbInp" placeholder="随便问豆包点什么…"><button type="submit">发送</button></form></div>';
+    const dl = $('dbList'); if(dl) dl.scrollTop = dl.scrollHeight;
+    const df = $('dbForm'), di = $('dbInp');
+    if(df) df.onsubmit = async e=>{
+      e.preventDefault();
+      const q = (di && di.value || '').trim(); if(!q) return;
+      di.value = '';
+      S.phone.doubaoMsgs.push({r:'user', c:q});
+      save(); paintPhone();
+      const DOUBAO_FB = [
+        '诶嘿！让豆包歪着脑袋想一想……嗯！我觉得你说的超有道理哒！虽然我刚才好像走神漏听了一半，但支持你就对了！',
+        '哇呀这个问题好深奥，豆包的小脑瓜转得冒烟啦 (｡•́︿•̀｡) 要不我们先去吃点好吃的再慢慢想？',
+        '嗷嗷！豆包知道这个！……等等，我刚才明明想到了来着，怎么一眨眼就忘啦？嘿嘿不好意思~',
+        '嘻嘻，听起来超有意思的！如果选不出来的话，豆包建议闭上眼睛随便点一个，命运会帮你选哒！',
+        '呜哇！感觉你今天心情很特别呀，豆包给你比个大大的心！不管怎样豆包都站你这边哦~'
+      ];
+      const api = getPhoneApi();
+      let ans = DOUBAO_FB[Math.floor(Math.random()*DOUBAO_FB.length)];
+      if(api.enabled){
+        try{
+          const msgs = [{role:'system', content:'你是「豆包」，一个傻乎乎、呆萌、热心肠、偶尔迷糊犯蠢但超级可爱的 AI 小助手。说话软萌活泼，喜欢用“哇呀”“诶嘿”“豆包想了想…”等口癖，一问一答，每次回复 1~3 句简短有趣，绝不装高冷、不写长篇大论。'}]
+            .concat(S.phone.doubaoMsgs.slice(-10).map(m=>({role:m.r, content:m.c})));
+          const res = await fetch(api.base, {
+            method:'POST',
+            headers:{'Content-Type':'application/json','Authorization':'Bearer '+api.key},
+            body: JSON.stringify({ model:api.model, temperature:0.9, max_tokens:ebMaxTok(), messages:msgs })
+          });
+          const js = await res.json();
+          const out = js?.choices?.[0]?.message?.content;
+          if(out && out.trim()) ans = out.trim();
+        }catch(err){}
+      }
+      S.phone.doubaoMsgs.push({r:'assistant', c:ans});
+      save();
+      if($('mPhone').classList.contains('on') && phView==='app_doubao') paintPhone();
+    };
     return;
   }
 
@@ -10662,7 +10947,7 @@ async function phoneSendMsg(extra){
       const res = await fetch(ebApiEndpoint(CFG.base), {
         method:'POST',
         headers:{'Content-Type':'application/json','Authorization':'Bearer '+CFG.key},
-        body: JSON.stringify({model:CFG.model, temperature:+CFG.temp||0.85, max_tokens:700, messages:msgs})
+        body: JSON.stringify({model:CFG.model, temperature:+CFG.temp||0.85, max_tokens:ebMaxTok(), messages:msgs})
       });
       const js = await res.json();
       const out = js?.choices?.[0]?.message?.content;
@@ -10825,7 +11110,7 @@ async function callReply(userTxt){
       const res = await fetch(ebApiEndpoint(CFG.base), {
         method:'POST',
         headers:{'Content-Type':'application/json','Authorization':'Bearer '+CFG.key},
-        body: JSON.stringify({model:CFG.model, temperature:+CFG.temp||0.85, max_tokens:300, messages:[baseMsgs[0], ...callHist.slice(-10)]})
+        body: JSON.stringify({model:CFG.model, temperature:+CFG.temp||0.85, max_tokens:ebMaxTok(), messages:[baseMsgs[0], ...callHist.slice(-10)]})
       });
       const js = await res.json();
       const out = js?.choices?.[0]?.message?.content;
@@ -11051,6 +11336,10 @@ let avTarget = 'char';
     };
   }
   if(pm) pm.onclick = ()=>{
+    if(phView === 'app_tb'){ window._tbKw = ''; window._refreshShopByApi && window._refreshShopByApi('tb', ''); return; }
+    if(phView === 'app_elm'){ window._elmKw = ''; window._refreshShopByApi && window._refreshShopByApi('elm', ''); return; }
+    if(phView === 'app_pdd'){ window._pddKw = ''; window._refreshShopByApi && window._refreshShopByApi('pdd', ''); return; }
+    if(phView === 'app_doubao'){ S.phone.doubaoMsgs = []; save(); paintPhone(); grpToast('豆包记忆已清空，重新开始啦~'); return; }
     if(phView === 'chat') phNav('chat_detail', phSubKey, true);
     else if(phView === 'friend_profile') phNav('friend_settings', phSubKey, true);
     else if(phView === 'moments'){
@@ -13581,7 +13870,7 @@ async function grpAsk(playerText, imgDataUrl){
   const call = mt => fetch(ebApiEndpoint(CFG.base), {
     method:'POST',
     headers:{'Content-Type':'application/json','Authorization':'Bearer '+CFG.key},
-    body: JSON.stringify({model:CFG.model, temperature:+CFG.temp||0.85, max_tokens:mt, messages})
+    body: JSON.stringify({model:CFG.model, temperature:+CFG.temp||0.85, max_tokens:Math.max(mt,ebMaxTok()), messages})
   }).then(r=>r.json());
   const pick = js => {
     const m = js && js.choices && js.choices[0] && js.choices[0].message;
@@ -14080,7 +14369,7 @@ async function checkAutoReturnReact(){
     const res = await fetch(ebApiEndpoint(CFG.base), {
       method:'POST',
       headers:{'Content-Type':'application/json','Authorization':'Bearer '+CFG.key},
-      body: JSON.stringify({model:CFG.model, temperature:+CFG.temp||0.85, max_tokens:500, messages:msgs})
+      body: JSON.stringify({model:CFG.model, temperature:+CFG.temp||0.85, max_tokens:ebMaxTok(), messages:msgs})
     });
     const js = await res.json();
     const out = js?.choices?.[0]?.message?.content;
@@ -14539,7 +14828,7 @@ async function duoSend(){
     const res = await fetch(ebApiEndpoint(CFG.base), {
       method:'POST',
       headers:{'Content-Type':'application/json','Authorization':'Bearer '+CFG.key},
-      body: JSON.stringify({model:CFG.model, temperature:+CFG.temp||0.85, max_tokens:500, messages:msgs})
+      body: JSON.stringify({model:CFG.model, temperature:+CFG.temp||0.85, max_tokens:ebMaxTok(), messages:msgs})
     });
     const js = await res.json();
     const out = js?.choices?.[0]?.message?.content || '';
@@ -14637,8 +14926,45 @@ async function duoSend(){
   const _origGrpExit = grpExit;
   grpExit = function(){ _origGrpExit(); updHud(); };
 
-  // 2. 酒馆式拉取模型列表 + 测试连接 + 小手机独立 API 设置
-  async function fetchModelListTo(baseInp, keyInp, listEl, modelInp){
+  // 2. 酒馆式拉取模型列表 + 弹窗直选（免手打） + 测试连接 + Max Tokens + 小手机独立 API 设置
+  let mpCurList = [], mpTargetInp = null;
+  function renderModelPickList(filterStr){
+    const listEl = $('mpList'); if(!listEl) return;
+    const kw = String(filterStr || '').trim().toLowerCase();
+    const curVal = mpTargetInp ? mpTargetInp.value.trim() : '';
+    const filtered = kw ? mpCurList.filter(id=>id.toLowerCase().includes(kw)) : mpCurList;
+    if(!filtered.length){
+      listEl.innerHTML = '<div style="text-align:center;color:#cbbce0;font-size:12px;padding:18px 0">没有匹配的模型</div>';
+      return;
+    }
+    listEl.innerHTML = filtered.map(id=>{
+      const safe = String(id).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+      return '<button type="button" class="mpItem'+(id===curVal?' on':'')+'" data-id="'+safe+'">'+safe+'</button>';
+    }).join('');
+    listEl.querySelectorAll('.mpItem').forEach(btn=>{
+      btn.onclick = ()=>{
+        if(mpTargetInp) mpTargetInp.value = btn.dataset.id || '';
+        $('mModelPick').classList.remove('on');
+        grpToast('已选择模型：' + (btn.dataset.id || ''));
+      };
+    });
+  }
+  function openModelPickModal(ids, targetInp, titleTxt){
+    mpCurList = ids.slice();
+    mpTargetInp = targetInp;
+    if($('mpTitle')) $('mpTitle').textContent = (titleTxt || '选择模型') + '（共 ' + ids.length + ' 个）';
+    if($('mpSearch')) $('mpSearch').value = '';
+    renderModelPickList('');
+    $('mModelPick').classList.add('on');
+  }
+  if($('mpSearch')) $('mpSearch').oninput = e=>renderModelPickList(e.target.value);
+  if($('mpClose')) $('mpClose').onclick = ()=>$('mModelPick').classList.remove('on');
+  if($('mModelPick')) $('mModelPick').addEventListener('click', e=>{ if(e.target===$('mModelPick')) $('mModelPick').classList.remove('on'); });
+
+  function getCachedModels(cacheKey){
+    try{ const a = JSON.parse(localStorage.getItem(cacheKey)||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; }
+  }
+  async function fetchModelListTo(baseInp, keyInp, cacheKey, modelInp, titleTxt){
     const url = ebModelsEndpoint(baseInp.value);
     const key = keyInp.value.trim();
     if(!url){ grpToast('请先填写 Base URL'); return; }
@@ -14649,12 +14975,16 @@ async function duoSend(){
       const arr = Array.isArray(js.data) ? js.data : (Array.isArray(js.models) ? js.models : []);
       const ids = arr.map(x=>x.id || x.name || x).filter(Boolean);
       if(!ids.length){ grpToast('未拉取到模型，可手动输入模型名'); return; }
-      listEl.innerHTML = ids.map(id=>'<option value="'+String(id).replace(/"/g,'&quot;')+'">').join('');
-      if(!modelInp.value.trim()) modelInp.value = ids[0];
-      grpToast('成功拉取 ' + ids.length + ' 个模型！点击模型输入框即可选择');
+      try{ localStorage.setItem(cacheKey, JSON.stringify(ids)); }catch(e){}
+      openModelPickModal(ids, modelInp, titleTxt);
     }catch(e){
       grpToast('拉取失败：接口可能不支持 /models 或跨域受限');
     }
+  }
+  function openOrFetchModels(baseInp, keyInp, cacheKey, modelInp, titleTxt){
+    const cached = getCachedModels(cacheKey);
+    if(cached.length) openModelPickModal(cached, modelInp, titleTxt);
+    else fetchModelListTo(baseInp, keyInp, cacheKey, modelInp, titleTxt);
   }
   async function testApiConn(baseInp, keyInp, modelInp){
     const url = ebApiEndpoint(baseInp.value), key = keyInp.value.trim(), model = modelInp.value.trim();
@@ -14664,18 +14994,20 @@ async function duoSend(){
       const res = await fetch(url, {
         method:'POST',
         headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
-        body: JSON.stringify({ model, max_tokens:8, messages:[{role:'user', content:'hi'}] })
+        body: JSON.stringify({ model, max_tokens:ebMaxTok(1024), messages:[{role:'user', content:'回复一个字：好'}] })
       });
       const js = await res.json();
       if(js?.choices?.[0]?.message) grpToast('连接成功！模型响应正常 ✓');
-      else grpToast('返回异常：' + String(js?.error?.message || JSON.stringify(js)).slice(0,50));
+      else grpToast('返回异常：' + String(js?.error?.message || JSON.stringify(js)).slice(0,60));
     }catch(e){
       grpToast('连接失败：请检查地址或跨域设置');
     }
   }
-  if($('sFetchModels')) $('sFetchModels').onclick = ()=>fetchModelListTo($('sBase'), $('sKey'), $('sModelList'), $('sModel'));
+  if($('sFetchModels')) $('sFetchModels').onclick = ()=>fetchModelListTo($('sBase'), $('sKey'), 'eb_models_main', $('sModel'), '选择主模型');
+  if($('sOpenModelPick')) $('sOpenModelPick').onclick = ()=>openOrFetchModels($('sBase'), $('sKey'), 'eb_models_main', $('sModel'), '选择主模型');
   if($('sTestConn')) $('sTestConn').onclick = ()=>testApiConn($('sBase'), $('sKey'), $('sModel'));
-  if($('phFetchModels')) $('phFetchModels').onclick = ()=>fetchModelListTo($('phApiBase'), $('phApiKey'), $('phModelList'), $('phApiModel'));
+  if($('phFetchModels')) $('phFetchModels').onclick = ()=>fetchModelListTo($('phApiBase'), $('phApiKey'), 'eb_models_ph', $('phApiModel'), '选择小手机模型');
+  if($('phOpenModelPick')) $('phOpenModelPick').onclick = ()=>openOrFetchModels($('phApiBase'), $('phApiKey'), 'eb_models_ph', $('phApiModel'), '选择小手机模型');
   if($('phTestConn')) $('phTestConn').onclick = ()=>testApiConn($('phApiBase'), $('phApiKey'), $('phApiModel'));
 
   function syncPhApiUI(){
@@ -14690,6 +15022,7 @@ async function duoSend(){
   const _origSetBtn = $('setBtn').onclick;
   $('setBtn').onclick = ()=>{
     _origSetBtn();
+    if($('sMaxTok')) $('sMaxTok').value = CFG.maxTokens || 4096;
     if($('phApiBase')) $('phApiBase').value = CFG.phApiBase || '';
     if($('phApiKey')) $('phApiKey').value = CFG.phApiKey || '';
     if($('phApiModel')) $('phApiModel').value = CFG.phApiModel || '';
@@ -14697,6 +15030,8 @@ async function duoSend(){
   };
   const _origSetSave = $('setSave').onclick;
   $('setSave').onclick = ()=>{
+    const mt = parseInt($('sMaxTok') && $('sMaxTok').value, 10);
+    CFG.maxTokens = (mt && mt >= 256 && mt <= 32768) ? mt : 4096;
     if($('phApiBase')) CFG.phApiBase = $('phApiBase').value.trim();
     if($('phApiKey')) CFG.phApiKey = $('phApiKey').value.trim();
     if($('phApiModel')) CFG.phApiModel = $('phApiModel').value.trim();
@@ -14705,6 +15040,6 @@ async function duoSend(){
 })();
 
 </script>
-<div id="ebVer" style="position:fixed;right:4px;bottom:2px;z-index:99999;font:9px/1 monospace;color:#fff;opacity:.22;pointer-events:none">v12281950-pro</div>
+<div id="ebVer" style="position:fixed;right:4px;bottom:2px;z-index:99999;font:9px/1 monospace;color:#fff;opacity:.22;pointer-events:none">v12282025-pro</div>
 </body>
 </html>
