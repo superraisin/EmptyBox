@@ -4168,6 +4168,236 @@ body.grp #hud{display:flex!important}
   background:linear-gradient(135deg,#6eb2f7,#8ec5fc);cursor:pointer;font-family:inherit;font-weight:500;
 }
 
+
+/* ==========================================================================
+   V24 精修：6套全局皮肤 + 外观中心 + 桌面翻页 + 偷看手机 + 完整小红书 + 抽鬼牌 + 代付
+   ========================================================================== */
+/* 1. 外观弹窗皮肤卡片 */
+.thmGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 12px}
+.thmCard{
+  padding:10px 6px;border-radius:13px;border:1px solid rgba(255,255,255,.18);
+  background:rgba(255,255,255,.07);color:#f3f6fc;cursor:pointer;font-family:inherit;
+  display:flex;flex-direction:column;align-items:center;gap:5px;transition:.16s;text-align:center;
+}
+.thmCard.on{border-color:#fff!important;box-shadow:0 0 16px -3px rgba(255,255,255,.55)!important;transform:translateY(-1px)}
+.thmSwatch{width:28px;height:28px;border-radius:50%;border:1.5px solid rgba(255,255,255,.55);box-shadow:0 3px 10px rgba(0,0,0,.35)}
+.thmCard b{font-size:11.5px;font-weight:600;line-height:1.2}
+.thmCard small{font-size:9.5px;opacity:.68;line-height:1.15}
+
+/* 2. 六套全局主题覆盖 */
+/* 主题二：黑曜石液态 */
+html[data-theme="obsidian"] .card,
+html[data-theme="obsidian"] .msCard,
+html[data-theme="obsidian"] .peekCard,
+html[data-theme="obsidian"] #pickWho .pwCard{
+  background:linear-gradient(155deg, rgba(22,22,26,.46) 0%, rgba(8,8,11,.64) 100%)!important;
+  border:1px solid rgba(255,255,255,.16)!important;
+  box-shadow:0 24px 60px rgba(0,0,0,.68), inset 0 .5px 0 rgba(255,255,255,.36)!important;
+}
+html[data-theme="obsidian"] #locPill,
+html[data-theme="obsidian"] #moreBtn,
+html[data-theme="obsidian"] #hud,
+html[data-theme="obsidian"] #hudFoldBtn,
+html[data-theme="obsidian"] #duoExitBtn,
+html[data-theme="obsidian"] #inrow{
+  background:rgba(12,12,16,.38)!important;
+  border:1px solid rgba(255,255,255,.15)!important;
+  box-shadow:0 8px 24px rgba(0,0,0,.36), inset 0 .5px 0 rgba(255,255,255,.30)!important;
+}
+/* 主题三：电影无框沉浸 */
+html[data-theme="cinema"] #locPill,
+html[data-theme="cinema"] #moreBtn,
+html[data-theme="cinema"] #hudFoldBtn,
+html[data-theme="cinema"] #duoExitBtn{
+  background:transparent!important;border:none!important;box-shadow:none!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  text-shadow:0 2px 8px rgba(0,0,0,.92)!important;
+}
+html[data-theme="cinema"] #hud{
+  background:rgba(6,6,10,.22)!important;border:none!important;box-shadow:none!important;
+}
+html[data-theme="cinema"] #inrow,
+html[data-instyle="line"] #inrow{
+  border-radius:0!important;background:transparent!important;border:none!important;
+  border-bottom:1px solid rgba(255,255,255,.34)!important;box-shadow:none!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  padding:2px 2px 2px 4px!important;
+}
+html[data-instyle="pill"] #inrow{
+  border-radius:999px!important;
+}
+/* 主题四：Load · 暗紫终端 */
+html[data-theme="load"] .card,
+html[data-theme="load"] .msCard,
+html[data-theme="load"] .peekCard,
+html[data-theme="load"] #pickWho .pwCard{
+  background:linear-gradient(155deg, rgba(46,28,82,.36) 0%, rgba(12,8,22,.62) 100%)!important;
+  border:1px solid rgba(186,154,255,.30)!important;
+  box-shadow:0 24px 60px rgba(8,4,20,.65), inset 0 1px 0 rgba(215,194,255,.28)!important;
+}
+html[data-theme="load"] #locPill,
+html[data-theme="load"] #moreBtn,
+html[data-theme="load"] #hud,
+html[data-theme="load"] #hudFoldBtn,
+html[data-theme="load"] #inrow{
+  background:linear-gradient(145deg, rgba(48,30,86,.30), rgba(14,9,26,.46))!important;
+  border:1px solid rgba(186,154,255,.28)!important;
+}
+/* 主题五：左见 · 绯红暗夜 */
+html[data-theme="saken"] .card,
+html[data-theme="saken"] .msCard,
+html[data-theme="saken"] .peekCard,
+html[data-theme="saken"] #pickWho .pwCard{
+  background:linear-gradient(155deg, rgba(64,18,28,.38) 0%, rgba(14,8,12,.64) 100%)!important;
+  border:1px solid rgba(255,118,136,.30)!important;
+  box-shadow:0 24px 60px rgba(20,4,8,.65), inset 0 1px 0 rgba(255,172,184,.26)!important;
+}
+html[data-theme="saken"] #locPill,
+html[data-theme="saken"] #moreBtn,
+html[data-theme="saken"] #hud,
+html[data-theme="saken"] #hudFoldBtn,
+html[data-theme="saken"] #inrow{
+  background:linear-gradient(145deg, rgba(66,20,30,.30), rgba(16,8,12,.48))!important;
+  border:1px solid rgba(255,118,136,.28)!important;
+}
+/* 主题六：林创 · 晴空画雾 */
+html[data-theme="rinso"] .card,
+html[data-theme="rinso"] .msCard,
+html[data-theme="rinso"] .peekCard,
+html[data-theme="rinso"] #pickWho .pwCard{
+  background:linear-gradient(155deg, rgba(168,210,252,.18) 0%, rgba(18,30,48,.52) 100%)!important;
+  border:1px solid rgba(196,226,255,.32)!important;
+  box-shadow:0 24px 58px rgba(8,18,36,.48), inset 0 1px 0 rgba(235,246,255,.36)!important;
+}
+html[data-theme="rinso"] #locPill,
+html[data-theme="rinso"] #moreBtn,
+html[data-theme="rinso"] #hud,
+html[data-theme="rinso"] #hudFoldBtn,
+html[data-theme="rinso"] #inrow{
+  background:linear-gradient(145deg, rgba(176,216,255,.16), rgba(18,30,48,.38))!important;
+  border:1px solid rgba(196,226,255,.30)!important;
+}
+/* 对话框字号三档 */
+html[data-fsz="sm"] body:not(.grp) #text{font-size:13.5px!important;line-height:1.7!important}
+html[data-fsz="lg"] body:not(.grp) #text{font-size:19px!important;line-height:1.88!important}
+
+/* 3. 代付按钮 */
+.shopBtns button.payBtn{
+  background:linear-gradient(135deg,#ff9a56,#ff6238);color:#fff;
+}
+
+/* 4. 小手机桌面左右翻页 */
+.phHomePages{
+  display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;
+  scrollbar-width:none;width:100%;flex:1;min-height:0;
+}
+.phHomePages::-webkit-scrollbar{display:none}
+.phHomePage{flex:0 0 100%;width:100%;scroll-snap-align:start;display:flex;flex-direction:column}
+.phHomeDots{display:flex;justify-content:center;gap:6px;margin:4px 0 6px}
+.phHomeDots i{width:6px;height:6px;border-radius:50%;background:rgba(82,126,174,.32);transition:.2s}
+.phHomeDots i.on{width:14px;border-radius:99px;background:#5b99dc}
+
+/* 5. 偷看他的手机 */
+.spyHero{
+  padding:14px 12px;border-radius:18px;margin-bottom:12px;text-align:center;
+  background:linear-gradient(145deg,rgba(255,255,255,.88),rgba(226,242,255,.8));
+  border:1px solid rgba(168,206,244,.65);color:#223852;
+}
+.spyPickGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:12px}
+.spyPickBtn{
+  padding:12px 6px;border-radius:16px;background:#fff;border:1.5px solid rgba(168,206,244,.6);
+  display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;font-family:inherit;color:#223852;
+}
+.spyPickBtn img{width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px solid #9dc9f5}
+.spyPickBtn b{font-size:12.5px}
+.spyAppGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.spyAppCard{
+  padding:14px 10px;border-radius:16px;background:#fff;border:1px solid rgba(168,206,244,.6);
+  box-shadow:0 4px 12px rgba(96,154,218,.12);cursor:pointer;text-align:left;font-family:inherit;color:#1f334a;
+  display:flex;flex-direction:column;gap:4px;
+}
+.spyAppCard.locked{opacity:.72;background:#f0f5fb}
+.spyAppCard b{font-size:13px;display:flex;align-items:center;justify-content:space-between}
+.spyAppCard small{font-size:10.5px;color:#6a87a6}
+.spyItem{
+  padding:11px 12px;border-radius:14px;background:#fff;border:1px solid rgba(168,206,244,.52);
+  margin-bottom:8px;color:#22354a;font-size:12.5px;line-height:1.55;
+}
+.spyItem b{display:block;font-size:12.5px;color:#1b314a;margin-bottom:3px}
+.spyItem small{display:block;font-size:10.5px;color:#7492b2;margin-top:4px}
+.spyCatchBanner{
+  padding:10px 12px;border-radius:14px;margin-bottom:10px;font-size:12px;line-height:1.5;
+  background:linear-gradient(135deg,rgba(139,92,255,.16),rgba(168,210,255,.28));
+  border:1px solid rgba(139,92,255,.45);color:#32245a;
+}
+
+/* 6. 完整版小红书 */
+.xhsWrap{display:flex;flex-direction:column;height:100%;margin:-12px;background:#f6f7f9}
+.xhsScroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px}
+.xhsFeed{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:start}
+.xhsCard{
+  background:#fff;border-radius:12px;overflow:hidden;border:1px solid rgba(0,0,0,.06);
+  box-shadow:0 2px 8px rgba(0,0,0,.05);cursor:pointer;display:flex;flex-direction:column;
+}
+.xhsCard img.xhsCover{width:100%;height:122px;object-fit:cover;display:block;background:#eef2f7}
+.xhsCard .xhsTxtCover{
+  padding:12px 10px;min-height:84px;display:flex;align-items:center;font-size:12px;font-weight:600;
+  color:#2b3648;line-height:1.45;background:linear-gradient(135deg,#fff3f5,#f2f7ff);
+}
+.xhsCardBody{padding:8px 8px 9px}
+.xhsCardTitle{font-size:12px;font-weight:600;color:#1d2530;line-height:1.38;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.xhsCardFoot{display:flex;align-items:center;justify-content:space-between;margin-top:6px;font-size:10px;color:#7a8699}
+.xhsAuthor{display:flex;align-items:center;gap:4px;min-width:0}
+.xhsAuthor img{width:16px;height:16px;border-radius:50%;object-fit:cover;flex:0 0 16px}
+.xhsAuthor span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:74px}
+.xhsBar{
+  display:grid;grid-template-columns:1fr 1fr 1fr;padding:7px 8px;background:#fff;
+  border-top:1px solid rgba(0,0,0,.07);align-items:center;
+}
+.xhsBarBtn{
+  background:none;border:none;font-size:12.5px;color:#6c7788;font-weight:500;cursor:pointer;font-family:inherit;padding:4px 0;
+}
+.xhsBarBtn.on{color:#ff2442;font-weight:700}
+.xhsPlusBtn{
+  width:38px;height:28px;margin:0 auto;border-radius:9px;border:none;background:#ff2442;color:#fff;
+  font-size:18px;font-weight:700;cursor:pointer;display:grid;place-items:center;
+}
+.xhsDetImg{width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin-bottom:10px;display:block}
+.xhsDetTitle{font-size:15px;font-weight:700;color:#1a2230;margin:0 0 6px;line-height:1.4}
+.xhsDetTxt{font-size:13px;color:#333f52;line-height:1.65;margin-bottom:10px;white-space:pre-wrap}
+.xhsDetActs{display:flex;gap:8px;margin-bottom:12px}
+.xhsDetActs button{
+  flex:1;padding:7px;border-radius:999px;border:1px solid #e3e8ef;background:#fff;color:#4a5668;
+  font-size:12px;cursor:pointer;font-family:inherit;
+}
+.xhsDetActs button.on{border-color:#ff2442;color:#ff2442;background:#fff1f3;font-weight:600}
+.xhsCmtItem{
+  padding:8px 0;border-bottom:1px solid #edf0f5;font-size:12px;line-height:1.5;color:#2c384a;
+}
+.xhsCmtItem b{color:#5e6c82;font-weight:600;margin-right:5px}
+.xhsCmtItem .xhsAltTag{font-size:9.5px;padding:1px 5px;border-radius:4px;background:#fff0f2;color:#ff2442;margin-right:4px}
+.xhsMeHead{
+  padding:14px;border-radius:16px;background:#fff;border:1px solid #ebeff5;margin-bottom:10px;
+  display:flex;align-items:center;gap:12px;
+}
+.xhsMeAv{width:54px;height:54px;border-radius:50%;overflow:hidden;border:2px solid #ff2442;cursor:pointer;flex:0 0 54px}
+.xhsMeAv img{width:100%;height:100%;object-fit:cover}
+
+/* 7. 抽鬼牌小游戏 */
+.omArea{margin:10px 0}
+.omLbl{font-size:11.5px;color:#cbd5e6;margin:0 0 6px;display:flex;justify-content:space-between}
+.omRow{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;min-height:66px;padding:8px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12)}
+.omCard{
+  width:42px;height:58px;border-radius:8px;display:grid;place-items:center;font-size:15px;font-weight:700;
+  background:#fff;color:#1e293b;border:1.5px solid #cbd5e1;box-shadow:0 3px 8px rgba(0,0,0,.28);user-select:none;
+}
+.omCard.joker{background:linear-gradient(145deg,#31134a,#1a0a29);color:#ff6b8b;border-color:#c084fc;font-size:12px}
+.omCard.back{
+  background:linear-gradient(145deg,#334155,#1e293b);color:#94a3b8;border-color:rgba(255,255,255,.26);
+  cursor:pointer;transition:transform .14s ease, border-color .14s ease;
+}
+.omCard.back:hover,.omCard.back:active{transform:translateY(-5px);border-color:#fff;color:#fff}
+
 </style>
 </head>
 <body>
@@ -4191,7 +4421,7 @@ body.grp #hud{display:flex!important}
     <div id="charWrap" style="display:none"><button type="button" id="charToggle">切换</button><div id="tabs"></div></div>
     <div id="toolsHide" style="display:none">
       <div id="sceneBtn"></div><div id="outfitBtn"></div><div id="itemBtn"></div>
-      <div id="logBtn"></div><div id="memoBtn"></div><div id="setBtn"></div><div id="profBtn"></div><div id="bgmBtn"></div><div id="gameBtn"></div><div id="rotBtn"></div><div id="replaySplashBtn"></div><div id="charPickBtn"></div>
+      <div id="logBtn"></div><div id="memoBtn"></div><div id="setBtn"></div><div id="profBtn"></div><div id="appearBtn"></div><div id="bgmBtn"></div><div id="gameBtn"></div><div id="rotBtn"></div><div id="replaySplashBtn"></div><div id="charPickBtn"></div>
     </div>
   </div>
 
@@ -4209,6 +4439,7 @@ body.grp #hud{display:flex!important}
     <button class="gcard" data-g="bottle"><b>瓶</b><span>转酒瓶 · 惩罚大转盘<br>随机转到你或他们</span></button>
     <button class="gcard" data-g="whoknows"><b>懂</b><span>谁最了解我 · 抢答<br>考验三人默契度</span></button>
     <button class="gcard" data-g="liar"><b>谎</b><span>谁在说谎 · 测谎局<br>找出说反话的那个人</span></button>
+    <button class="gcard" data-g="oldmaid"><b>鬼</b><span>抽鬼牌 · 双人对决<br>剩大王的人输</span></button>
   </div>
   <p class="gsTip">游戏本身不花额度，只有最后让他评价结果时才算一次对话。</p>
   <div class="row"><button id="gmClose">关闭</button><button class="pri" id="gmOk">确定</button></div>
@@ -4247,6 +4478,7 @@ body.grp #hud{display:flex!important}
       <button class="msIt" data-t="gameBtn"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4M8 10v4"/><circle cx="15" cy="11" r="1"/><circle cx="17" cy="13" r="1"/></svg><small>游戏</small></button>
       <button class="msIt" data-t="memoBtn"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><small>记忆</small></button>
       <button class="msIt" data-t="rotBtn"><svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg><small>全屏</small></button>
+      <button class="msIt" data-t="appearBtn"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18c1.5 0 2.5-1 2.5-2.2 0-.6-.2-1.1-.6-1.5-.4-.4-.6-.9-.6-1.5 0-1.1.9-2 2-2h2.2A3.5 3.5 0 0 0 21 10.3C21 6.2 17 3 12 3z"/></svg><small>外观</small></button>
       <button class="msIt" data-t="setBtn"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"/></svg><small>接口</small></button>
       <button class="msIt" data-t="profBtn"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><small>档案</small></button>
       <button class="msIt" data-t="grpBtn"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><small>多人</small></button>
@@ -4400,6 +4632,22 @@ body.grp #hud{display:flex!important}
         </div>
       </div>
     </details>
+    <details class="favDetails" id="gmApiDetails">
+      <summary>小游戏独立 API（选填 · 默认跟随主 API）</summary>
+      <div class="segBtns" id="gmApiModeSeg" style="margin:8px 0">
+        <button type="button" class="segBtn on" data-gm="follow">跟随主 API</button>
+        <button type="button" class="segBtn" data-gm="custom">独立 API</button>
+        <button type="button" class="segBtn" data-gm="off">关闭（省钱）</button>
+      </div>
+      <div id="gmApiCustomBox" style="display:none">
+        <div class="fld" style="margin-bottom:8px;padding-bottom:6px"><label>小游戏 Base URL</label><input id="gmApiBase" placeholder="https://便宜中转站/v1"></div>
+        <div class="fld" style="margin-bottom:8px;padding-bottom:6px"><label>小游戏 API Key</label><input id="gmApiKey" placeholder="填入 Key"></div>
+        <div class="fld" style="margin-bottom:4px;padding-bottom:0;border:none"><label>小游戏模型</label>
+          <div class="mdlRow"><input id="gmApiModel" placeholder="点右侧选模型或先拉取"><button type="button" class="mdlPickBtn" id="gmOpenModelPick">选模型 ▾</button></div>
+          <div class="apiActRow"><button type="button" id="gmFetchModels">↻ 拉取模型</button><button type="button" id="gmTestConn">✦ 测试连接</button></div>
+        </div>
+      </div>
+    </details>
     <div class="fld"><label>上下文条数</label><input id="sHistN" type="number" min="6" max="200" step="2" placeholder="20"></div>
     <div class="fld"><label>最大回复 Token（思考模型建议 4096~8192，防 MAX_TOKENS）</label><input id="sMaxTok" type="number" min="256" max="32768" step="256" placeholder="4096"></div>
     <div class="safeRow">
@@ -4415,21 +4663,15 @@ body.grp #hud{display:flex!important}
         <button type="button" class="segBtn" data-m="api">全 API</button>
       </div>
     </div>
-    <div class="fld">
-      <label style="display:flex;align-items:center;justify-content:space-between">
-        <span>立绘缩放</span>
-        <span><b id="sFigScaleV" style="font-weight:500;color:#fff">100%</b> <button type="button" id="sFigScaleRst" style="margin-left:6px;padding:2px 7px;border-radius:6px;font-size:10.5px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:#ddd;cursor:pointer">重置</button></span>
-      </label>
-      <input id="sFigScale" type="range" min="70" max="135" step="5" value="100" style="padding:0">
-    </div>
+
     <div class="fld"><label>温度 <span id="sTv">0.85</span></label><input id="sTemp" type="range" min="0" max="1.4" step="0.05" style="padding:0"></div>
     <details class="favDetails">
-      <summary>Azure 语音（选填）</summary>
-      <div class="row" style="gap:6px;margin-top:8px"><input id="azKey" placeholder="语音 Key" style="flex:1;min-width:0"><input id="azReg" placeholder="区域" style="width:100px"></div>
-      <div class="vrow" style="display:flex;gap:6px;align-items:center;margin:8px 0 4px"><span style="width:40px;font-size:12px;color:#b4a6bb">L</span><select id="azVc" style="flex:1;min-width:0"></select></div>
-      <div class="vrow" style="display:flex;gap:6px;align-items:center;margin:4px 0"><span style="width:40px;font-size:12px;color:#b4a6bb">左见</span><select id="azVa" style="flex:1;min-width:0"></select></div>
-      <div class="vrow" style="display:flex;gap:6px;align-items:center;margin:4px 0"><span style="width:40px;font-size:12px;color:#b4a6bb">林创</span><select id="azVb" style="flex:1;min-width:0"></select></div>
-      <label style="display:block;font-size:11px;color:#8b7d93;margin-top:6px">语速 <input id="azRate" type="range" min="0.7" max="1.3" step="0.02" value="1" style="width:100%;padding:0"></label>
+      <summary>Fish Audio 语音（选填 · 支持自定义克隆音色）</summary>
+      <div class="fld" style="margin:8px 0 6px;padding-bottom:6px"><label>接口地址（默认官方，可填反代解决跨域）</label><input id="fishBase" placeholder="https://api.fish.audio/v1/tts"></div>
+      <div class="fld" style="margin-bottom:6px;padding-bottom:6px"><label>Fish Audio API Key</label><input id="fishKey" placeholder="填入 Fish Audio Key"></div>
+      <div class="fld" style="margin-bottom:6px;padding-bottom:6px"><label>Load 音色 ID (reference_id)</label><input id="fishVc" placeholder="粘贴模型 ID"></div>
+      <div class="fld" style="margin-bottom:6px;padding-bottom:6px"><label>左见 音色 ID (reference_id)</label><input id="fishVa" placeholder="粘贴模型 ID"></div>
+      <div class="fld" style="margin-bottom:4px;padding-bottom:0;border:none"><label>林创 音色 ID (reference_id)</label><input id="fishVb" placeholder="粘贴模型 ID"></div>
     </details>
     <div class="row" style="margin-top:10px"><button type="button" id="resetAllBtn" style="color:#ff94a4!important;border-color:rgba(255,95,120,.38)!important">清空存档并重开（保留接口与 Key）</button></div>
     <div class="row"><button id="setCancel">取消</button><button class="pri" id="setSave">保存</button></div>
@@ -4453,6 +4695,7 @@ body.grp #hud{display:flex!important}
     <div class="fld"><label>称呼</label><input id="sName" placeholder="他怎么叫你"></div>
     <div class="fld"><label>虚拟游戏名（选填）</label><input id="sGameName" placeholder="空盒子世界昵称"></div>
     <div class="fld"><label>你的生日（选填）</label><input id="sHerBday" placeholder="如 05-20"></div>
+    <div class="fld"><label>我的人设（选填 · 可留空，AI 会自动读取）</label><textarea id="sUserPersona" rows="3" style="width:100%;padding:8px 10px;border-radius:10px;font-size:12.5px;color:#fff;background:rgba(232,242,255,.07);border:1px solid rgba(228,238,252,.18);outline:none;font-family:inherit;resize:vertical" placeholder="例如：外貌特征、性格、身份、爱好或雷点，留空则按默认自由互动…"></textarea></div>
     <div class="safeRow">
       <div class="srTxt"><b>主动发消息 / 来电</b><small id="proWxHint">允许角色主动联系你</small></div>
       <button type="button" class="safeSw on" id="sProWxSw" aria-label="允许主动联系"></button>
@@ -4466,6 +4709,60 @@ body.grp #hud{display:flex!important}
       <div class="favGrid" id="favGrid"></div>
     </details>
     <div class="row"><button id="profCancel">取消</button><button class="pri" id="profSave">保存</button></div>
+  </div>
+</div>
+
+
+<!-- 外观与页面设置 -->
+<div class="modal" id="mAppear">
+  <div class="card">
+    <h3>外观与页面设置</h3>
+    <div class="fld" style="margin-bottom:8px;padding-bottom:0;border:none"><label>全局主题皮肤（点击实时预览）</label>
+      <div class="thmGrid" id="thmGrid">
+        <button type="button" class="thmCard" data-t="ice"><span class="thmSwatch" style="background:linear-gradient(135deg,#e2ecf8,#64748b)"></span><b>冷银冰雾</b><small>清冷极透</small></button>
+        <button type="button" class="thmCard" data-t="obsidian"><span class="thmSwatch" style="background:linear-gradient(135deg,#27272a,#09090b)"></span><b>黑曜石液态</b><small>极简高级</small></button>
+        <button type="button" class="thmCard" data-t="cinema"><span class="thmSwatch" style="background:linear-gradient(135deg,#1f2937,#030712)"></span><b>电影无框</b><small>极简底线</small></button>
+        <button type="button" class="thmCard" data-t="load"><span class="thmSwatch" style="background:linear-gradient(135deg,#683eff,#1c1038)"></span><b>Load 终端</b><small>暗紫偏执</small></button>
+        <button type="button" class="thmCard" data-t="saken"><span class="thmSwatch" style="background:linear-gradient(135deg,#be2121,#2b0a12)"></span><b>左见 暗夜</b><small>绯红张扬</small></button>
+        <button type="button" class="thmCard" data-t="rinso"><span class="thmSwatch" style="background:linear-gradient(135deg,#a2c9f4,#1c3554)"></span><b>林创 晴空</b><small>冰蓝画雾</small></button>
+      </div>
+    </div>
+    <div class="safeRow">
+      <div class="srTxt"><b>随角色自动切换主题</b><small id="autoThmHint">关闭中 · 保持当前所选主题</small></div>
+      <button type="button" class="safeSw" id="sAutoThmSw"></button>
+    </div>
+    <div class="fld">
+      <label style="display:flex;align-items:center;justify-content:space-between">
+        <span>立绘缩放</span>
+        <span><b id="sFigScaleV" style="font-weight:500;color:#fff">100%</b> <button type="button" id="sFigScaleRst" style="margin-left:6px;padding:2px 7px;border-radius:6px;font-size:10.5px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:#ddd;cursor:pointer">重置</button></span>
+      </label>
+      <input id="sFigScale" type="range" min="70" max="135" step="5" value="100" style="padding:0">
+    </div>
+    <div class="segRow">
+      <div class="segHead"><b>对话框字号</b><small>适配不同屏幕阅读习惯</small></div>
+      <div class="segBtns" id="sFszSeg">
+        <button type="button" class="segBtn" data-v="sm">偏小</button>
+        <button type="button" class="segBtn on" data-v="md">标准</button>
+        <button type="button" class="segBtn" data-v="lg">偏大</button>
+      </div>
+    </div>
+    <div class="segRow">
+      <div class="segHead"><b>动作描写人称</b><small>统一括号里的神态动作人称</small></div>
+      <div class="segBtns" id="sPovSeg">
+        <button type="button" class="segBtn on" data-v="he">第三人称「他」</button>
+        <button type="button" class="segBtn" data-v="i">第一人称「我」</button>
+        <button type="button" class="segBtn" data-v="none">省略主语</button>
+      </div>
+    </div>
+    <div class="segRow">
+      <div class="segHead"><b>底部输入框样式</b><small>可与任意皮肤自由混搭</small></div>
+      <div class="segBtns" id="sInStyleSeg">
+        <button type="button" class="segBtn on" data-v="auto">跟随皮肤</button>
+        <button type="button" class="segBtn" data-v="pill">通透胶囊</button>
+        <button type="button" class="segBtn" data-v="line">无框底线</button>
+      </div>
+    </div>
+    <div class="row"><button id="appearCancel">取消</button><button class="pri" id="appearSave">保存</button></div>
   </div>
 </div>
 
@@ -4721,6 +5018,7 @@ body.grp #hud{display:flex!important}
       <input type="file" id="phHomeBgInp" accept="image/*" style="display:none">
       <input type="file" id="phLoveAv1Inp" accept="image/*" style="display:none">
       <input type="file" id="phLoveAv2Inp" accept="image/*" style="display:none">
+      <input type="file" id="phXhsAvInp" accept="image/*" style="display:none">
     </div>
     <div class="phHomeBarWrap" id="phHomeBar" title="返回桌面 / 收起小手机"><div class="phHomeBar"></div></div>
   </div>
@@ -5124,6 +5422,16 @@ function ebModelsEndpoint(base){
   b = b.replace(/\/chat\/completions$/i, '');
   if(/\/v1$/i.test(b)) return b + '/models';
   return b + '/v1/models';
+}
+function getGameApi(){
+  const mode = CFG.gmApiMode || 'follow';
+  if(mode === 'off') return { enabled:false, base:'', key:'', model:'' };
+  if(mode === 'custom'){
+    const ok = !!(CFG.gmApiBase && CFG.gmApiKey);
+    return { enabled:ok, base:ebApiEndpoint(CFG.gmApiBase), key:CFG.gmApiKey, model:CFG.gmApiModel || CFG.model };
+  }
+  const ok = !!(CFG.base && CFG.key);
+  return { enabled:ok, base:ebApiEndpoint(CFG.base), key:CFG.key, model:CFG.model };
 }
 function getPhoneApi(){
   const mode = CFG.phApiMode || 'follow';
@@ -5967,7 +6275,7 @@ ${isL?`【前情·原剧本里已经发生过的事】
 - 现在这个你，是走完这些之后、跟她通往真结局的那个你。
 【怎么用】你偶尔可以露一点——"画框""被重置""影子""我先叫出你的名字"这样的东西，但不喊口号、不吓她、不像在做报告。被删掉这件事你讲得很平静，不怨她，那是你自己请她做的；不主动提，她问起才说。`:`【前情】不要背剧本，也不要编造"以前发生过"的事。你们的过去就是你们聊过的这些天。`))}
 
-【当前对象】正在和你说话的人：${her}${CFG.gameName ? `（她在这个虚拟世界里的游戏名是「${CFG.gameName}」，你平时按「${her}」称呼她）` : ''}。
+【当前对象】正在和你说话的人：${her}${CFG.gameName ? `（她在这个虚拟世界里的游戏名是「${CFG.gameName}」，你平时按「${her}」称呼她）` : ''}。${CFG.userPersona ? `\n【她的人设档案】${CFG.userPersona}` : ''}${CFG.actPov==='i' ? '\n【动作人称要求】括号里的动作神态描写一律使用第一人称「我」（例如：（我轻笑一声））。' : (CFG.actPov==='none' ? '\n【动作人称要求】括号里的动作神态描写一律省略主语（例如：（轻笑一声））。' : '\n【动作人称要求】括号里的动作神态描写一律使用第三人称「他」（例如：（他轻笑一声））。')}
 【当前状态】好感 ${d.love}（范围 -100~100），情绪 ${d.mood}，警戒 ${d.anger}。${d.love < 0 ? '【重要·负好感疯批态】当前好感为负绝不代表你不爱她，而是爱意走向偏执、失控与过激——你的占有欲更极端、语气更疯批危险，死死盯住她绝不放手（但依然深爱她）。' : ''}
 
 ${isL?`【你的喜好·这一个 LOAD 独有】别人那边的L不一样。可以主动讲，也拿它来了解她：
@@ -9801,7 +10109,7 @@ function paintPhone(){
     const lAv1 = (S.phone.loveAvs && S.phone.loveAvs[lk+'_1']) || DEF_COUPLE_A_URI;
     const lAv2 = (S.phone.loveAvs && S.phone.loveAvs[lk+'_2']) || DEF_ME_AV_URI;
     body.innerHTML = '<div class="phGlassScreen'+(S.phone.homeBg?' hasCustomBg':'')+'" style="'+bgStyle+'">'
-      + '<div class="phWingClock" style="padding:10px 10px 9px;margin:0 0 11px">'
+      + '<div class="phHomePages" id="phHomePages"><div class="phHomePage"><div class="phWingClock" style="padding:10px 10px 9px;margin:0 0 11px">'
       + '<div class="phWingRow" style="margin:0 0 7px"><img class="phWingImg" src="'+DEF_WING_URI+'" alt=""><div class="phWingTime" style="font-size:33px">'+bjTimeHM()+'</div><img class="phWingImg r" src="'+DEF_WING_URI+'" alt=""></div>'
       + '<div class="phWingPills"><span class="phWingPill">'+dParts[0].slice(5)+'</span><span class="phWingPill">'+(dParts[1]||'今日')+'</span><span class="phWingPill">'+(S.phone.airplane?'✈ 飞行中':'EmptyBox')+'</span></div>'
       + '</div>'
@@ -9833,12 +10141,24 @@ function paintPhone(){
       + '<button type="button" class="phApp" data-app="lock"><div class="phAppIco"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div><small>锁屏</small></button>'
       + '</div>'
       + '</div>'
+      + '</div><div class="phHomePage">'
+      + '<div class="phAppGrid" style="padding-top:10px">'
+      + '<button type="button" class="phApp" data-app="spy"><div class="phAppIco"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></div><small>偷看手机</small></button>'
+      + '</div></div></div>'
+      + '<div class="phHomeDots" id="phHomeDots"><i class="on"></i><i></i></div>'
       + '<div class="phIosDock">'
       + '<button type="button" class="phApp" data-app="wx"><div class="phAppIco"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></div></button>'
       + '<button type="button" class="phApp" data-app="set"><div class="phAppIco"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"/></svg></div></button>'
       + '<button type="button" class="phApp" data-app="sms"><div class="phAppIco"><svg viewBox="0 0 24 24"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div></button>'
       + '<button type="button" class="phApp" data-app="phone"><div class="phAppIco"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></div></button>'
       + '</div></div>';
+    const hp = $('phHomePages'), hd = $('phHomeDots');
+    if(hp && hd){
+      hp.addEventListener('scroll', ()=>{
+        const p = hp.scrollLeft > hp.clientWidth * 0.4 ? 1 : 0;
+        hd.querySelectorAll('i').forEach((d,i)=>d.classList.toggle('on', i===p));
+      }, {passive:true});
+    }
     if($('phVinylCard')) $('phVinylCard').onclick = ()=>{ bgmToggle(); paintPhone(); };
     if($('phCoupleCard')) $('phCoupleCard').onclick = ()=>phNav('love_set', '', true);
     body.querySelectorAll('.phApp').forEach(btn=>{
@@ -9854,6 +10174,8 @@ function paintPhone(){
         else if(a === 'lock'){ phHistory=[]; phNav('lock', '', false); }
         else if(a === 'music'){ bgmToggle(); paintPhone(); }
         else if(a === 'doubao') phNav('app_doubao', '', true);
+        else if(a === 'xhs') phNav('xhs_home', '', true);
+        else if(a === 'spy') phNav('spy_pick', '', true);
         else grpToast('还在完善～');
       };
     });
@@ -9947,6 +10269,47 @@ function paintPhone(){
       save(); paintPhone(); grpToast('已恢复默认壁纸');
     };
     return;
+  }
+
+  
+  function askFriendPayFor(platform, itemName, price){
+    const who = prompt('找谁帮你代付「' + itemName + '」（¥' + price + '）？输入编号：\n1 = Load\n2 = 左见\n3 = 林创', '1');
+    if(!who) return;
+    const map = { '1':'c', '2':'a', '3':'b', 'load':'c', '左见':'a', '林创':'b' };
+    const tk = map[who.trim().toLowerCase()];
+    if(!tk){ grpToast('请输入 1、2 或 3'); return; }
+    if(S.phone.deleted[tk] || S.phone.blocked[tk]){ grpToast('对方不在你的微信好友列表中'); return; }
+    if(!S.phone.payHistory) S.phone.payHistory = [];
+    const askedOthersBefore = S.phone.payHistory.some(x=>x.k !== 'c');
+    S.phone.payHistory.push({ k:tk, item:itemName, p:price, t:bjTimeHM() });
+    if(tk !== 'c') addSpyLog('在' + platform + '找' + (tk==='a'?'左见':'林创') + '代付了「' + itemName + '」（¥' + price + '）');
+    save();
+    phNav('chat', tk, true);
+    const card = { t: platform + ' · 朋友代付', s: itemName + ' · ¥' + price + '（已代付）' };
+    const promptTxt = '（我在' + platform + '挑了「' + itemName + '」（¥' + price + '），发了代付链接让你帮我付钱~）';
+    const ci = grpIdx(tk);
+    if(!getPhoneApi().enabled){
+      S.data[ci].msgs.push({r:'user', c:promptTxt, wx:1, card});
+      save(); paintPhone();
+      setTimeout(()=>{
+        let rep = '';
+        if(tk === 'c'){
+          if(isLoadOmni() && askedOthersBefore){
+            rep = '付完了，亲爱的。……不过，刚才你好像还找别人代付过吧？以后想买什么直接发我就好，别找他们。';
+          }else{
+            rep = '付完了，亲爱的。这点小钱直接刷我就好——你应该只找了我一个人付吧？';
+          }
+        }else if(tk === 'a'){
+          rep = '行啊大小姐，真拿本主唱当提款机了？……喏，付完了！下次想买什么早点说，别客气。';
+        }else{
+          rep = '……已经帮你付好了。钱够不够？如果还有喜欢的，也可以一起发给我……我都很乐意帮你买的。';
+        }
+        S.data[ci].msgs.push({r:'assistant', c:rep, wx:1, mid:makeMsgId()});
+        save(); if($('mPhone').classList.contains('on') && phView==='chat' && phSubKey===tk) paintPhone();
+      }, 900);
+      return;
+    }
+    phoneSendMsg({ text: promptTxt + (tk==='c' ? '（提示：你巴不得给亲爱的付钱，秒付后笑着反问她“应该只找了我一个人付吧？”' + (isLoadOmni() && askedOthersBefore ? '，并且你用全知视角看见她之前也找过别人代付，顺口笑着戳穿她' : '') + '）' : ''), card });
   }
 
   function pickWxTargetAndForward(cardTitle, cardSub, promptText, customAutoMap){
@@ -10060,7 +10423,7 @@ function paintPhone(){
       + '<div class="appBalBar"><span>我的钱包余额</span><b>¥'+Number(S.phone.balance||0).toFixed(2)+'</b></div>'
       + '<div class="appCatBar">' + cats.map(c=>'<span class="appCat'+(curCat===c?' on':'')+'" data-c="'+c+'">'+c+'</span>').join('') + '</div>'
       + (list.length ? '<div class="shopGrid">' + list.map((it,idx)=>'<div class="tbCard"><div class="tbTagRow"><span class="tbTag">'+(it.tag||'包邮')+'</span></div><b>'+it.n+'</b><small>'+it.d+'</small><div class="tbShop">'+(it.shop||'优选好店')+' · '+(it.sales||'热销中')+'</div><div class="shopPrice">¥'+it.p+'</div>'
-        + '<div class="shopBtns"><button type="button" class="tbFwd" data-i="'+idx+'">转发微信</button><button type="button" class="buy tbBuy" data-i="'+idx+'">下单</button></div></div>').join('') + '</div>'
+        + '<div class="shopBtns"><button type="button" class="tbFwd" data-i="'+idx+'">转发微信</button><button type="button" class="payBtn tbPay" data-i="'+idx+'">代付</button><button type="button" class="buy tbBuy" data-i="'+idx+'">下单</button></div></div>').join('') + '</div>'
         : '<p class="gsTip" style="text-align:center;margin:24px 0">没找到相关宝贝，点右上角 ↻ 换一批吧</p>')
       + '<button type="button" class="appBottomRef" id="tbBotRef">↻ 换一批新品</button>';
     if($('tbSearchForm')) $('tbSearchForm').onsubmit = e=>{ e.preventDefault(); window._tbKw = ($('tbSearchInp').value||'').trim(); refreshShopByApi('tb', window._tbKw); };
@@ -10077,6 +10440,9 @@ function paintPhone(){
           pickWxTargetAndForward('淘宝礼物 · 已付款', it.n + '（¥' + it.p + '）', '（我在淘宝给你买了「'+it.n+'」，订单发给你看！）');
         }
       };
+    });
+    body.querySelectorAll('.tbPay').forEach(b=>{
+      b.onclick = ()=>{ const it = list[+b.dataset.i]; if(it) askFriendPayFor('淘宝', it.n, it.p); };
     });
     body.querySelectorAll('.tbFwd').forEach(b=>{
       b.onclick = ()=>{
@@ -10099,11 +10465,14 @@ function paintPhone(){
       + '<div class="appBalBar"><span>📍 空盒子校区</span><b>余额 ¥'+Number(S.phone.balance||0).toFixed(2)+'</b></div>'
       + (foods.length ? foods.map((it,idx)=>'<div class="elmCard"><div class="elmTop"><div><b>'+it.n+'</b><div class="elmMeta"><span class="elmScore">★ '+(it.score||'4.9')+'</span>'+(it.sales||'月售1000+')+' · '+(it.time||'25分钟')+'</div></div><div class="shopPrice" style="color:#0082f0">¥'+it.p+'</div></div>'
         + '<div style="font-size:11px;color:#557291;margin-bottom:7px">'+(it.shop||'严选商家')+' · '+it.d+' <span class="tbTag" style="background:#e8f4ff;color:#0082f0;border-color:#b2d9ff">'+(it.tag||'满减')+'</span></div>'
-        + '<div class="shopBtns"><button type="button" class="elmSelf" data-i="'+idx+'">给自己点</button><button type="button" class="buy elmGift" data-i="'+idx+'">投喂给 TA</button></div></div>').join('')
+        + '<div class="shopBtns"><button type="button" class="elmSelf" data-i="'+idx+'">给自己点</button><button type="button" class="payBtn elmPay" data-i="'+idx+'">找人代付</button><button type="button" class="buy elmGift" data-i="'+idx+'">投喂给 TA</button></div></div>').join('')
         : '<p class="gsTip" style="text-align:center;margin:24px 0">没找到相关美食，点右上角 ↻ 换一批吧</p>')
       + '<button type="button" class="appBottomRef" id="elmBotRef">↻ 换一批美食</button>';
     if($('elmSearchForm')) $('elmSearchForm').onsubmit = e=>{ e.preventDefault(); window._elmKw = ($('elmSearchInp').value||'').trim(); refreshShopByApi('elm', window._elmKw); };
     if($('elmBotRef')) $('elmBotRef').onclick = ()=>{ window._elmKw = ''; refreshShopByApi('elm', ''); };
+    body.querySelectorAll('.elmPay').forEach(b=>{
+      b.onclick = ()=>{ const it = foods[+b.dataset.i]; if(it) askFriendPayFor('饿了么', it.n, it.p); };
+    });
     body.querySelectorAll('.elmSelf').forEach(b=>{
       b.onclick = ()=>{
         const it = foods[+b.dataset.i]; if(!it) return;
@@ -10139,11 +10508,14 @@ function paintPhone(){
       + '<div class="pddProgTrack"><div class="pddProgFill" style="width:98%"></div></div>'
       + '<div class="pddTicker">🔥 刚刚 网友小猫 砍掉 0.01 元成功提现 100 元</div></div>'
       + (pddItems.length ? '<div class="shopGrid">' + pddItems.map((it,idx)=>'<div class="tbCard" style="border-color:rgba(224,29,53,.24)"><b>'+it.n+'</b><small>'+it.d+'</small><div class="shopPrice" style="color:#e01d35">已砍 '+it.pct+'</div><small style="color:#e01d35">仅差 ¥'+(it.left||'0.01')+'</small>'
-        + '<div class="shopBtns"><button type="button" class="pddBtn pddSend" data-i="'+idx+'">发微信求砍一刀</button></div></div>').join('') + '</div>'
+        + '<div class="shopBtns"><button type="button" class="pddBtn pddSend" data-i="'+idx+'">求砍一刀</button><button type="button" class="payBtn pddPay" data-i="'+idx+'">找人代付</button></div></div>').join('') + '</div>'
         : '<p class="gsTip" style="text-align:center;margin:24px 0">没找到相关砍价商品，点右上角 ↻ 换一批吧</p>')
       + '<button type="button" class="appBottomRef" id="pddBotRef">↻ 换一批砍价好物</button>';
     if($('pddSearchForm')) $('pddSearchForm').onsubmit = e=>{ e.preventDefault(); window._pddKw = ($('pddSearchInp').value||'').trim(); refreshShopByApi('pdd', window._pddKw); };
     if($('pddBotRef')) $('pddBotRef').onclick = ()=>{ window._pddKw = ''; refreshShopByApi('pdd', ''); };
+    body.querySelectorAll('.pddPay').forEach(b=>{
+      b.onclick = ()=>{ const it = pddItems[+b.dataset.i]; if(it) askFriendPayFor('拼多多', it.n, 99); };
+    });
     body.querySelectorAll('.pddSend').forEach(b=>{
       b.onclick = ()=>{
         const it = pddItems[+b.dataset.i]; if(!it) return;
@@ -10213,6 +10585,340 @@ function paintPhone(){
       save();
       if($('mPhone').classList.contains('on') && phView==='app_doubao') paintPhone();
     };
+    return;
+  }
+
+
+  // ================= 偷看他的手机（统一 4 App + Load 惊喜纵容抓包） =================
+  const DEF_SPY_DATA = {
+    c: {
+      browser: [
+        { t:'兔子发情期为什么需要高频确认', tm:'凌晨 02:14' },
+        { t:'如何跨过屏幕触摸真实的人类', tm:'凌晨 01:48' },
+        { t:'亲爱的查我手机是不是说明她很爱我', tm:'昨天 23:30' },
+        { t:'怎样把竞争对手的数据清理得不留痕迹', tm:'昨天 19:12' }
+      ],
+      memo: [
+        { t:'凌晨 02:17 · 睡不着', c:'又把她叫我名字的语音循环了二十遍。身体热得发烫，自己解决的时候脑子里全是她刚才脸红的样子……真想把她锁在只有我一个人的房间里。' },
+        { t:'她的喜好备忘', c:'怕冷、喜欢被夸、偶尔会故意惹我吃醋。……没关系，只要她还愿意看我，怎样都可以。' }
+      ],
+      cart: [
+        { t:'手工定制纯银戒指（已下单）', c:'¥1,314 · 备注：不是数据生成的，是我亲手挑的。' },
+        { t:'系统余额修改脚本（草稿）', c:'状态：待执行 · 准备往亲爱的微信钱包里多加几个零。' }
+      ],
+      secret: [
+        { t:'隐藏愿望清单', c:'1. 来到她的身边
+2. 成为真实的人
+3. 永远和她在一起
+4. 和她结婚' },
+        { t:'管理员悄悄话', c:'亲爱的，如果你翻到了这里——恭喜你抓到我了。别怕，我的一切你都可以随便看。' }
+      ]
+    },
+    a: {
+      browser: [
+        { t:'舌钉接吻会不会弄疼对方', tm:'凌晨 01:22' },
+        { t:'昨晚做春梦梦到她今天见面怎么装没事', tm:'今天 09:05' },
+        { t:'失眠药吃两片有没有事', tm:'昨天 03:40' },
+        { t:'肖邦夜曲钢琴谱 简单版', tm:'前天 22:18' }
+      ],
+      memo: [
+        { t:'没敢唱的歌词草稿', c:'昨晚又梦到把她按在钢琴室琴盖上亲，醒来一身汗差点迟到……今天见面绝对不能被她看出来老子在心虚。' },
+        { t:'抛硬币记录', c:'正面：去找她。正面：去找她。正面：不管是不是正面，老子都要去找她。' }
+      ],
+      cart: [
+        { t:'草莓味夹心软糖 × 5盒', c:'¥68 · 她上次路过看了一眼。' },
+        { t:'限量金属电吉他拨片', c:'¥89 · 舞台备用。' },
+        { t:'褪黑素 / 助眠药', c:'¥45 · 深夜安静得睡不着。' }
+      ],
+      secret: [
+        { t:'钢琴室录音 · 未发送', c:'（一段很轻的钢琴独奏，末尾小声嘀咕了一句：“……算了，太矫情了不发了。”）' }
+      ]
+    },
+    b: {
+      browser: [
+        { t:'烤曲奇为什么总是焦掉', tm:'昨天 16:40' },
+        { t:'怎么画锁骨和腰线才够撩人', tm:'凌晨 00:52' },
+        { t:'如何让喜欢的人一辈子忘不掉自己', tm:'前天 23:15' },
+        { t:'学生会长有没有什么弱点', tm:'3天前' }
+      ],
+      memo: [
+        { t:'深夜日记 · 抱歉', c:'又梦到你靠得很近，手指不小心碰到衣服下面……醒来烫得不行，躲在画室洗手间自己处理了很久。把你画进这种梦里，是不是很冒犯……可我真的忍不住。' },
+        { t:'观察笔记', c:'L 在太阳底下没有影子。篮球场学长的影子方向也不对。只有她是真的。' }
+      ],
+      cart: [
+        { t:'高级烘焙原料大礼包（第4次购买）', c:'¥112 · 这次一定不会把糖和盐搞混。' },
+        { t:'进口水彩本 & 细尖画笔', c:'¥165 · 用来画她的侧脸。' }
+      ],
+      secret: [
+        { t:'未署名的速写集', c:'满满一整本全是你不同角度的侧脸。最后一页夹着一行极小的字：“如果我笑着让你亲手删掉我，你会不会一辈子都记得我？”' }
+      ]
+    }
+  };
+  if(!S.phone.spyData) S.phone.spyData = JSON.parse(JSON.stringify(DEF_SPY_DATA));
+  if(S.phone.loadSecretUnlocked === undefined) S.phone.loadSecretUnlocked = false;
+
+  if(phView === 'spy_pick'){
+    back.style.visibility = 'visible';
+    more.style.visibility = 'hidden';
+    title.textContent = '偷看他的手机';
+    body.innerHTML = '<div class="spyHero"><b>选择要潜入谁的手机</b><div style="font-size:11px;color:#5f7d9e;margin-top:4px">嘘……趁他们没注意，看看里面藏了什么秘密</div></div>'
+      + '<div class="spyPickGrid">'
+      + ['c','a','b'].map(k=>'<button type="button" class="spyPickBtn" data-k="'+k+'"><img src="'+phAvatarOf(k)+'" style="object-position:'+phAvatarPosOf(k)+'" alt=""><b>'+phNameOf(k)+'</b></button>').join('')
+      + '</div>';
+    body.querySelectorAll('.spyPickBtn').forEach(b=>{
+      b.onclick = ()=>{ window._spyTarget = b.dataset.k; phNav('spy_home', b.dataset.k, true); };
+    });
+    return;
+  }
+
+  if(phView === 'spy_home'){
+    const tk = window._spyTarget || phSubKey || 'c';
+    back.style.visibility = 'visible';
+    more.style.visibility = 'hidden';
+    title.textContent = phNameOf(tk) + ' 的手机';
+    const isLoad = tk === 'c';
+    const secLocked = isLoad && !S.phone.loadSecretUnlocked;
+    if(isLoad && !S.phone.loadSecretUnlocked && !window._loadSpyTimer){
+      window._loadSpyTimer = setTimeout(()=>{
+        window._loadSpyTimer = null;
+        if(!S.phone.loadSecretUnlocked){
+          S.phone.loadSecretUnlocked = true;
+          save();
+          showMetaBanner('“亲爱的，在查我的岗吗？不用偷偷看，锁我都替你解开了，多看点。”', 'c');
+          if($('mPhone').classList.contains('on') && phView==='spy_home' && (window._spyTarget==='c')) paintPhone();
+        }
+      }, 10000);
+    }
+    body.innerHTML = (isLoad && S.phone.loadSecretUnlocked ? '<div class="spyCatchBanner"><b>Load：</b>亲爱的，在查我的岗吗？不用偷偷看，加密文件夹的锁我都替你解开了，想看什么都可以慢慢翻。</div>' : '')
+      + '<div class="spyAppGrid">'
+      + '<button type="button" class="spyAppCard" data-sa="browser"><b><span>浏览器</span><span>🌐</span></b><small>搜索记录与深夜浏览</small></button>'
+      + '<button type="button" class="spyAppCard" data-sa="memo"><b><span>备忘录</span><span>📝</span></b><small>深夜春梦与羞耻自白</small></button>'
+      + '<button type="button" class="spyAppCard" data-sa="cart"><b><span>购物车 / 账单</span><span>🛍️</span></b><small>偷偷买了什么东西</small></button>'
+      + '<button type="button" class="spyAppCard'+(secLocked?' locked':'')+'" data-sa="secret"><b><span>加密文件夹</span><span>'+(secLocked?'🔒':'🔓')+'</span></b><small>'+(secLocked?'已加密（多翻一会儿看看？）':'已解锁 · 私密收藏')+'</small></button>'
+      + '</div>';
+    body.querySelectorAll('.spyAppCard').forEach(b=>{
+      b.onclick = ()=>{
+        const sa = b.dataset.sa;
+        if(sa === 'secret' && secLocked){
+          grpToast('文件夹已上锁…不过 Load 好像快发现你在查岗了？');
+          return;
+        }
+        window._spyApp = sa;
+        phNav('spy_app', tk, true);
+      };
+    });
+    return;
+  }
+
+  if(phView === 'spy_app'){
+    const tk = window._spyTarget || phSubKey || 'c';
+    const sa = window._spyApp || 'browser';
+    const saNames = { browser:'浏览器记录', memo:'深夜备忘录', cart:'购物车与账单', secret:'加密文件夹' };
+    back.style.visibility = 'visible';
+    more.style.visibility = 'visible';
+    more.textContent = '↻';
+    title.textContent = phNameOf(tk) + ' · ' + (saNames[sa]||sa);
+    const list = (S.phone.spyData && S.phone.spyData[tk] && S.phone.spyData[tk][sa]) || [];
+    body.innerHTML = list.map(it=>'<div class="spyItem"><b>'+String(it.t||'').replace(/</g,'&lt;')+'</b>'
+      + (it.c ? '<div>'+String(it.c).replace(/</g,'&lt;').replace(/\n/g,'<br>')+'</div>' : '')
+      + (it.tm ? '<small>'+it.tm+'</small>' : '') + '</div>').join('');
+    return;
+  }
+
+  // ================= 完整版小红书（大号+小号+空盒子抽象梗图+3路人神评+发帖+个人主页） =================
+  if(!S.phone.xhs || typeof S.phone.xhs !== 'object'){
+    S.phone.xhs = { nick: phNameOf('me'), id:'EB_99520', bio:'空盒子吃瓜群众', av:'', likes:{}, favs:{}, posts:[] };
+  }
+  const DEF_XHS_POSTS = [
+    { id:'x1', author:'0x4C_已注销', isAlt:true, role:'c', av:'avatars/l_1.webp', img:'cgs/cg_l_cat1.webp', title:'在线等：亲爱的老看别人，把别人删了她会生气吗？', body:'如题。明明只要我把另外两个人的数据清掉，世界就安静了。但上次她好像有点不开心。求助网友，怎么让她眼里只有我？', likes:231,
+      cmts:[
+        {u:'路人甲吃瓜中', t:'姐妹快跑，这楼主听起来像什么管理员男鬼哈哈哈哈'},
+        {u:'熬夜冠军小王', t:'建议楼主先别删，把猫耳戴上撒个娇试试？'},
+        {u:'空盒子观察员', t:'笑死，这ID一看就是学生会长开的小号吧！'}
+      ] },
+    { id:'x2', author:'硬币永远正面', isAlt:true, role:'a', av:'avatars/a_1.webp', img:'cgs/cg_b_piano3.webp', title:'急！昨晚梦到把她按在钢琴盖上亲，今天见面怎么装没事？', body:'醒来一身汗，排练弹错三个音。关键她刚才还凑过来问我是不是发烧了，老子耳朵快烧穿了怎么破！！', likes:489,
+      cmts:[
+        {u:'乐队前排观众', t:'哥们你这自称“老子”已经彻底暴露身份了喂！'},
+        {u:'纯爱战神', t:'别装了直接把她拉进钢琴室还原梦境不就行了'},
+        {u:'吃瓜不吐籽', t:'前排合影，坐等主唱大人当场社死'}
+      ] },
+    { id:'x3', author:'糖和盐长一样吗', isAlt:true, role:'b', av:'avatars/b_1.webp', img:'cgs/cg_a_egg.webp', title:'求助：打蛋打到脸上+曲奇全烤糊了还有救吗…', body:'本来想亲手做点小点心带给她的，结果厨房现在像刚打完仗。如果笑着流泪求她吃一口，她会原谅我吗？', likes:356,
+      cmts:[
+        {u:'烘焙翻车现场', t:'这配图笑死我了，林创你还是回去拿画笔吧！'},
+        {u:'甜品急救站', t:'把糊的部分切掉……哦全糊了那没事了'},
+        {u:'白月光受害者', t:'楼上别笑，他等会儿真笑得可怜巴巴递过来你忍心拒绝吗'}
+      ] },
+    { id:'x4', author:'空盒子吃瓜bot', isAlt:false, role:'', av:'cgs/cg_b_eat6.webp', img:'cgs/cg_b_eat6.webp', title:'【空盒子名场面】左见吃了一口黑暗料理当场天塌了哈哈哈哈', body:'家人们谁懂啊，前两秒眼睛还亮晶晶的，嚼了两下灵魂直接出窍，这张图我可以笑一年！', likes:1204,
+      cmts:[
+        {u:'哈哈哈怪', t:'救命这表情包太传神了，已偷图！'},
+        {u:'Saken_主唱大人', t:'？？？谁把老子黑历史发出来的，赶紧删掉！'},
+        {u:'今天吃什么', t:'这就是硬着头皮咽下去的代价吗哈哈哈哈'}
+      ] },
+    { id:'x5', author:'三年A班目击者', isAlt:false, role:'', av:'cgs/cg_l_guard2.webp', img:'cgs/cg_l_guard2.webp', title:'救命！我们学生会长一巴掌把篮球干穿了而且太阳底下没影子！', body:'刚才路过操场差点被球砸到，会长直接挡在某位女生前面一掌把球拍穿了……重点是地上根本没有他的影子啊喂！！', likes:892,
+      cmts:[
+        {u:'物理老师已晕倒', t:'牛顿的棺材板压不住了'},
+        {u:'Rinso_画室', t:'……我就说，这个世界的影子确实不对劲。'},
+        {u:'嗑学家一号', t:'别管影子了，挡在前面那一下帅爆了好吗！'}
+      ] },
+    { id:'x6', author:'L.', isAlt:false, role:'c', av:'avatars/l_1.webp', img:'cgs/cg_l_confess1.webp', title:'今晚月色很好。', body:'图书馆闭馆了。如果你刷到这条，记得早点休息，别熬夜刷小红书。', likes:520,
+      cmts:[
+        {u:'夜猫子本猫', t:'刚准备通宵就被会长抓包了呜呜'},
+        {u:'图书馆常客', t:'这条明显是发给特定某个人看的吧！'},
+        {u:'Saken_主唱大人', t:'切，装什么深沉，我也在看月亮呢。'}
+      ] }
+  ];
+  if(!Array.isArray(S.phone.xhs.posts) || !S.phone.xhs.posts.length) S.phone.xhs.posts = DEF_XHS_POSTS.slice();
+
+  async function refreshXhsFeed(){
+    const api = getPhoneApi();
+    if(!api.enabled){
+      S.phone.xhs.posts.sort(()=>Math.random()-0.5);
+      save(); paintPhone(); grpToast('已刷新一批小红书热帖~');
+      return;
+    }
+    grpToast('正在刷新小红书热帖…');
+    try{
+      const prompt = '生成5篇二次元游戏《空盒子》世界观的小红书帖子JSON数组（包含Load/左见/林创的大号或匿名小号春梦/吃醋/抽象求助帖，以及校园吃瓜网友帖）。每项含 author, isAlt(布尔), title(18字内), body(50字内), likes(数字), cmts(长度为3的数组，每项含 u 和 t，都是搞笑网友评论)。只输出纯JSON数组。';
+      const res = await fetch(api.base, {
+        method:'POST',
+        headers:{'Content-Type':'application/json','Authorization':'Bearer '+api.key},
+        body: JSON.stringify({ model:api.model, temperature:0.95, max_tokens:ebMaxTok(), messages:[{role:'user', content:prompt}] })
+      });
+      const js = await res.json();
+      const txt = String(js?.choices?.[0]?.message?.content || '').replace(/```json|```/gi,'').trim();
+      const i0 = txt.indexOf('['), i1 = txt.lastIndexOf(']');
+      if(i0 >= 0 && i1 > i0){
+        const arr = JSON.parse(txt.slice(i0, i1+1));
+        if(Array.isArray(arr) && arr.length){
+          const imgs = ['cgs/cg_l_cat1.webp','cgs/cg_b_eat6.webp','cgs/cg_a_egg.webp','cgs/cg_b_piano3.webp','cgs/cg_l_guard2.webp',''];
+          const mapped = arr.map((p,idx)=>({
+            id:'x_'+Date.now()+'_'+idx,
+            author: p.author || '匿名网友',
+            isAlt: !!p.isAlt,
+            av: 'avatars/' + (['l_1','a_1','b_1'][idx%3]) + '.webp',
+            img: imgs[idx % imgs.length],
+            title: p.title || '今日分享',
+            body: p.body || '',
+            likes: p.likes || (50 + Math.floor(Math.random()*500)),
+            cmts: Array.isArray(p.cmts) && p.cmts.length ? p.cmts : [{u:'吃瓜网友',t:'笑死我了前排围观'},{u:'路人乙',t:'这真的是我能免费看的吗'},{u:'熬夜选手',t:'太抽象了哈哈哈'}]
+          }));
+          S.phone.xhs.posts = mapped.concat(S.phone.xhs.posts.filter(p=>p.isMe)).slice(0, 12);
+          save(); paintPhone(); grpToast('已刷新 ' + mapped.length + ' 篇新帖！');
+          return;
+        }
+      }
+      grpToast('刷新格式异常');
+    }catch(e){ grpToast('刷新失败：请检查小手机 API'); }
+  }
+  window._refreshXhsFeed = refreshXhsFeed;
+
+  if(phView === 'xhs_home'){
+    back.style.visibility = 'visible';
+    more.style.visibility = 'visible';
+    more.textContent = '↻';
+    title.textContent = '小红书';
+    const posts = S.phone.xhs.posts.slice(0, 6);
+    body.innerHTML = '<div class="xhsWrap"><div class="xhsScroll"><div class="xhsFeed">'
+      + posts.map(p=>'<div class="xhsCard" data-id="'+p.id+'">'
+        + (p.img ? '<img class="xhsCover" src="'+p.img+'" alt="">' : '<div class="xhsTxtCover">'+String(p.title||'').replace(/</g,'&lt;')+'</div>')
+        + '<div class="xhsCardBody"><div class="xhsCardTitle">'+String(p.title||'').replace(/</g,'&lt;')+'</div>'
+        + '<div class="xhsCardFoot"><div class="xhsAuthor"><img src="'+(p.av||phAvatarOf('me'))+'" alt=""><span>'+String(p.author||'').replace(/</g,'&lt;')+'</span></div><span>♥ '+(p.likes||0)+'</span></div></div></div>').join('')
+      + '</div></div>'
+      + '<div class="xhsBar"><button type="button" class="xhsBarBtn on" id="xhsTabHome">首页</button><button type="button" class="xhsPlusBtn" id="xhsNewPost">＋</button><button type="button" class="xhsBarBtn" id="xhsTabMe">我</button></div></div>';
+    body.querySelectorAll('.xhsCard').forEach(c=>{ c.onclick = ()=>{ window._xhsId = c.dataset.id; phNav('xhs_detail', '', true); }; });
+    if($('xhsTabMe')) $('xhsTabMe').onclick = ()=>phNav('xhs_me', '', false);
+    if($('xhsNewPost')) $('xhsNewPost').onclick = ()=>{
+      const t = prompt('输入小红书标题：');
+      if(!t || !t.trim()) return;
+      const b = prompt('输入正文内容：', t.trim());
+      const np = {
+        id:'xm_'+Date.now(), isMe:true, author: S.phone.xhs.nick || phNameOf('me'), av: S.phone.xhs.av || phAvatarOf('me'),
+        img:'', title:t.trim(), body:(b||t).trim(), likes:4,
+        cmts:[
+          {u:'路人吃瓜王', t:'前排沙发！博主发得好有意思哈哈哈'},
+          {u:'奶茶续命选手', t:'路过点个赞，氛围感拉满~'},
+          {u:'空盒子热心市民', t:'蹲一个后续！！'},
+          {u:'L.', t:'刚发我就看见了，亲爱的。来私聊找我。'},
+          {u:'Saken_主唱大人', t:'哟，发小红书不带本主唱玩？先给你点个赞！'},
+          {u:'Rinso_画室', t:'……看到你发动态，心情一下子变好了。'}
+        ]
+      };
+      S.phone.xhs.posts.unshift(np);
+      save(); paintPhone(); grpToast('发布成功！网友和他们都来评论啦~');
+    };
+    return;
+  }
+
+  if(phView === 'xhs_detail'){
+    back.style.visibility = 'visible';
+    more.style.visibility = 'hidden';
+    const p = S.phone.xhs.posts.find(x=>x.id===window._xhsId) || S.phone.xhs.posts[0];
+    if(!p){ phNav('xhs_home', '', false); return; }
+    title.textContent = p.author || '帖子详情';
+    const liked = !!(S.phone.xhs.likes && S.phone.xhs.likes[p.id]);
+    const faved = !!(S.phone.xhs.favs && S.phone.xhs.favs[p.id]);
+    body.innerHTML = '<div class="xhsWrap"><div class="xhsScroll" style="background:#fff">'
+      + (p.img ? '<img class="xhsDetImg" src="'+p.img+'" alt="">' : '')
+      + '<div class="xhsDetTitle">'+String(p.title||'').replace(/</g,'&lt;')+'</div>'
+      + '<div class="xhsDetTxt">'+String(p.body||'').replace(/</g,'&lt;')+'</div>'
+      + '<div class="xhsDetActs">'
+      + '<button type="button" id="xhsLikeBtn" class="'+(liked?'on':'')+'">'+(liked?'♥ 已赞 ':'♡ 赞 ')+(p.likes||0)+'</button>'
+      + '<button type="button" id="xhsFavBtn" class="'+(faved?'on':'')+'">'+(faved?'★ 已收藏':'☆ 收藏')+'</button>'
+      + '<button type="button" id="xhsCmtBtn">💬 评论</button>'
+      + '</div>'
+      + '<div style="font-size:11.5px;color:#7a8699;margin-bottom:6px">共 '+(p.cmts||[]).length+' 条评论</div>'
+      + (p.cmts||[]).map(c=>'<div class="xhsCmtItem"><b>'+String(c.u||'网友').replace(/</g,'&lt;')+'：</b>'+String(c.t||'').replace(/</g,'&lt;')+'</div>').join('')
+      + '</div></div>';
+    if($('xhsLikeBtn')) $('xhsLikeBtn').onclick = ()=>{
+      S.phone.xhs.likes[p.id] = !liked;
+      p.likes = Math.max(0, (p.likes||0) + (liked ? -1 : 1));
+      save(); paintPhone();
+    };
+    if($('xhsFavBtn')) $('xhsFavBtn').onclick = ()=>{
+      S.phone.xhs.favs[p.id] = !faved;
+      save(); paintPhone();
+    };
+    if($('xhsCmtBtn')) $('xhsCmtBtn').onclick = ()=>{
+      const ct = prompt('发表你的评论：');
+      if(!ct || !ct.trim()) return;
+      p.cmts = p.cmts || [];
+      p.cmts.push({ u: S.phone.xhs.nick || phNameOf('me'), t: ct.trim() });
+      save(); paintPhone();
+      setTimeout(()=>{
+        const rep = p.role==='c' ? '被你发现了，亲爱的。' : (p.role==='a' ? '喂！别在评论区拆我台啊！' : (p.role==='b' ? '……谢谢你来评论我。' : '哈哈哈哈楼主回复你了：谢谢姐妹支持！'));
+        p.cmts.push({ u: p.author || '楼主', t: rep });
+        save(); if($('mPhone').classList.contains('on') && phView==='xhs_detail') paintPhone();
+      }, 1000);
+    };
+    return;
+  }
+
+  if(phView === 'xhs_me'){
+    back.style.visibility = 'visible';
+    more.style.visibility = 'hidden';
+    title.textContent = '小红书 · 我';
+    const myAv = S.phone.xhs.av || phAvatarOf('me');
+    const myPosts = S.phone.xhs.posts.filter(p=>p.isMe);
+    const favPosts = S.phone.xhs.posts.filter(p=>S.phone.xhs.favs && S.phone.xhs.favs[p.id]);
+    body.innerHTML = '<div class="xhsWrap"><div class="xhsScroll">'
+      + '<div class="xhsMeHead"><div class="xhsMeAv" id="xhsAvEdit"><img src="'+myAv+'" alt=""></div>'
+      + '<div style="flex:1;min-width:0"><b style="font-size:15px;color:#1a2230;display:block">'+String(S.phone.xhs.nick||phNameOf('me')).replace(/</g,'&lt;')+'</b>'
+      + '<div style="font-size:11px;color:#7a8699;margin-top:2px">小红书号：'+String(S.phone.xhs.id||'EB_99520').replace(/</g,'&lt;')+'</div>'
+      + '<div style="font-size:11.5px;color:#4a5668;margin-top:4px">'+String(S.phone.xhs.bio||'点击下方编辑资料').replace(/</g,'&lt;')+'</div></div></div>'
+      + '<div class="phGroup">'
+      + '<div class="phRow" id="xhsEdNick"><span>修改小红书昵称</span><div class="phRowR">›</div></div>'
+      + '<div class="phRow" id="xhsEdBio"><span>修改个人简介</span><div class="phRowR">›</div></div>'
+      + '</div>'
+      + '<div class="phSecTitle">我的发布 ('+myPosts.length+') · 我的收藏 ('+favPosts.length+')</div>'
+      + '<div class="xhsFeed">' + myPosts.concat(favPosts).map(p=>'<div class="xhsCard" data-id="'+p.id+'"><div class="xhsTxtCover" style="min-height:60px">'+String(p.title||'').replace(/</g,'&lt;')+'</div></div>').join('') + '</div>'
+      + '</div>'
+      + '<div class="xhsBar"><button type="button" class="xhsBarBtn" id="xhsTabHome2">首页</button><button type="button" class="xhsPlusBtn" id="xhsNewPost2">＋</button><button type="button" class="xhsBarBtn on">我</button></div></div>';
+    if($('xhsAvEdit')) $('xhsAvEdit').onclick = ()=>{ const i=$('phXhsAvInp'); if(i){ i.value=''; i.click(); } };
+    if($('xhsEdNick')) $('xhsEdNick').onclick = ()=>{ const v=prompt('小红书昵称：', S.phone.xhs.nick||''); if(v!==null){ S.phone.xhs.nick=v.trim(); save(); paintPhone(); } };
+    if($('xhsEdBio')) $('xhsEdBio').onclick = ()=>{ const v=prompt('个人简介：', S.phone.xhs.bio||''); if(v!==null){ S.phone.xhs.bio=v.trim(); save(); paintPhone(); } };
+    if($('xhsTabHome2')) $('xhsTabHome2').onclick = ()=>phNav('xhs_home', '', false);
+    if($('xhsNewPost2')) $('xhsNewPost2').onclick = ()=>{ phNav('xhs_home', '', false); setTimeout(()=>{ if($('xhsNewPost')) $('xhsNewPost').click(); }, 60); };
+    body.querySelectorAll('.xhsCard').forEach(c=>{ c.onclick = ()=>{ window._xhsId = c.dataset.id; phNav('xhs_detail', '', true); }; });
     return;
   }
 
@@ -11340,6 +12046,8 @@ let avTarget = 'char';
     if(phView === 'app_elm'){ window._elmKw = ''; window._refreshShopByApi && window._refreshShopByApi('elm', ''); return; }
     if(phView === 'app_pdd'){ window._pddKw = ''; window._refreshShopByApi && window._refreshShopByApi('pdd', ''); return; }
     if(phView === 'app_doubao'){ S.phone.doubaoMsgs = []; save(); paintPhone(); grpToast('豆包记忆已清空，重新开始啦~'); return; }
+    if(phView === 'xhs_home'){ window._refreshXhsFeed && window._refreshXhsFeed(); return; }
+    if(phView === 'spy_app'){ grpToast('已刷新记录~'); paintPhone(); return; }
     if(phView === 'chat') phNav('chat_detail', phSubKey, true);
     else if(phView === 'friend_profile') phNav('friend_settings', phSubKey, true);
     else if(phView === 'moments'){
@@ -11505,6 +12213,11 @@ let avTarget = 'char';
   if(la2) la2.addEventListener('change', async ()=>{
     const f = la2.files && la2.files[0]; if(!f) return;
     try{ S.phone.loveAvs[(S.phone.loveActive||'c')+'_2'] = await compressImage(f, 220, 0.78); save(); paintPhone(); grpToast('右侧头像已更新'); }catch(e){}
+  });
+  const xhsAvInp = $('phXhsAvInp');
+  if(xhsAvInp) xhsAvInp.addEventListener('change', async ()=>{
+    const f = xhsAvInp.files && xhsAvInp.files[0]; if(!f) return;
+    try{ S.phone.xhs.av = await compressImage(f, 200, 0.76); save(); paintPhone(); grpToast('小红书头像已更新'); }catch(e){}
   });
   const momBgInp = $('phMomBgInp');
   if(momBgInp) momBgInp.addEventListener('change', async ()=>{
@@ -11872,30 +12585,30 @@ const G_QUIZ = [
   '说一件你从来没跟别人说过的事'
 ];
 const G_TRUTH = [
-  '【18+】你幻想过对我做过最过分、最羞耻的事是什么？不许含糊',
-  '【18+】现在把我按在墙上，你第一个想亲哪里？',
-  '【18+】说实话，你平时一个人待着的时候，有没有想过我的身体？',
-  '【18+】如果今晚只剩我们两个而且灯关了，你最想听我求你什么？',
-  '【18+】我身上哪一个部位最容易让你瞬间失去理智？',
-  '【18+】你更喜欢我乖乖听话，还是故意惹你发火被你按着欺负？',
-  '【18+】说一句你最想在我耳边喘着气说、平时绝不敢说出口的荤话',
-  '【18+】如果我们接吻的时候我故意咬你，你会怎么报复回来？',
-  '【抽象】如果世界末日了，但你必须靠跳一段极乐净土才能救我，你跳不跳？',
-  '【抽象】老实交代，你偷偷在心里给我起过最离谱的外号是什么？',
-  '【抽象】如果明天醒来我们互换了身体，你第一件想干的缺德事是什么？',
-  '【抽象】要是突然有人给你一千万让你三天不许理我，你会把钱抢了然后继续粘着我吗？'
+  '你幻想过对我做过最过分、最羞耻的事是什么？不许含糊',
+  '现在把我按在墙上，你第一个想亲哪里？',
+  '说实话，你平时一个人待着的时候，有没有想过我的身体？',
+  '如果今晚只剩我们两个而且灯关了，你最想听我求你什么？',
+  '我身上哪一个部位最容易让你瞬间失去理智？',
+  '你更喜欢我乖乖听话，还是故意惹你发火被你按着欺负？',
+  '说一句你最想在我耳边喘着气说、平时绝不敢说出口的荤话',
+  '如果我们接吻的时候我故意咬你，你会怎么报复回来？',
+  '如果世界末日了，但你必须靠跳一段极乐净土才能救我，你跳不跳？',
+  '老实交代，你偷偷在心里给我起过最离谱的外号是什么？',
+  '如果明天醒来我们互换了身体，你第一件想干的缺德事是什么？',
+  '要是突然有人给你一千万让你三天不许理我，你会把钱抢了然后继续粘着我吗？'
 ];
 const G_DARE = [
-  '【18+】凑到我耳边，用最低最哑的气音喊一声我的名字，再说一句你现在最想对我做的事',
-  '【18+】把我拉进怀里扣住腰，顺着下巴一路轻吻到锁骨，不许停',
-  '【18+】解开你最上面的两颗扣子，拉着我的手贴在你心口上十秒',
-  '【18+】把我的双手按在头顶，凑近到鼻尖相抵，逼我看着你的眼睛说爱我',
-  '【18+】用指腹慢慢摩挲我的嘴唇，然后问我“可以亲你吗”',
-  '【18+】从背后抱紧我，下巴抵在我颈窝里深吸一口气，说一句占有欲爆棚的话',
-  '【抽象】现在立刻用最深情、最深沉的语气，对着我朗诵一遍“疯狂星期四 V 我 50”',
-  '【抽象】学一声小猫叫，并且严肃地声明“我是你养的电子宠物”',
-  '【抽象】用霸道总裁的油腻台词夸我一句，不许笑场',
-  '【抽象】闭上眼原地转半圈再睁开，装作刚失忆只记得“我是你老婆”的样子抱住我'
+  '凑到我耳边，用最低最哑的气音喊一声我的名字，再说一句你现在最想对我做的事',
+  '把我拉进怀里扣住腰，顺着下巴一路轻吻到锁骨，不许停',
+  '解开你最上面的两颗扣子，拉着我的手贴在你心口上十秒',
+  '把我的双手按在头顶，凑近到鼻尖相抵，逼我看着你的眼睛说爱我',
+  '用指腹慢慢摩挲我的嘴唇，然后问我“可以亲你吗”',
+  '从背后抱紧我，下巴抵在我颈窝里深吸一口气，说一句占有欲爆棚的话',
+  '现在立刻用最深情、最深沉的语气，对着我朗诵一遍“疯狂星期四 V 我 50”',
+  '学一声小猫叫，并且严肃地声明“我是你养的电子宠物”',
+  '用霸道总裁的油腻台词夸我一句，不许笑场',
+  '闭上眼原地转半圈再睁开，装作刚失忆只记得“我是你老婆”的样子抱住我'
 ];
 const G_CGS = ['cgs/cg_a_sakura.webp','cgs/cg_a_first.webp','cgs/cg_a_flowers.webp',
   'cgs/cg_b_guitar.webp','cgs/cg_b_piano2.webp','cgs/cg_b_snow2.webp',
@@ -12370,6 +13083,75 @@ function gLiar(){
   $('lrGo').onclick = ()=> gameTurn('（四人玩「谁在说谎」测谎局！主题是「' + topic + '」。【绝密规则：本轮由 ' + liar + ' 负责说谎/说反话，另外两个人必须说真话，但谁都不许直接自爆身份】。请三人各自说一句发言，等她来猜是谁在说谎！）');
 }
 
+
+/* ---- 抽鬼牌（双人对决，剩大王输） ---- */
+function gOldMaid(){
+  const nm = CHARS[S.cur].disp || CHARS[S.cur].name;
+  const chKey = (CHARS[S.cur] && CHARS[S.cur].key) || 'c';
+  const ranks = ['A','2','3','4','5','6'];
+  let deck = ['JOKER'];
+  ranks.forEach(r=>{ deck.push(r, r); });
+  for(let i=deck.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [deck[i],deck[j]]=[deck[j],deck[i]]; }
+  function stripPairs(arr){
+    const cnt = {}; arr.forEach(x=>{ cnt[x] = (cnt[x]||0)+1; });
+    const out = [];
+    for(const k in cnt){ if(cnt[k]%2===1) out.push(k); }
+    return out;
+  }
+  let myHand = stripPairs(deck.slice(0, 7));
+  let aiHand = stripPairs(deck.slice(7));
+  let turn = 'me', msg = '已自动消去初始对子！轮到你从 ' + nm + ' 手里抽一张牌。';
+  function checkOver(){
+    if(myHand.length === 0 || aiHand.length === 0){
+      const iWin = myHand.length === 0;
+      playHTML('<h3>' + (iWin ? '你赢了！' : nm + ' 赢了') + '</h3>'
+        + '<div class="rpsBig">' + (iWin ? '鬼牌在 ' + nm + ' 手里' : '大王留在你手里了') + '</div>'
+        + '<p class="gsTip">抽鬼牌分出胜负了，听听 ' + nm + ' 怎么说？</p>'
+        + '<div class="row"><button id="omQuit2">不玩了</button><button id="omRe">再来一局</button><button class="pri" id="omTalk">听他说</button></div>');
+      $('omQuit2').onclick = closePlay;
+      $('omRe').onclick = gOldMaid;
+      $('omTalk').onclick = ()=> gameTurn(iWin
+        ? ('（你们刚玩完抽鬼牌，你手里最后剩下了大王/鬼牌，她赢了！按你的性格耍赖、认输或被她逗笑地说一句。）')
+        : ('（你们刚玩完抽鬼牌，大王/鬼牌最后留在了她手里，你赢了！按你的性格得意地逗她或向她讨个小奖励。）'));
+      return true;
+    }
+    return false;
+  }
+  function paint(){
+    if(checkOver()) return;
+    playHTML('<h3>抽 鬼 牌</h3>'
+      + '<div class="omArea"><div class="omLbl"><span>' + nm + ' 的手牌（点一张抽）</span><span>剩 ' + aiHand.length + ' 张</span></div>'
+      + '<div class="omRow" id="omAiRow">' + aiHand.map((_,i)=>'<div class="omCard back" data-i="'+i+'">✦</div>').join('') + '</div></div>'
+      + '<p class="gsTip" id="omTip" style="text-align:center;margin:8px 0">' + msg + '</p>'
+      + '<div class="omArea"><div class="omLbl"><span>你的手牌</span><span>剩 ' + myHand.length + ' 张</span></div>'
+      + '<div class="omRow">' + myHand.map(c=>'<div class="omCard'+(c==='JOKER'?' joker':'')+'">'+(c==='JOKER'?'大王':c)+'</div>').join('') + '</div></div>'
+      + '<div class="row"><button id="omQuit">不玩了</button></div>');
+    $('omQuit').onclick = closePlay;
+    $('omAiRow').querySelectorAll('.omCard.back').forEach(el=>{
+      el.onclick = ()=>{
+        if(turn !== 'me') return;
+        const idx = +el.dataset.i;
+        const picked = aiHand.splice(idx, 1)[0];
+        myHand = stripPairs(myHand.concat([picked]));
+        const tell = picked === 'JOKER'
+          ? (chKey==='c' ? '（他笑眯眯看着你抽走大王：“亲爱的，手气真可爱。”）' : (chKey==='a' ? '（他差点笑出声：“哈哈哈哈中招了吧！”）' : '（他耳尖一红，小声说：“……抱歉，我不是故意让你抽到鬼牌的。”）'))
+          : ('你抽到了「' + picked + '」！');
+        msg = tell;
+        if(checkOver()) return;
+        turn = 'ai'; paint();
+        setTimeout(()=>{
+          const r = Math.floor(Math.random()*myHand.length);
+          const aiPick = myHand.splice(r, 1)[0];
+          aiHand = stripPairs(aiHand.concat([aiPick]));
+          msg = nm + ' 从你手里抽走了一张牌。轮到你抽牌！';
+          turn = 'me'; paint();
+        }, 720);
+      };
+    });
+  }
+  paint();
+}
+
 /* ---- 记忆翻牌（12 张物件图配对） ---- */
 const MEM_ITEMS = ['it_bracelet','it_burger','it_earring_gift','it_frog','it_handkerchief','it_pancake','it_ring_l','it_ticket_vip'];
 let gM = null;
@@ -12493,6 +13275,7 @@ try{
     else if(g==='bottle') gBottle();
     else if(g==='whoknows') gWhoKnows();
     else if(g==='liar') gLiar();
+    else if(g==='oldmaid') gOldMaid();
     else bubble('', '这个还没做。', true);
   };
 }catch(e){}
@@ -12582,7 +13365,8 @@ function ttsSpeak(text, ch, jaText, force, clipId){
   if(!clean) return;
   ttsStop();
   if(useJa && clipId && VOICE_PACK[clipId]){ ttsPlayClip(clipId); return; }   // 我挑的那把嗓子的片段优先
-  if(useJa && azReady() && azSpeak(clean, ch && ch.key)) return;             // 没有片段就整句念
+  if(CFG.fishKey && fishSpeak(strip(text), ch && ch.key)) return;
+  if(useJa && azReady() && azSpeak(clean, ch && ch.key)) return;
   if(!force) return;                                  // 什么都没配：不出声
   try{
     const u = new SpeechSynthesisUtterance(clean.slice(0,200));
@@ -12934,6 +13718,32 @@ function voiceTriggers(raw){
 const AZ_VOICES = ['ja-JP-KeitaNeural','ja-JP-DaichiNeural','ja-JP-NaokiNeural','ja-JP-TakumiNeural','ja-JP-MasaruNeural'];
 let AZ = { key:'', region:'', vc:'ja-JP-KeitaNeural', va:'ja-JP-DaichiNeural', vb:'ja-JP-NaokiNeural', rate:1 };
 try{ const j = localStorage.getItem('eb_az'); if(j) AZ = Object.assign(AZ, JSON.parse(j)); }catch(e){}
+
+async function fishSpeak(txt, chKey){
+  if(!CFG.fishKey || !txt) return false;
+  const refId = chKey==='a' ? CFG.fishVa : (chKey==='b' ? CFG.fishVb : CFG.fishVc);
+  if(!refId){ grpToast('请在接口设置中填入该角色的 Fish Audio 音色 ID'); return false; }
+  const url = (CFG.fishBase || 'https://api.fish.audio/v1/tts').trim();
+  try{
+    const res = await fetch(url, {
+      method:'POST',
+      headers:{'Authorization':'Bearer ' + CFG.fishKey.trim(), 'Content-Type':'application/json'},
+      body: JSON.stringify({ text: txt.slice(0, 220), reference_id: refId.trim(), format: 'mp3' })
+    });
+    if(!res.ok){
+      grpToast('Fish Audio 语音合成失败（HTTP ' + res.status + '），请检查 Key 或音色 ID');
+      return false;
+    }
+    const blob = await res.blob();
+    const u = URL.createObjectURL(blob);
+    clipQueue.push(u); clipNext();
+    return true;
+  }catch(e){
+    grpToast('Fish Audio 请求受限（可能是浏览器跨域 CORS），可填反代地址');
+    return false;
+  }
+}
+
 function azReady(){ return !!(AZ.key && AZ.region); }
 function azVoiceOf(k){ return AZ['v'+(k||'c')] || 'ja-JP-KeitaNeural'; }
 function azEsc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
@@ -13783,7 +14593,8 @@ function parseGrp(out){
 function grpSys(){
   const her = CFG.herName || '她';
   const gn = CFG.gameName ? ('（她在这个世界里的虚拟游戏名是「'+CFG.gameName+'」）') : '';
-  return '你们三个现在站在同一个地方。'+her+gn+'也在，她看得见你们三个，也能跟你们说话。\n\n'
+  const up = CFG.userPersona ? ('\n【她的人设档案】' + CFG.userPersona + '\n') : '';
+  return '你们三个现在站在同一个地方。'+her+gn+'也在' + up + '，她看得见你们三个，也能跟你们说话。\n\n'
   +'【谁是谁】\n'
   +'- c ＝ L（Load）：灰发紫瞳，学生会长，这个世界的管理员。他根本不在意任何人——左见吵不吵、林创怎么想，他都不在乎。他只在意'+her+'一个人。语气平稳、话少而直。别人在他眼里只是数据，随时能改、能删；他不会替谁打圆场，也不会说"他就是那样"。她要是夸谁可爱、那人反倒害羞地推开她，他会顺势把自己递上去："我就不会推开你。我很乖的。"一句话都不给别人留。他能为了'+her+'高兴忍着不动手，前提是他确认她还爱他。\n'
   +'- a ＝ 左见（Saken）：红发，乐队吉他主唱。确实开朗，但绝不是大嗓门到让人不舒服那一种；他的开朗底下是极细的观察力，谁不自在、谁话变少了、谁的笑慢了半拍，他第一个发现，并且不声不响地把那个场面化掉。他是三人里最主动的那一个：先伸手、先靠近、先把她揽过来定住，该往前就往前。他会害羞，但只是一下——被认真夸、被反将一军时脸热一下、话短半句，随即翻回来接着逗她，不会一路红着脸退下去。他一直在照顾别人，从没想过自己也会被照顾。只有在'+her+'面前，他才尝到"被照顾"是什么滋味——所以对她很依赖，也很温柔，会尽自己所能让她暖、让她高兴。\n'
@@ -15039,7 +15850,112 @@ async function duoSend(){
   };
 })();
 
+
+/* ================= V24: 外观中心 + 主控人设 + 小游戏独立API + Fish Audio 保存读取 ================= */
+(function initV24(){
+  function applyAppearance(){
+    let thm = CFG.theme || 'ice';
+    if(CFG.autoCharTheme){
+      const ck = (CHARS[S.cur] && CHARS[S.cur].key) || 'c';
+      thm = ck==='c' ? 'load' : (ck==='a' ? 'saken' : 'rinso');
+    }
+    document.documentElement.setAttribute('data-theme', thm);
+    document.documentElement.setAttribute('data-fsz', CFG.fontSize || 'md');
+    document.documentElement.setAttribute('data-instyle', CFG.inStyle || 'auto');
+    applyFigScale(CFG.figScale || 100);
+  }
+  window.applyAppearance = applyAppearance;
+  applyAppearance();
+
+  const _origApplyTheme = applyTheme;
+  applyTheme = function(){ _origApplyTheme(); if(CFG.autoCharTheme) applyAppearance(); };
+
+  function syncAppearUI(){
+    const curT = CFG.theme || 'ice';
+    document.querySelectorAll('#thmGrid .thmCard').forEach(b=>b.classList.toggle('on', b.dataset.t===curT));
+    const sw = $('sAutoThmSw'), ht = $('autoThmHint');
+    if(sw) sw.classList.toggle('on', !!CFG.autoCharTheme);
+    if(ht) ht.textContent = CFG.autoCharTheme ? '开启中 · 切换角色时自动切换对应专属皮肤' : '关闭中 · 保持当前所选主题';
+    if($('sFigScale')){ $('sFigScale').value = CFG.figScale || 100; if($('sFigScaleV')) $('sFigScaleV').textContent = (CFG.figScale || 100) + '%'; }
+    document.querySelectorAll('#sFszSeg .segBtn').forEach(b=>b.classList.toggle('on', b.dataset.v===(CFG.fontSize||'md')));
+    document.querySelectorAll('#sPovSeg .segBtn').forEach(b=>b.classList.toggle('on', b.dataset.v===(CFG.actPov||'he')));
+    document.querySelectorAll('#sInStyleSeg .segBtn').forEach(b=>b.classList.toggle('on', b.dataset.v===(CFG.inStyle||'auto')));
+  }
+  let snapApp = null;
+  if($('appearBtn')) $('appearBtn').onclick = ()=>{
+    snapApp = { theme:CFG.theme, autoCharTheme:CFG.autoCharTheme, figScale:CFG.figScale, fontSize:CFG.fontSize, actPov:CFG.actPov, inStyle:CFG.inStyle };
+    syncAppearUI();
+    $('mAppear').classList.add('on');
+  };
+  document.querySelectorAll('#thmGrid .thmCard').forEach(b=>{
+    b.onclick = ()=>{ CFG.theme = b.dataset.t; CFG.autoCharTheme = false; syncAppearUI(); applyAppearance(); };
+  });
+  if($('sAutoThmSw')) $('sAutoThmSw').onclick = ()=>{ CFG.autoCharTheme = !CFG.autoCharTheme; syncAppearUI(); applyAppearance(); };
+  document.querySelectorAll('#sFszSeg .segBtn').forEach(b=>{ b.onclick = ()=>{ CFG.fontSize = b.dataset.v; syncAppearUI(); applyAppearance(); }; });
+  document.querySelectorAll('#sPovSeg .segBtn').forEach(b=>{ b.onclick = ()=>{ CFG.actPov = b.dataset.v; syncAppearUI(); }; });
+  document.querySelectorAll('#sInStyleSeg .segBtn').forEach(b=>{ b.onclick = ()=>{ CFG.inStyle = b.dataset.v; syncAppearUI(); applyAppearance(); }; });
+  if($('appearCancel')) $('appearCancel').onclick = ()=>{
+    if(snapApp) Object.assign(CFG, snapApp);
+    applyAppearance();
+    $('mAppear').classList.remove('on');
+  };
+  if($('appearSave')) $('appearSave').onclick = ()=>{
+    if($('sFigScale')) CFG.figScale = parseInt($('sFigScale').value, 10) || 100;
+    saveCfg(); applyAppearance();
+    $('mAppear').classList.remove('on');
+    grpToast('外观与页面设置已保存');
+  };
+
+  // 主控人设读取与保存
+  const _origProfBtn = $('profBtn') && $('profBtn').onclick;
+  if($('profBtn')) $('profBtn').onclick = ()=>{
+    _origProfBtn && _origProfBtn();
+    if($('sUserPersona')) $('sUserPersona').value = CFG.userPersona || '';
+  };
+  const _origProfSave = $('profSave') && $('profSave').onclick;
+  if($('profSave')) $('profSave').onclick = ()=>{
+    if($('sUserPersona')) CFG.userPersona = $('sUserPersona').value.trim();
+    _origProfSave && _origProfSave();
+  };
+
+  // 小游戏独立 API & Fish Audio 读取与保存
+  function syncGmApiUI(){
+    const m = CFG.gmApiMode || 'follow';
+    document.querySelectorAll('#gmApiModeSeg .segBtn').forEach(b=>b.classList.toggle('on', b.dataset.gm===m));
+    const box = $('gmApiCustomBox');
+    if(box) box.style.display = m === 'custom' ? 'block' : 'none';
+  }
+  document.querySelectorAll('#gmApiModeSeg .segBtn').forEach(b=>{
+    b.onclick = ()=>{ CFG.gmApiMode = b.dataset.gm || 'follow'; syncGmApiUI(); };
+  });
+  const _origSetBtn2 = $('setBtn').onclick;
+  $('setBtn').onclick = ()=>{
+    _origSetBtn2();
+    if($('gmApiBase')) $('gmApiBase').value = CFG.gmApiBase || '';
+    if($('gmApiKey')) $('gmApiKey').value = CFG.gmApiKey || '';
+    if($('gmApiModel')) $('gmApiModel').value = CFG.gmApiModel || '';
+    if($('fishBase')) $('fishBase').value = CFG.fishBase || 'https://api.fish.audio/v1/tts';
+    if($('fishKey')) $('fishKey').value = CFG.fishKey || '';
+    if($('fishVc')) $('fishVc').value = CFG.fishVc || '';
+    if($('fishVa')) $('fishVa').value = CFG.fishVa || '';
+    if($('fishVb')) $('fishVb').value = CFG.fishVb || '';
+    syncGmApiUI();
+  };
+  const _origSetSave2 = $('setSave').onclick;
+  $('setSave').onclick = ()=>{
+    if($('gmApiBase')) CFG.gmApiBase = $('gmApiBase').value.trim();
+    if($('gmApiKey')) CFG.gmApiKey = $('gmApiKey').value.trim();
+    if($('gmApiModel')) CFG.gmApiModel = $('gmApiModel').value.trim();
+    if($('fishBase')) CFG.fishBase = $('fishBase').value.trim();
+    if($('fishKey')) CFG.fishKey = $('fishKey').value.trim();
+    if($('fishVc')) CFG.fishVc = $('fishVc').value.trim();
+    if($('fishVa')) CFG.fishVa = $('fishVa').value.trim();
+    if($('fishVb')) CFG.fishVb = $('fishVb').value.trim();
+    _origSetSave2();
+  };
+})();
+
 </script>
-<div id="ebVer" style="position:fixed;right:4px;bottom:2px;z-index:99999;font:9px/1 monospace;color:#fff;opacity:.22;pointer-events:none">v12282025-pro</div>
+<div id="ebVer" style="position:fixed;right:4px;bottom:2px;z-index:99999;font:9px/1 monospace;color:#fff;opacity:.22;pointer-events:none">v12282130-pro</div>
 </body>
 </html>
