@@ -3119,7 +3119,7 @@ body.soloHome #boxwrap{display:none!important}
 
 
 /* ==========================================================================
-   V17 精修：横屏顶栏极简化 + 空盒子暗黑可爱亚文化小手机整套皮肤
+   V18 精修：横屏顶栏极简化 + 清透水蓝奶白液态毛玻璃小手机（锁屏/桌面/黑胶/壁纸设置/放大头像）
    ========================================================================== */
 
 /* 横屏右上角的多人/互动/氛围/点名全部收进 ≡ 工具栏居中弹窗 */
@@ -3138,187 +3138,306 @@ body.soloHome #boxwrap{display:none!important}
   box-shadow:0 0 14px -3px rgba(139,92,255,.72);
 }
 
-/* ---------- 小手机整套暗黑可爱亚文化皮肤 ---------- */
+/* ---------- 清透水蓝 × 奶白液态毛玻璃小手机 ---------- */
 .phFrame{
-  background:#0c0a12!important;
-  border:2px solid rgba(226,214,248,.34)!important;
-  box-shadow:0 26px 70px rgba(0,0,0,.88), 0 0 0 1px rgba(139,92,255,.28), inset 0 0 0 1px rgba(255,255,255,.08)!important;
+  background:linear-gradient(165deg, #e7f3ff 0%, #f5f9ff 48%, #dcedff 100%)!important;
+  border:2.5px solid rgba(255,255,255,.88)!important;
+  box-shadow:0 24px 68px rgba(18,42,78,.38), 0 0 0 1px rgba(146,196,248,.45), inset 0 1px 0 rgba(255,255,255,.95)!important;
+  color:#253549!important;
 }
 .phStatus{
-  background:#0a0810!important;
-  border-bottom:1px dashed rgba(210,196,238,.22)!important;
-  color:rgba(235,226,248,.88)!important;
+  background:rgba(255,255,255,.52)!important;
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-bottom:1px solid rgba(155,198,242,.28)!important;
+  color:#38506b!important;font-weight:600;
 }
+.phSig.mon{color:#e13b5c!important;text-shadow:0 0 8px rgba(225,59,92,.35)!important}
 .phHead{
-  background:#0e0b16!important;
-  border-bottom:1.5px solid rgba(220,206,248,.22)!important;
+  background:rgba(255,255,255,.72)!important;
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  border-bottom:1px solid rgba(162,202,244,.32)!important;
 }
 .phHead b{
-  font-family:"PingFang SC","Noto Sans SC",sans-serif;
-  letter-spacing:.08em!important;
+  color:#1f324a!important;font-weight:600!important;letter-spacing:.04em!important;
 }
-.phHead b::after{content:' ♥';font-size:11px;color:#b894ff;opacity:.85}
 .phHead button{
-  border-radius:4px!important;
-  background:rgba(255,255,255,.06)!important;
-  border:1px solid rgba(220,206,248,.24)!important;
+  border-radius:10px!important;
+  background:rgba(255,255,255,.78)!important;
+  border:1px solid rgba(158,198,240,.45)!important;
+  color:#385475!important;box-shadow:0 2px 8px rgba(110,162,218,.14)!important;
 }
 .phBody{
   position:relative;
-  background-color:#0e0b15;
-  background-image:
-    radial-gradient(rgba(180,152,255,.14) 1px, transparent 1px),
-    radial-gradient(circle at 0% 0%, rgba(139,92,255,.12), transparent 42%),
-    radial-gradient(circle at 100% 100%, rgba(215,52,96,.10), transparent 42%);
-  background-size:14px 14px, 100% 100%, 100% 100%;
+  background:#f4f9ff!important;
+  background-image:none!important;
+  color:#223348;
 }
-/* 桌面页：P3 像素黑猫壁纸 + 暗角沉底 + 双层虚线蕾丝边框装饰 */
-.phIosHome{
-  position:relative;overflow:hidden;border-radius:14px;
-  padding:14px 10px 10px!important;
-  background:
-    radial-gradient(circle at 50% 46%, rgba(10,8,16,.18) 0%, rgba(8,6,14,.62) 66%, rgba(5,4,10,.88) 100%),
-    url('https://s41.ax1x.com/2026/12/26/pukXrqS.jpg') center/cover no-repeat!important;
-  border:1.5px solid rgba(235,225,252,.36);
-  box-shadow:inset 0 0 0 4px rgba(10,8,16,.72), inset 0 0 0 5px rgba(205,186,255,.26);
-}
-.phIosHome::before{
-  content:'✦ ────────────── ✦';
-  position:absolute;top:5px;left:0;right:0;text-align:center;
-  font-size:9px;letter-spacing:.2em;color:rgba(230,218,255,.58);pointer-events:none;
-}
-.phIosClock{
-  position:relative;margin:14px 4px 18px!important;padding:12px 10px!important;
-  border-radius:6px!important;
-  background:rgba(12,9,20,.76)!important;
-  border:1.5px dashed rgba(226,214,250,.48)!important;
-  box-shadow:3px 3px 0 rgba(139,92,255,.32)!important;
-}
-.phIosClock .tm{
-  font-family:ui-monospace,"SF Mono",Menlo,monospace!important;
-  font-size:32px!important;font-weight:600!important;letter-spacing:.08em!important;
-  text-shadow:2px 2px 0 rgba(114,68,215,.55);
-}
-.phClockCat{
-  position:absolute;right:6px;top:-22px;width:54px;height:auto;pointer-events:none;
-  filter:drop-shadow(0 0 2px rgba(255,255,255,.65)) drop-shadow(0 3px 6px rgba(0,0,0,.7));
-}
-.phAppIco{
-  border-radius:8px!important;
-  background:rgba(14,11,22,.86)!important;
-  border:1.5px solid rgba(232,222,252,.58)!important;
-  box-shadow:3px 3px 0 rgba(139,92,255,.38)!important;
-}
-.phAppIco.wx{border-color:rgba(170,240,205,.72)!important;box-shadow:3px 3px 0 rgba(42,196,108,.35)!important}
-.phAppIco.xhs{border-color:rgba(255,168,184,.72)!important;box-shadow:3px 3px 0 rgba(242,56,78,.35)!important}
-.phAppIco.mus{border-color:rgba(205,180,255,.78)!important;box-shadow:3px 3px 0 rgba(145,86,255,.42)!important}
-.phAppIco.cal{border-color:rgba(168,216,255,.72)!important;box-shadow:3px 3px 0 rgba(64,174,255,.35)!important}
-.phApp small{
-  background:rgba(10,8,16,.72);padding:1px 6px;border-radius:4px;
-  border:1px solid rgba(255,255,255,.14);font-size:10px!important;
-}
-.phIosDock{
-  border-radius:10px!important;
-  background:rgba(12,9,20,.82)!important;
-  border:1.5px dashed rgba(226,214,250,.36)!important;
+.phBody.isGlassBg{
+  padding:0!important;
+  overflow:hidden!important;
 }
 
-/* 微信聊天页：漫画网点日期条 + 无尾巴硬边框气泡 + 像素爱心角标 + 时间戳 + P1/P2黑猫贴纸 */
+/* 锁屏页 & 桌面页液态玻璃基底 */
+.phGlassScreen{
+  position:relative;width:100%;height:100%;display:flex;flex-direction:column;
+  padding:16px 14px 14px;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  background:
+    radial-gradient(circle at 18% 14%, rgba(255,255,255,.88) 0%, transparent 48%),
+    radial-gradient(circle at 84% 78%, rgba(168,214,255,.68) 0%, transparent 54%),
+    linear-gradient(160deg, #dff0ff 0%, #f6fbff 52%, #d5ebff 100%);
+  background-size:cover;background-position:center;
+}
+.phGlassScreen.hasCustomBg::before{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg, rgba(245,251,255,.22), rgba(235,246,255,.32));
+}
+.phGlassScreen > *{position:relative;z-index:2}
+
+/* 小翅膀毛玻璃时钟卡片（还原 iScreen 液态玻璃质感） */
+.phWingClock{
+  padding:14px 12px 13px;border-radius:24px;margin:6px 0 14px;text-align:center;
+  background:rgba(255,255,255,.52);
+  border:1.5px solid rgba(255,255,255,.86);
+  backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);
+  box-shadow:0 10px 28px rgba(96,154,218,.18), inset 0 1px 0 rgba(255,255,255,.95);
+}
+.phWingTop{
+  font-size:11px;color:#6c93bd;letter-spacing:.18em;margin-bottom:4px;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+}
+.phWingRow{
+  display:flex;align-items:center;justify-content:center;gap:8px;margin:2px 0 10px;
+}
+.phWingSvg{width:34px;height:22px;stroke:#78a6d8;fill:rgba(255,255,255,.78);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+.phWingSvg.r{transform:scaleX(-1)}
+.phWingTime{
+  font-size:40px;font-weight:700;letter-spacing:.04em;line-height:1;
+  color:#4f79a8;font-variant-numeric:tabular-nums;
+  text-shadow:0 2px 10px rgba(255,255,255,.9);
+}
+.phWingPills{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+.phWingPill{
+  padding:4px 11px;border-radius:999px;font-size:10.5px;font-weight:500;
+  background:rgba(255,255,255,.82);color:#507398;
+  border:1px solid rgba(255,255,255,.95);
+  box-shadow:0 2px 6px rgba(108,162,220,.14);
+}
+
+/* 锁屏页通知胶囊 & 解锁按钮 */
+.phLockNotice{
+  display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:18px;margin-bottom:8px;
+  background:rgba(255,255,255,.64);border:1.5px solid rgba(255,255,255,.88);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  box-shadow:0 6px 18px rgba(96,154,218,.15);cursor:pointer;
+}
+.phLockNotice img{width:36px;height:36px;border-radius:10px;object-fit:cover;flex:0 0 36px}
+.phLockNotice b{display:block;font-size:12.5px;color:#243a54}
+.phLockNotice small{display:block;font-size:11px;color:#5c7a9c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:210px}
+.phUnlockBtn{
+  margin-top:auto;align-self:center;padding:10px 26px;border-radius:999px;cursor:pointer;
+  background:rgba(255,255,255,.66);border:1.5px solid rgba(255,255,255,.92);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  color:#416894;font-size:12.5px;font-weight:600;letter-spacing:.12em;font-family:inherit;
+  box-shadow:0 8px 22px rgba(96,154,218,.22);transition:.18s;
+}
+.phUnlockBtn:active{transform:scale(.95);background:rgba(255,255,255,.88)}
+
+/* 桌面页：黑胶唱片机玻璃组件 + App 玻璃图标 + 悬浮 Dock */
+.phHomeRow{
+  display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:2px 0 14px;align-items:stretch;
+}
+.phMiniApps{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.phVinylCard{
+  position:relative;border-radius:22px;padding:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:rgba(255,255,255,.52);border:1.5px solid rgba(255,255,255,.88);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  box-shadow:0 10px 24px rgba(96,154,218,.18), inset 0 1px 0 rgba(255,255,255,.95);
+  cursor:pointer;
+}
+.phVinylDisc{
+  width:94px;height:94px;border-radius:50%;position:relative;display:grid;place-items:center;
+  background:
+    radial-gradient(circle, #fff 0 26%, rgba(160,204,248,.45) 27% 32%, rgba(255,255,255,.92) 33% 44%, rgba(162,208,250,.55) 45% 58%, rgba(255,255,255,.88) 59% 74%, rgba(146,196,246,.65) 75% 100%);
+  border:2px solid rgba(255,255,255,.92);
+  box-shadow:0 6px 16px rgba(96,154,218,.25);
+  animation:phVinylSpin 9s linear infinite;
+}
+.phVinylDisc.paused{animation-play-state:paused}
+@keyframes phVinylSpin{to{transform:rotate(360deg)}}
+.phVinylDisc img{width:54px;height:54px;object-fit:contain;border-radius:50%;pointer-events:none}
+.phVinylArm{
+  position:absolute;top:10px;right:12px;width:10px;height:10px;border-radius:50%;
+  background:#fff;border:2px solid #78a6d8;box-shadow:0 2px 6px rgba(96,154,218,.3);
+}
+.phVinylArm::after{
+  content:'';position:absolute;top:7px;left:2px;width:2px;height:36px;
+  background:linear-gradient(180deg,#78a6d8,#b6d8fb);transform:rotate(14deg);transform-origin:top;
+}
+.phVinylLbl{font-size:10px;color:#557aa3;margin-top:6px;letter-spacing:.06em}
+.phApp{color:#355272!important}
+.phAppIco{
+  width:52px!important;height:52px!important;border-radius:16px!important;
+  background:rgba(255,255,255,.64)!important;
+  border:1.5px solid rgba(255,255,255,.92)!important;
+  backdrop-filter:blur(16px)!important;-webkit-backdrop-filter:blur(16px)!important;
+  box-shadow:0 6px 16px rgba(96,154,218,.18), inset 0 1px 0 rgba(255,255,255,.95)!important;
+}
+.phAppIco svg{stroke:#4e7eb2!important;width:24px!important;height:24px!important}
+.phApp small{
+  background:none!important;border:none!important;padding:0!important;
+  color:#38577a!important;font-size:10.5px!important;font-weight:500;
+  text-shadow:0 1px 4px rgba(255,255,255,.9)!important;
+}
+.phIosDock{
+  margin-top:auto;padding:9px 12px!important;border-radius:22px!important;
+  background:rgba(255,255,255,.58)!important;
+  border:1.5px solid rgba(255,255,255,.9)!important;
+  box-shadow:0 8px 24px rgba(96,154,218,.2)!important;
+}
+.phIosDock .phAppIco{width:44px!important;height:44px!important;border-radius:14px!important}
+
+/* 微信聊天页：干净冷白底 + 放大头像(44px) + 清透水蓝/纯白圆润气泡 */
 .phDateDiv{
   display:flex;align-items:center;justify-content:center;gap:8px;
-  margin:2px 0 12px;font-size:10.5px;color:rgba(222,210,245,.68);letter-spacing:.08em;
+  margin:2px 0 12px;font-size:10.5px;color:#7c99b8;letter-spacing:.06em;
 }
 .phDateDiv::before,.phDateDiv::after{
-  content:'';flex:1;height:1px;border-top:1px dashed rgba(210,196,240,.25);
+  content:'';flex:1;height:1px;border-top:1px dashed rgba(146,190,236,.45);
 }
-.phBubRow{margin-bottom:13px!important;align-items:flex-end!important}
+.phBubRow{margin-bottom:13px!important;align-items:flex-start!important;gap:9px!important}
 .phBubAv{
-  width:34px!important;height:34px!important;flex:0 0 34px!important;border-radius:6px!important;
-  border:1.5px solid rgba(235,224,255,.55)!important;
-  box-shadow:2px 2px 0 rgba(139,92,255,.35)!important;
+  width:44px!important;height:44px!important;flex:0 0 44px!important;border-radius:12px!important;
+  background:#fff!important;border:1.5px solid rgba(162,202,244,.65)!important;
+  box-shadow:0 3px 10px rgba(98,154,216,.18)!important;
 }
+.phBubAv svg{stroke:#6b96c4!important;width:22px!important;height:22px!important}
+.phBubName{color:#5e81a8!important;font-size:10.5px!important;margin:0 0 4px 2px!important}
 .phBubLine{display:flex;align-items:flex-end;gap:6px}
 .phBubRow.me .phBubLine{flex-direction:row-reverse}
 .phBubMeta{
-  font-size:9px;line-height:1.25;color:rgba(205,194,230,.52);font-family:ui-monospace,monospace;
+  font-size:9.5px;line-height:1.25;color:#8aa6c4;font-family:ui-monospace,monospace;
   white-space:nowrap;text-align:right;flex:0 0 auto;
 }
 .phBubRow:not(.me) .phBubMeta{text-align:left}
 .phBub{
-  position:relative;border-radius:4px!important;padding:8px 11px!important;
-  background:#f2eef8!important;color:#14101d!important;
-  border:1.5px solid #09070e!important;
-  box-shadow:3px 3px 0 rgba(139,92,255,.45)!important;
-  font-size:12.8px!important;line-height:1.6!important;
+  position:relative;border-radius:16px!important;padding:9px 13px!important;
+  background:#ffffff!important;color:#1e2e42!important;
+  border:1px solid rgba(176,210,245,.65)!important;
+  box-shadow:0 4px 12px rgba(108,162,220,.14)!important;
+  font-size:13.2px!important;line-height:1.6!important;
 }
 .phBub::before{
-  content:'♥';position:absolute;top:-7px;right:-6px;font-size:10px;line-height:1;
-  color:#8b5cff;text-shadow:0 0 4px rgba(139,92,255,.65);pointer-events:none;
+  content:'♡';position:absolute;top:-7px;right:-4px;font-size:10px;line-height:1;
+  color:#79b2ec;pointer-events:none;
 }
 .phBubRow.me .phBub{
-  background:#181224!important;color:#f4eefc!important;
-  border:1.5px solid rgba(214,196,255,.68)!important;
-  box-shadow:-3px 3px 0 rgba(139,92,255,.42)!important;
+  background:linear-gradient(135deg, #6eb2f7, #8ec5fc)!important;color:#ffffff!important;
+  border:1px solid rgba(255,255,255,.75)!important;
+  box-shadow:0 4px 14px rgba(110,178,247,.32)!important;
 }
 .phBubRow.me .phBub::before{
-  content:'♡';left:-6px;right:auto;color:#e0cfff;
+  content:'♥';left:-4px;right:auto;color:#6caef5;
 }
 .phBubCard{
-  border-radius:4px!important;background:#161022!important;
-  border:1.5px dashed rgba(206,184,255,.55)!important;
-  box-shadow:3px 3px 0 rgba(139,92,255,.35)!important;
+  border-radius:14px!important;background:#fff!important;color:#1f334a!important;
+  border:1px solid rgba(154,198,242,.65)!important;
+  box-shadow:0 4px 12px rgba(108,162,220,.16)!important;
+}
+.phBubCard b{color:#1f334a!important}
+.phBubCard small{color:#5e80a4!important}
+.phSysNotice{
+  background:rgba(134,184,236,.16)!important;color:#5a7c9e!important;
 }
 .phChatSticker{
-  position:sticky;bottom:4px;left:2px;width:62px;height:auto;z-index:4;
-  cursor:pointer;opacity:.92;transition:transform .18s ease;
-  filter:drop-shadow(0 0 2px rgba(255,255,255,.72)) drop-shadow(0 4px 10px rgba(0,0,0,.7));
+  position:sticky;bottom:6px;left:4px;width:62px;height:auto;z-index:4;
+  cursor:pointer;opacity:.94;transition:transform .18s ease;
+  filter:drop-shadow(0 3px 8px rgba(96,154,218,.25));
   pointer-events:auto;margin-top:8px;display:block;
 }
 .phChatSticker:active{transform:scale(.9) rotate(-6deg)}
 .phListCat{
-  display:block;width:68px;margin:14px auto 4px;opacity:.88;cursor:pointer;
-  filter:drop-shadow(0 0 2px rgba(255,255,255,.65)) drop-shadow(0 4px 10px rgba(0,0,0,.65));
+  display:block;width:68px;margin:14px auto 4px;opacity:.9;cursor:pointer;
+  filter:drop-shadow(0 3px 8px rgba(96,154,218,.22));
 }
 
-/* 微信底部输入栏：复古方框 + 硬描边 */
+/* 微信底部输入栏 & 工具宫格（参考 P1 干净白底线条风） */
 .phFoot{
-  background:#0d0a14!important;
-  border-top:1.5px solid rgba(220,206,248,.22)!important;
+  background:rgba(255,255,255,.88)!important;
+  border-top:1px solid rgba(168,206,244,.38)!important;
 }
 .phFoot input{
-  border-radius:4px!important;
-  background:#151120!important;
-  border:1.5px solid rgba(220,206,248,.34)!important;
+  border-radius:999px!important;
+  background:#eef5fc!important;color:#1e2e42!important;
+  border:1px solid rgba(168,206,244,.48)!important;
 }
+.phFoot input::placeholder{color:#86a3c2!important}
 .phIcoBtn{
-  border-radius:4px!important;
-  background:#151120!important;
-  border:1.5px solid rgba(220,206,248,.30)!important;
+  border-radius:50%!important;
+  background:#f4f9ff!important;color:#3d5f84!important;
+  border:1px solid rgba(168,206,244,.52)!important;
 }
 .phFoot #phSend{
-  border-radius:4px!important;
-  background:#1b132b!important;
-  border:1.5px solid rgba(196,168,255,.65)!important;
+  border-radius:999px!important;
+  background:linear-gradient(135deg, #6eb2f7, #8ec5fc)!important;
+  border:none!important;color:#fff!important;
+  box-shadow:0 3px 10px rgba(110,178,247,.35)!important;
 }
+.phPanel{
+  background:#f7fbff!important;border-top:1px solid rgba(168,206,244,.35)!important;
+}
+.phFoot .phToolIco{
+  background:#ffffff!important;color:#2f4c6e!important;
+  border:1px solid rgba(176,210,244,.55)!important;
+  box-shadow:0 3px 10px rgba(108,162,220,.14)!important;
+}
+.phToolBtn small{color:#5a7899!important}
+
+/* 微信四栏、列表、通讯录、资料页、朋友圈统一清爽水蓝奶白 */
 .phTabBar{
-  background:#0b0912!important;
-  border-top:1.5px solid rgba(220,206,248,.20)!important;
+  background:rgba(255,255,255,.86)!important;
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-top:1px solid rgba(168,206,244,.38)!important;
 }
-.phContact, .phGroup, .phCardHead, .momPost, .reqCard{
-  border-radius:6px!important;
-  background:rgba(18,14,28,.84)!important;
-  border:1.5px solid rgba(220,206,248,.22)!important;
-  box-shadow:2px 2px 0 rgba(139,92,255,.22)!important;
+.phTab{color:#7c9ab8!important}
+.phTab.on{color:#4992e6!important}
+.phHomeBarWrap{
+  background:rgba(255,255,255,.82)!important;
+  border-top:1px solid rgba(168,206,244,.22)!important;
+}
+.phHomeBar{background:rgba(102,150,204,.45)!important;box-shadow:none!important}
+.phContact, .phGroup, .phCardHead, .momPost, .reqCard, .reqVerifyBox{
+  border-radius:16px!important;
+  background:rgba(255,255,255,.84)!important;
+  border:1px solid rgba(176,212,246,.52)!important;
+  box-shadow:0 4px 14px rgba(108,162,220,.12)!important;
+  color:#21344a!important;
 }
 .phContact.pin{
-  border-color:rgba(185,154,255,.55)!important;
-  box-shadow:3px 3px 0 rgba(139,92,255,.38)!important;
+  background:linear-gradient(135deg, rgba(236,246,255,.95), rgba(255,255,255,.92))!important;
+  border-color:rgba(126,184,246,.72)!important;
 }
-.momCover{cursor:pointer}
+.phMeta .pn, .phCardMeta b, .phRow, .momTxt{color:#1f324a!important}
+.phMeta .pl, .phCardMeta small, .phRowR, .phSecTitle, .momFoot{color:#6888aa!important}
+.phMeta .pinTag{background:rgba(110,178,247,.2)!important;color:#3d7ec7!important}
+.phRow{border-bottom:1px solid rgba(176,210,244,.32)!important}
+.phRowIco{
+  background:#eef6ff!important;border:1px solid rgba(168,206,244,.48)!important;color:#4a86c8!important;
+}
+.phBtnFull{
+  background:#ffffff!important;color:#2a4563!important;
+  border:1px solid rgba(168,206,244,.58)!important;
+}
+.phBtnFull.pri{
+  background:linear-gradient(135deg, #6eb2f7, #8ec5fc)!important;color:#fff!important;border:none!important;
+}
+.momName, .momCmts b{color:#3f7ec2!important}
+.momCmts{background:#eef5fc!important;color:#2d4663!important}
+.momActBtn{background:#eef5fc!important;border-color:rgba(162,202,244,.5)!important;color:#4a6f96!important}
+.momCover{cursor:pointer;border:1.5px solid rgba(255,255,255,.85)!important}
 .momCoverHint{
   position:absolute;left:10px;top:8px;z-index:2;font-size:10px;
-  padding:2px 7px;border-radius:4px;background:rgba(10,8,16,.68);
-  border:1px solid rgba(255,255,255,.2);color:rgba(240,232,252,.82);
+  padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.78);
+  color:#385a80;font-weight:500;
 }
 
 </style>
@@ -3827,6 +3946,8 @@ body.soloHome #boxwrap{display:none!important}
       <input type="file" id="phAvInp" accept="image/*" style="display:none">
       <input type="file" id="phBgInp" accept="image/*" style="display:none">
       <input type="file" id="phMomBgInp" accept="image/*" style="display:none">
+      <input type="file" id="phLockBgInp" accept="image/*" style="display:none">
+      <input type="file" id="phHomeBgInp" accept="image/*" style="display:none">
     </div>
     <div class="phHomeBarWrap" id="phHomeBar" title="返回桌面 / 收起小手机"><div class="phHomeBar"></div></div>
   </div>
@@ -7654,6 +7775,13 @@ function pickSplashChar(k, source){
   const fromBtn = (source === 'btn');
   spPlayBgm(spRound);
   if(k === 'c'){
+    const wl = document.getElementById('spWarnLayer');
+    const existingLove = wl && wl.querySelector('#spLoveMsg');
+    if(existingLove){
+      const box = existingLove.closest('.spWarnBox');
+      if(box){ box.classList.remove('spShakeOnce'); void box.offsetWidth; box.classList.add('spShakeOnce'); }
+      return;
+    }
     showLoadConfirmModal();
     return;
   }
@@ -8534,7 +8662,7 @@ function openPhone(target){
   }else if(target === 'wx'){
     phView = 'wx_chats';
   }else{
-    phView = 'home';
+    phView = 'lock';
   }
   save(); syncPhoneBadges(); paintPhone();
   const m = $('mPhone'); if(m) m.classList.add('on');
@@ -8754,7 +8882,9 @@ function paintPhone(){
   body.style.backgroundPosition = '';
 
   const isMainTab = ['wx_chats','wx_contacts','wx_discover','wx_me'].includes(phView);
-  if(head) head.style.display = phView === 'home' ? 'none' : 'grid';
+  const isGlassPage = (phView === 'lock' || phView === 'home');
+  body.classList.toggle('isGlassBg', isGlassPage);
+  if(head) head.style.display = isGlassPage ? 'none' : 'grid';
   if(tabBar) tabBar.style.display = isMainTab ? 'grid' : 'none';
   if(foot) foot.style.display = phView === 'chat' ? 'flex' : 'none';
   if(isMainTab){
@@ -8764,29 +8894,97 @@ function paintPhone(){
   }
   syncPhoneBadges();
 
+  const WING_L = '<svg class="phWingSvg" viewBox="0 0 36 24"><path d="M33 14c-7 0-12-4-16-9-2 4-7 6-13 5 3 4 7 6 11 6-3 2-6 3-10 3 5 3 11 3 17 0 4-2 8-3 11-5z"/></svg>';
+  const WING_R = '<svg class="phWingSvg r" viewBox="0 0 36 24"><path d="M33 14c-7 0-12-4-16-9-2 4-7 6-13 5 3 4 7 6 11 6-3 2-6 3-10 3 5 3 11 3 17 0 4-2 8-3 11-5z"/></svg>';
+
+  if(phView === 'lock'){
+    const bj = getBeijingTime();
+    const dParts = bj.str.split(' ');
+    const bgStyle = S.phone.lockBg ? ('background-image:url(' + S.phone.lockBg + ');') : '';
+    const unreadCards = ['c','a','b'].filter(k=>(S.phone.unread[k]||0)>0 && !S.phone.mute[k] && !S.phone.deleted[k]).map(k=>{
+      const ci0 = grpIdx(k);
+      const msgs = (ci0>=0 && S.data[ci0] && S.data[ci0].msgs) ? S.data[ci0].msgs.filter(m=>m.wx && !m.g) : [];
+      const last = msgs.length ? stripMeta(msgs[msgs.length-1].c) : '发来一条新消息';
+      return '<div class="phLockNotice" data-k="'+k+'"><img src="'+phAvatarOf(k)+'" style="object-position:'+phAvatarPosOf(k)+'" alt=""><div><b>'+phNameOf(k)+'</b><small>'+last.replace(/</g,'&lt;').slice(0,24)+'</small></div></div>';
+    }).join('');
+    body.innerHTML = '<div class="phGlassScreen'+(S.phone.lockBg?' hasCustomBg':'')+'" style="'+bgStyle+'">'
+      + '<div class="phWingClock">'
+      + '<div class="phWingTop">✦ ♡ ✦</div>'
+      + '<div class="phWingRow">'+WING_L+'<div class="phWingTime">'+bjTimeHM()+'</div>'+WING_R+'</div>'
+      + '<div class="phWingPills"><span class="phWingPill">'+dParts[0].slice(5)+'</span><span class="phWingPill">'+(dParts[1]||'今日')+'</span><span class="phWingPill">'+bj.period+' · 18°</span></div>'
+      + '</div>'
+      + unreadCards
+      + '<button type="button" class="phUnlockBtn" id="phUnlockBtn">轻触解锁小手机 ▸</button>'
+      + '</div>';
+    if($('phUnlockBtn')) $('phUnlockBtn').onclick = ()=>phNav('home', '', false);
+    body.querySelectorAll('.phLockNotice').forEach(el=>{
+      el.onclick = ()=>phNav('chat', el.dataset.k, true);
+    });
+    return;
+  }
+
   if(phView === 'home'){
     const bj = getBeijingTime();
+    const dParts = bj.str.split(' ');
     const tot = totalWxUnread() + ((S.phone.friendReqs||[]).some(r=>!r.done) ? 1 : 0);
-    body.innerHTML = '<div class="phIosHome">'
-      + '<div class="phIosClock"><img class="phClockCat" src="https://s41.ax1x.com/2026/12/26/pukXyVg.png" alt=""><div class="tm">'+bjTimeHM()+'</div><div class="dt">'+bj.str.split(' ')[0]+' · '+bj.period+'</div></div>'
-      + '<div class="phAppGrid">'
-      + '<button type="button" class="phApp" data-app="wx"><div class="phAppIco wx"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg><span class="phAppBadge'+(tot>0?' on':'')+'" id="phIosWxBadge">'+(tot||'')+'</span></div><small>微信</small></button>'
-      + '<button type="button" class="phApp" data-app="xhs"><div class="phAppIco xhs"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div><small>小红书</small></button>'
-      + '<button type="button" class="phApp" data-app="music"><div class="phAppIco mus"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div><small>音乐</small></button>'
-      + '<button type="button" class="phApp" data-app="call"><div class="phAppIco cal"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></div><small>语音通话</small></button>'
+    const bgStyle = S.phone.homeBg ? ('background-image:url(' + S.phone.homeBg + ');') : '';
+    body.innerHTML = '<div class="phGlassScreen'+(S.phone.homeBg?' hasCustomBg':'')+'" style="'+bgStyle+'">'
+      + '<div class="phWingClock" style="padding:11px 10px 10px;margin:2px 0 12px">'
+      + '<div class="phWingRow" style="margin:0 0 8px">'+WING_L+'<div class="phWingTime" style="font-size:34px">'+bjTimeHM()+'</div>'+WING_R+'</div>'
+      + '<div class="phWingPills"><span class="phWingPill">'+dParts[0].slice(5)+'</span><span class="phWingPill">'+(dParts[1]||'今日')+'</span><span class="phWingPill">EmptyBox</span></div>'
+      + '</div>'
+      + '<div class="phHomeRow">'
+      + '<div class="phMiniApps">'
+      + '<button type="button" class="phApp" data-app="wx"><div class="phAppIco"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg><span class="phAppBadge'+(tot>0?' on':'')+'" id="phIosWxBadge">'+(tot||'')+'</span></div><small>微信</small></button>'
+      + '<button type="button" class="phApp" data-app="set"><div class="phAppIco"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"/></svg></div><small>壁纸设置</small></button>'
+      + '<button type="button" class="phApp" data-app="xhs"><div class="phAppIco"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div><small>小红书</small></button>'
+      + '<button type="button" class="phApp" data-app="lock"><div class="phAppIco"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div><small>锁屏</small></button>'
+      + '</div>'
+      + '<div class="phVinylCard" id="phVinylCard" title="点击开关背景音乐">'
+      + '<div class="phVinylArm"></div>'
+      + '<div class="phVinylDisc'+(bgmOn?'':' paused')+'"><img src="https://s41.ax1x.com/2026/12/26/pukXyVg.png" alt=""></div>'
+      + '<div class="phVinylLbl">'+(bgmOn?'♪ 播放中':'♪ 已暂停')+'</div>'
+      + '</div>'
       + '</div>'
       + '<div class="phIosDock">'
-      + '<button type="button" class="phApp" data-app="wx"><div class="phAppIco wx"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></div></button>'
-      + '<button type="button" class="phApp" data-app="xhs"><div class="phAppIco xhs"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div></button>'
-      + '<button type="button" class="phApp" data-app="music"><div class="phAppIco mus"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div></button>'
-      + '<button type="button" class="phApp" data-app="call"><div class="phAppIco cal"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></div></button>'
+      + '<button type="button" class="phApp" data-app="wx"><div class="phAppIco"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></div></button>'
+      + '<button type="button" class="phApp" data-app="set"><div class="phAppIco"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 16-5-5-6 6-2-2-5 5"/></svg></div></button>'
+      + '<button type="button" class="phApp" data-app="music"><div class="phAppIco"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div></button>'
+      + '<button type="button" class="phApp" data-app="lock"><div class="phAppIco"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div></button>'
       + '</div></div>';
+    if($('phVinylCard')) $('phVinylCard').onclick = ()=>{ bgmToggle(); paintPhone(); };
     body.querySelectorAll('.phApp').forEach(btn=>{
       btn.onclick = ()=>{
-        if(btn.dataset.app === 'wx') phNav('wx_chats', '', true);
+        const a = btn.dataset.app;
+        if(a === 'wx') phNav('wx_chats', '', true);
+        else if(a === 'set') phNav('ph_settings', '', true);
+        else if(a === 'lock') phNav('lock', '', false);
+        else if(a === 'music'){ bgmToggle(); paintPhone(); }
         else grpToast('还在完善～');
       };
     });
+    return;
+  }
+
+  if(phView === 'ph_settings'){
+    back.style.visibility = 'visible';
+    more.style.visibility = 'hidden';
+    title.textContent = '小手机设置';
+    body.innerHTML = '<div class="phSecTitle">壁纸与外观</div>'
+      + '<div class="phGroup">'
+      + '<div class="phRow" id="psLockBg"><span>锁屏背景（打开小手机第一眼）</span><div class="phRowR">'+(S.phone.lockBg?'自定义':'默认蓝白玻璃')+' ›</div></div>'
+      + '<div class="phRow" id="psHomeBg"><span>桌面背景（解锁后的桌面）</span><div class="phRowR">'+(S.phone.homeBg?'自定义':'默认蓝白玻璃')+' ›</div></div>'
+      + '</div>'
+      + '<div class="phGroup">'
+      + '<div class="phRow" id="psResetBg" style="justify-content:center;color:#557aa3">恢复默认清透水蓝奶白壁纸</div>'
+      + '</div>'
+      + '<p class="gsTip" style="text-align:center">提示：聊天背景可在每个联系人的聊天页右上角「•••」里单独设置，朋友圈封面可直接点击封面更换。</p>';
+    if($('psLockBg')) $('psLockBg').onclick = ()=>{ const i=$('phLockBgInp'); if(i){ i.value=''; i.click(); } };
+    if($('psHomeBg')) $('psHomeBg').onclick = ()=>{ const i=$('phHomeBgInp'); if(i){ i.value=''; i.click(); } };
+    if($('psResetBg')) $('psResetBg').onclick = ()=>{
+      delete S.phone.lockBg; delete S.phone.homeBg;
+      save(); paintPhone(); grpToast('已恢复默认水蓝奶白壁纸');
+    };
     return;
   }
 
@@ -9755,7 +9953,7 @@ let avTarget = 'char';
     }
   };
   if(hb) hb.onclick = ()=>{
-    if(phView === 'home') closePhone();
+    if(phView === 'home' || phView === 'lock') closePhone();
     else { phHistory = []; phNav('home', '', false); }
   };
   if(pm) pm.onclick = ()=>{
@@ -9905,6 +10103,16 @@ let avTarget = 'char';
       else S.phone.avatars[avTarget] = url;
       save(); paintPhone(); grpToast('头像已保存');
     }catch(e){}
+  });
+  const lockBgInp = $('phLockBgInp');
+  if(lockBgInp) lockBgInp.addEventListener('change', async ()=>{
+    const f = lockBgInp.files && lockBgInp.files[0]; if(!f) return;
+    try{ S.phone.lockBg = await compressImage(f, 800, 0.76); save(); paintPhone(); grpToast('锁屏背景已更新'); }catch(e){}
+  });
+  const homeBgInp = $('phHomeBgInp');
+  if(homeBgInp) homeBgInp.addEventListener('change', async ()=>{
+    const f = homeBgInp.files && homeBgInp.files[0]; if(!f) return;
+    try{ S.phone.homeBg = await compressImage(f, 800, 0.76); save(); paintPhone(); grpToast('桌面背景已更新'); }catch(e){}
   });
   const momBgInp = $('phMomBgInp');
   if(momBgInp) momBgInp.addEventListener('change', async ()=>{
@@ -13072,6 +13280,6 @@ window.addEventListener('focus', ()=>{
 });
 
 </script>
-<div id="ebVer" style="position:fixed;right:4px;bottom:2px;z-index:99999;font:9px/1 monospace;color:#fff;opacity:.22;pointer-events:none">v12260310-pro</div>
+<div id="ebVer" style="position:fixed;right:4px;bottom:2px;z-index:99999;font:9px/1 monospace;color:#fff;opacity:.22;pointer-events:none">v12281715-pro</div>
 </body>
 </html>
