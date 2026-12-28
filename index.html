@@ -3788,6 +3788,196 @@ body.duo #duoExitBtn{display:inline-flex;align-items:center}
 }
 #duoNextHint.on{display:block}
 
+
+/* ==========================================================================
+   V21 精修：温柔淡紫毛玻璃 + 精致送走按钮 + 左侧可折叠多人数值 + 竖屏三人同场
+            + 桌面拉高时钟/1:1正方形小组件/清透蓝白唱片 + 拟真淘宝/饿了么/拼多多 + 酒馆式API与小手机独立API
+   ========================================================================== */
+
+/* 1. 温柔淡紫色 / 薰衣草奶雾毛玻璃全局重调 */
+.card, .msCard, .peekCard, #pickWho .pwCard{
+  background:linear-gradient(155deg, rgba(66,52,102,.52) 0%, rgba(42,32,72,.58) 100%)!important;
+  border:1px solid rgba(226,210,255,.28)!important;
+  box-shadow:0 20px 54px rgba(24,14,48,.42), inset 0 1px 0 rgba(255,255,255,.26), inset 0 0 26px rgba(214,192,255,.08)!important;
+  backdrop-filter:blur(26px) saturate(155%)!important;
+  -webkit-backdrop-filter:blur(26px) saturate(155%)!important;
+}
+.modal{
+  background:rgba(22,16,40,.42)!important;
+  backdrop-filter:blur(10px)!important;-webkit-backdrop-filter:blur(10px)!important;
+}
+#locPill, #moreBtn, #hud, #hudFoldBtn{
+  background:linear-gradient(145deg, rgba(72,58,112,.44), rgba(46,36,80,.52))!important;
+  border:1px solid rgba(228,214,255,.28)!important;
+  box-shadow:0 8px 24px rgba(22,14,44,.28), inset 0 1px 0 rgba(255,255,255,.22)!important;
+  backdrop-filter:blur(18px) saturate(150%)!important;-webkit-backdrop-filter:blur(18px) saturate(150%)!important;
+}
+#inrow{
+  background:linear-gradient(145deg, rgba(68,54,108,.48), rgba(44,34,76,.56))!important;
+  border:1px solid rgba(226,212,255,.28)!important;
+  box-shadow:0 8px 24px rgba(20,12,42,.32), inset 0 1px 0 rgba(255,255,255,.2)!important;
+}
+#wxDrawer{
+  background:linear-gradient(155deg, rgba(64,50,104,.54), rgba(40,30,70,.62))!important;
+  border:1px solid rgba(226,210,255,.26)!important;
+}
+.row button, .peekBtns button, .msIt, .gcard, .apiPreBtn, .memoTab, .memoSecTab, .memoIoGrid button,
+.soloBtns button, .mapCard, .chBtn, .kPickBtn, .rpsBtn, .logMemoBtn, .segBtn, .grpCtrlBtn{
+  background:rgba(226,212,255,.12)!important;
+  border:1px solid rgba(232,220,255,.22)!important;
+  color:#f6f1ff!important;
+}
+.row button.pri, .peekBtns button.pri, .soloBtns button.pri, .memoTab.on, .memoSecTab.on, .kPickBtn.on, .segBtn.on, .grpCtrlBtn.on{
+  background:linear-gradient(135deg, rgba(168,132,255,.46), rgba(114,82,214,.62))!important;
+  border:1px solid rgba(228,214,255,.52)!important;
+  box-shadow:0 6px 20px -4px rgba(146,108,255,.55), inset 0 1px 0 rgba(255,255,255,.28)!important;
+}
+.fld input, .fld select, #memoArea, #memoDailyArea, .logEdit{
+  background:rgba(232,220,255,.10)!important;
+  border:1px solid rgba(228,214,255,.22)!important;
+}
+.safeRow, .segRow, .favDetails{
+  background:rgba(226,212,255,.09)!important;
+  border:1px solid rgba(228,214,255,.20)!important;
+}
+#grpToast{
+  background:linear-gradient(145deg, rgba(72,56,114,.66), rgba(44,34,78,.74))!important;
+  border:1px solid rgba(228,214,255,.32)!important;
+}
+
+/* 2. 精致轻巧的「送走 TA」按钮（与顶栏温柔淡紫毛玻璃完美融合） */
+#duoExitBtn{
+  height:34px!important;padding:0 12px!important;border-radius:999px!important;gap:5px;
+  background:linear-gradient(135deg, rgba(182,148,255,.28), rgba(76,56,118,.52))!important;
+  border:1px solid rgba(228,212,255,.38)!important;
+  color:#f7f2ff!important;font-size:12px!important;letter-spacing:.04em;
+  box-shadow:0 4px 14px rgba(24,14,48,.28), inset 0 1px 0 rgba(255,255,255,.24)!important;
+  backdrop-filter:blur(16px)!important;-webkit-backdrop-filter:blur(16px)!important;
+  transition:.18s ease;
+}
+#duoExitBtn:active{transform:scale(.95)}
+#duoExitBtn svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+
+/* 3. 左侧可折叠 · 多人同步数值面板 */
+#hudFoldBtn{
+  position:fixed;left:14px;top:calc(env(safe-area-inset-top,0px) + 52px);z-index:21;
+  height:26px;padding:0 10px;border-radius:999px;font-size:10.5px;color:#f2ebff;
+  cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:4px;
+  letter-spacing:.06em;
+}
+body.soloHome #hudFoldBtn, body.break #hudFoldBtn, body.prop #hudFoldBtn{display:none!important}
+#hud{
+  top:calc(env(safe-area-inset-top,0px) + 84px)!important;
+  left:14px!important;width:142px!important;max-height:56vh;overflow-y:auto;
+  transition:opacity .2s ease, transform .2s ease;
+}
+#hud.folded{opacity:0!important;pointer-events:none!important;transform:translateX(-12px)!important}
+body.grp #hud{display:flex!important}
+.hudCharBlk{padding-bottom:6px;margin-bottom:6px;border-bottom:1px dashed rgba(226,210,255,.2)}
+.hudCharBlk:last-child{padding-bottom:0;margin-bottom:0;border-bottom:none}
+.hudCharNm{display:flex;align-items:center;gap:5px;font-size:10.5px;font-weight:600;color:#f6f0ff;margin-bottom:4px}
+.hudCharDot{width:6px;height:6px;border-radius:50%;flex:0 0 6px}
+
+/* 4. 竖屏解锁三人同场模式（左22% / 中50% / 右78% + 聚光灯） */
+@media (orientation:portrait){
+  body.grp #figwrap.grp{top:0;bottom:0;overflow:hidden}
+  body.grp #figwrap.grp #fig, body.grp #figwrap.grp #figA, body.grp #figwrap.grp #figB, body.grp #figwrap.grp #figCloth{
+    display:block!important;position:absolute!important;top:22vh!important;height:74vh!important;width:auto!important;
+    max-width:none!important;max-height:none!important;object-fit:contain!important;object-position:center top!important;
+    transform-origin:50% 0%!important;transition:opacity .25s ease, filter .35s ease, transform .35s ease!important;
+  }
+  body.grp #figwrap.grp #figA{left:22%!important;z-index:2}
+  body.grp #figwrap.grp #fig{left:50%!important;z-index:3}
+  body.grp #figwrap.grp #figCloth.on{left:50%!important;z-index:7!important;opacity:1!important}
+  body.grp #figwrap.grp #figB{left:78%!important;z-index:2}
+  body.grp #box{
+    top:auto!important;bottom:0!important;left:0!important;right:0!important;
+    padding:18px 14px calc(env(safe-area-inset-bottom,0px) + 10px)!important;
+    background:linear-gradient(180deg,rgba(12,8,24,0) 0%,rgba(12,8,24,.68) 24%,rgba(10,6,20,.92) 100%)!important;
+  }
+  body.grp #grpLine{display:flex!important;flex-direction:column;margin-bottom:6px}
+  body.grp #grpWho{display:flex;align-items:baseline;gap:6px;font-size:16px;font-weight:700;margin-bottom:4px}
+  body.grp #grpTx{font-size:15px;line-height:1.7;color:#f8f4ff;text-align:left;max-height:20vh;overflow-y:auto}
+  body.grp #grpNext{text-align:right;font-size:11px;color:#cbb8ff;margin-top:3px;opacity:0;transition:.2s}
+  body.grp #grpNext.on{opacity:.95}
+  body.grp #name{display:none!important}
+}
+
+/* 5. 小手机桌面重排：拉高顶部时间组件 + 音乐/纪念日1:1正方形 + 填满底部留白 + 清透蓝白同心圆唱片 */
+.phGlassScreen{justify-content:space-between!important;padding:14px 13px 12px!important}
+.phWingClock{
+  padding:22px 12px 20px!important;margin:0 0 14px!important;border-radius:26px!important;
+}
+.phWingTime{font-size:40px!important}
+.phHomeRow{gap:12px!important;margin:0 0 14px!important;align-items:center!important}
+.phVinylCard, .phCoupleCard{
+  aspect-ratio:1 / 1!important;width:100%!important;height:auto!important;
+  justify-content:center!important;padding:10px 8px!important;
+}
+.phVinylDisc{
+  width:98px!important;height:98px!important;
+  background:
+    repeating-radial-gradient(circle, rgba(255,255,255,.95) 0 2.5px, rgba(164,210,255,.68) 3px 5.5px, rgba(226,242,255,.92) 6px 8px),
+    radial-gradient(circle, #ffffff, #cde6ff)!important;
+  border:2.5px solid #ffffff!important;
+  box-shadow:0 8px 20px rgba(102,162,226,.28), inset 0 0 10px rgba(132,192,250,.45)!important;
+}
+.phVinylDisc::after{
+  background:#ffffff!important;border:2px solid #7ab5f0!important;
+}
+
+/* 6. 拟真淘宝 / 饿了么 / 拼多多 App 样式 + 刷新商品按钮 */
+.appHeadBar{display:flex;align-items:center;gap:7px;margin-bottom:9px}
+.appSearchBox{
+  flex:1;height:32px;border-radius:999px;padding:0 11px;display:flex;align-items:center;gap:6px;
+  font-size:11.5px;color:#7a93ad;background:#fff;border:1.5px solid #ff6a2b;
+}
+.appSearchBox.elm{border-color:#1c9eff}
+.appRefBtn{
+  height:32px;padding:0 10px;border-radius:999px;border:none;font-size:11px;font-weight:600;
+  cursor:pointer;font-family:inherit;white-space:nowrap;color:#fff;
+  background:linear-gradient(135deg,#ff7d38,#ff4a18);box-shadow:0 3px 8px rgba(255,88,36,.28);
+}
+.appRefBtn.elm{background:linear-gradient(135deg,#32adff,#0082f0);box-shadow:0 3px 8px rgba(0,130,240,.25)}
+.appRefBtn.pdd{background:linear-gradient(135deg,#ff4d5f,#e01d35);box-shadow:0 3px 8px rgba(224,29,53,.28)}
+.appCatBar{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:9px;padding-bottom:2px}
+.appCatBar::-webkit-scrollbar{display:none}
+.appCat{
+  padding:4px 10px;border-radius:999px;font-size:11px;background:#fff;color:#556e8a;
+  border:1px solid rgba(168,202,238,.5);white-space:nowrap;cursor:pointer;
+}
+.appCat.on{background:#ff5a22;color:#fff;border-color:#ff5a22;font-weight:600}
+.appCat.elm.on{background:#0088f5;border-color:#0088f5}
+.tbCard{
+  padding:10px 9px;border-radius:14px;background:#fff;border:1px solid rgba(255,148,102,.25);
+  box-shadow:0 4px 12px rgba(96,154,218,.1);display:flex;flex-direction:column;gap:4px;
+}
+.tbTagRow{display:flex;gap:4px;flex-wrap:wrap}
+.tbTag{font-size:9px;padding:1px 5px;border-radius:4px;background:#fff0ea;color:#ff4f1a;border:1px solid rgba(255,95,46,.28)}
+.tbShop{font-size:9.5px;color:#8aa0b8}
+.elmCard{
+  padding:11px;border-radius:15px;background:#fff;border:1px solid rgba(126,194,252,.38);
+  box-shadow:0 4px 12px rgba(96,154,218,.1);margin-bottom:9px;
+}
+.elmTop{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.elmMeta{font-size:10.5px;color:#6c88a6;margin:3px 0 6px}
+.elmScore{color:#ff7b1c;font-weight:700;margin-right:6px}
+.pddHero{
+  padding:12px;border-radius:16px;margin-bottom:10px;color:#fff;
+  background:linear-gradient(135deg,#ff3b4e,#d4112b);box-shadow:0 8px 20px rgba(212,17,43,.28);
+}
+.pddProgTrack{height:9px;border-radius:99px;background:rgba(255,255,255,.28);overflow:hidden;margin:7px 0 5px}
+.pddProgFill{height:100%;border-radius:99px;background:linear-gradient(90deg,#ffe066,#fff3b0)}
+.pddTicker{font-size:10px;background:rgba(0,0,0,.18);padding:4px 8px;border-radius:8px;margin-top:6px}
+
+/* 7. 酒馆式 API 拉取模型 & 测试按钮 */
+.apiActRow{display:flex;gap:6px;margin-top:6px}
+.apiActRow button{
+  flex:1;padding:6px 8px;border-radius:9px;font-size:11.5px;cursor:pointer;font-family:inherit;
+  background:rgba(226,212,255,.14);border:1px solid rgba(232,220,255,.26);color:#f6f1ff;
+}
+.apiActRow button:active{background:rgba(168,132,255,.35)}
+
 </style>
 </head>
 <body>
@@ -3805,7 +3995,7 @@ body.duo #duoExitBtn{display:inline-flex;align-items:center}
       <button class="icobtn txt" id="grpCallBtn" title="点名发言（另外两人闭嘴）">点名:全员</button>
       <div class="icobtn txt" id="grpBtn" title="多人模式">多人</div>
       <button class="icobtn txt" id="autoBtn" title="互动对话">互动</button>
-      <button type="button" id="duoExitBtn" title="退出双人拉人模式">送走 TA ×</button>
+      <button type="button" id="duoExitBtn" title="退出双人拉人模式"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="18" y1="8" x2="23" y2="13"/><line x1="23" y1="8" x2="18" y2="13"/></svg><span>送走 TA</span></button>
       <div class="icobtn" id="moreBtn" title="菜单">≡</div>
     </div>
     <div id="charWrap" style="display:none"><button type="button" id="charToggle">切换</button><div id="tabs"></div></div>
@@ -3887,6 +4077,7 @@ body.duo #duoExitBtn{display:inline-flex;align-items:center}
   </div>
 </div>
 
+<button type="button" id="hudFoldBtn" title="折叠或展开数值面板">数值 ▾</button>
 <div id="hud">
     <div class="bar"><b><span>好感<em class="enTag">AFF</em></span><span id="vLove">0</span></b><i><s id="bLove" style="width:0%"></s></i></div>
     <div class="bar"><b><span>情绪<em class="enTag">MOOD</em></span><span id="vMood">60</span></b><i><s id="bMood" style="width:60%"></s></i></div>
@@ -3997,9 +4188,26 @@ body.duo #duoExitBtn{display:inline-flex;align-items:center}
         <button type="button" class="apiPreBtn" data-b="https://api.moonshot.cn/v1/chat/completions" data-m="moonshot-v1-8k">Kimi</button>
       </div>
     </div>
-    <div class="fld"><label>接口地址</label><input id="sBase" placeholder="https://api.example.com/v1/chat/completions"></div>
-    <div class="fld"><label>模型</label><input id="sModel" placeholder="模型名称"></div>
-    <div class="fld"><label>API Key</label><input id="sKey" placeholder="填入 Key"></div>
+    <div class="fld"><label>主接口 Base URL（酒馆逻辑：填域名或 /v1 自动补全）</label><input id="sBase" placeholder="https://你的中转站/v1"></div>
+    <div class="fld"><label>主 API Key</label><input id="sKey" placeholder="填入 Key"></div>
+    <div class="fld"><label>主模型</label><input id="sModel" placeholder="模型名称（可点下方自动拉取）" list="sModelList"><datalist id="sModelList"></datalist>
+      <div class="apiActRow"><button type="button" id="sFetchModels">↻ 拉取模型列表</button><button type="button" id="sTestConn">✦ 测试连接</button></div>
+    </div>
+    <details class="favDetails" id="phApiDetails">
+      <summary>小手机独立 API（选填 · 默认跟随主 API）</summary>
+      <div class="segBtns" id="phApiModeSeg" style="margin:8px 0">
+        <button type="button" class="segBtn on" data-pm="follow">跟随主 API</button>
+        <button type="button" class="segBtn" data-pm="custom">独立 API</button>
+        <button type="button" class="segBtn" data-pm="off">关闭（省钱）</button>
+      </div>
+      <div id="phApiCustomBox" style="display:none">
+        <div class="fld" style="margin-bottom:8px;padding-bottom:6px"><label>小手机 Base URL</label><input id="phApiBase" placeholder="https://便宜中转站/v1"></div>
+        <div class="fld" style="margin-bottom:8px;padding-bottom:6px"><label>小手机 API Key</label><input id="phApiKey" placeholder="填入 Key"></div>
+        <div class="fld" style="margin-bottom:4px;padding-bottom:0;border:none"><label>小手机模型</label><input id="phApiModel" placeholder="模型名称" list="phModelList"><datalist id="phModelList"></datalist>
+          <div class="apiActRow"><button type="button" id="phFetchModels">↻ 拉取模型</button><button type="button" id="phTestConn">✦ 测试连接</button></div>
+        </div>
+      </div>
+    </details>
     <div class="fld"><label>上下文条数</label><input id="sHistN" type="number" min="6" max="200" step="2" placeholder="20"></div>
     <div class="safeRow">
       <div class="srTxt"><b>角色语音</b><small id="ttsStatHint">已关闭</small></div>
@@ -4700,7 +4908,31 @@ if(!S.v2){ CHARS.forEach((c,i)=>{ if(S.data[i]) S.data[i].love = 100; }); S.v2 =
 if(typeof S.cur!=='number') S.cur = 0;
 document.getElementById('tabs').innerHTML = CHARS.map((c,i)=>
   '<div class="tab'+(i===(S.cur||0)?' on':'')+'" data-c="'+i+'">'+c.name+'<small>'+(c.en||'')+'</small></div>').join('');
-let CFG = Object.assign({herName:'',gameName:'',herBirthday:'',base:'',model:'',key:'',temp:0.85,histN:20,figScale:100,autoApiMode:'balanced'},
+function ebApiEndpoint(base){
+  let b = String(base||'').trim().replace(/\/+$/, '');
+  if(!b) return '';
+  if(/\/chat\/completions$/i.test(b)) return b;
+  if(/\/v1$/i.test(b)) return b + '/chat/completions';
+  return b + '/v1/chat/completions';
+}
+function ebModelsEndpoint(base){
+  let b = String(base||'').trim().replace(/\/+$/, '');
+  if(!b) return '';
+  b = b.replace(/\/chat\/completions$/i, '');
+  if(/\/v1$/i.test(b)) return b + '/models';
+  return b + '/v1/models';
+}
+function getPhoneApi(){
+  const mode = CFG.phApiMode || 'follow';
+  if(mode === 'off') return { enabled:false, base:'', key:'', model:'' };
+  if(mode === 'custom'){
+    const ok = !!(CFG.phApiBase && CFG.phApiKey);
+    return { enabled:ok, base:ebApiEndpoint(CFG.phApiBase), key:CFG.phApiKey, model:CFG.phApiModel || CFG.model };
+  }
+  const ok = !!(CFG.base && CFG.key);
+  return { enabled:ok, base:ebApiEndpoint(CFG.base), key:CFG.key, model:CFG.model };
+}
+let CFG = Object.assign({herName:'',gameName:'',herBirthday:'',base:'',model:'',key:'',temp:0.85,histN:20,figScale:100,autoApiMode:'balanced',phApiMode:'follow',phApiBase:'',phApiKey:'',phApiModel:''},
   (()=>{try{return JSON.parse(localStorage.getItem('eb_cfg')||'{}')}catch(e){return {}}})());
 function save(){
   try{
@@ -5177,7 +5409,7 @@ async function maybeSummarizeGrpDaily(){
   if(!Array.isArray(S.grp.dailySummary)) S.grp.dailySummary = [];
   if(CFG.base && CFG.key){
     try{
-      const res = await fetch(CFG.base, {
+      const res = await fetch(ebApiEndpoint(CFG.base), {
         method:'POST',
         headers:{'Content-Type':'application/json','Authorization':'Bearer '+CFG.key},
         body: JSON.stringify({
@@ -5417,7 +5649,7 @@ async function maybeSummarizeDaily(ci){
   if(!Array.isArray(d.dailySummary)) d.dailySummary = [];
   if(CFG.base && CFG.key){
     try{
-      const res = await fetch(CFG.base, {
+      const res = await fetch(ebApiEndpoint(CFG.base), {
         method:'POST',
         headers:{'Content-Type':'application/json','Authorization':'Bearer '+CFG.key},
         body: JSON.stringify({
@@ -5717,7 +5949,7 @@ async function send(optsArg){
 
   const prevAnger = S.data[S.cur].anger;
   try{
-    const res = await fetch(CFG.base, {
+    const res = await fetch(ebApiEndpoint(CFG.base), {
       method:'POST',
       headers:{'Content-Type':'application/json','Authorization':'Bearer '+CFG.key},
       body: JSON.stringify({model:CFG.model, temperature:+CFG.temp||0.85, max_tokens:900, messages:buildMessages(imgObj && imgObj.full)})
@@ -5725,7 +5957,7 @@ async function send(optsArg){
     const js = await res.json();
     let out = js?.choices?.[0]?.message?.content;
     if(!out && js?.choices?.[0]?.finish_reason==='length'){          // 只思考没出声：加长再来一次
-      const r2 = await fetch(CFG.base, {
+      const r2 = await fetch(ebApiEndpoint(CFG.base), {
         method:'POST',
         headers:{'Content-Type':'application/json','Authorization':'Bearer '+CFG.key},
         body: JSON.stringify({model:CFG.model, temperature:+CFG.temp||0.85, max_tokens:1600, messages:buildMessages(imgObj && imgObj.full)})
@@ -8410,7 +8642,7 @@ async function genAutoLine(chKey, kind, promptHint, fallbackText){
     S.cur = prev;
     baseMsgs[0].content += '\n【简短自动触发】只输出 1~2 句符合你人设的回复，不要输出多余说明或选项。';
     baseMsgs.push({role:'user', content: promptHint});
-    const res = await fetch(CFG.base, {
+    const res = await fetch(ebApiEndpoint(CFG.base), {
       method:'POST',
       headers:{'Content-Type':'application/json','Authorization':'Bearer '+CFG.key},
       body: JSON.stringify({model:CFG.model, temperature:+CFG.temp||0.85, max_tokens:220, messages:baseMsgs})
@@ -9532,26 +9764,91 @@ function paintPhone(){
     phoneSendMsg({ text:promptText, card:{t:cardTitle, s:cardSub} });
   }
 
+  const DEF_TB_ITEMS = [
+    { n:'黑曜石蛇形单耳钉', p:168, d:'酷飒暗黑系，超配 Load', cat:'饰品', shop:'NOIR 暗黑首饰店', sales:'2.1万+人付款', tag:'官方立减' },
+    { n:'限量电吉他防滑拨片礼盒', p:89, d:'金属质感，左见舞台专用', cat:'好物', shop:'SAKEN 乐器行', sales:'6800+人付款', tag:'包邮' },
+    { n:'水彩珠光颜料 24 色套装', p:128, d:'温柔清透色系，送林创正好', cat:'好物', shop:'森语画材旗舰店', sales:'1.4万+人付款', tag:'好评99%' },
+    { n:'蓝白毛绒小猫蝴蝶结发夹', p:39, d:'奶呼呼地雷系可爱发饰', cat:'穿搭', shop:'甜雾杂货铺', sales:'3.5万+人付款', tag:'热卖' },
+    { n:'情侣双人纯银手链套装', p:199, d:'两根一对，锁住彼此', cat:'饰品', shop:'空盒子定制工坊', sales:'9200+人付款', tag:'送礼首选' },
+    { n:'软糯草莓奶油大号抱枕', p:68, d:'超软糯，窝在沙发抱着用', cat:'好物', shop:'绵绵家居馆', sales:'1.8万+人付款', tag:'次日达' }
+  ];
+  const DEF_ELM_ITEMS = [
+    { n:'草莓芝士波波奶茶', p:22, d:'少冰三分糖，满杯果肉', shop:'奶蓝手作茶饮', score:'4.9', sales:'月售3200+', time:'22分钟', tag:'满20减5' },
+    { n:'深夜炭火烤肉双拼饭', p:38, d:'加双份肉，排练完必吃', shop:'炭火烧肉专门店', score:'4.8', sales:'月售1800+', time:'28分钟', tag:'免配送费' },
+    { n:'日式海盐焦糖布丁双人份', p:28, d:'冰凉丝滑，入口即化', shop:'月光甜品屋', score:'5.0', sales:'月售2400+', time:'20分钟', tag:'人气第一' },
+    { n:'现烤奶油草莓可丽饼', p:32, d:'香脆饼皮配新鲜草莓', shop:'可丽饼研究所', score:'4.9', sales:'月售1500+', time:'25分钟', tag:'好评返现' },
+    { n:'热乎乎鲜虾云吞面', p:26, d:'现包大虾仁，暖胃夜宵', shop:'巷口老面馆', score:'4.8', sales:'月售4100+', time:'18分钟', tag:'极速达' }
+  ];
+  const DEF_PDD_ITEMS = [
+    { n:'超大号蓝白毛绒垂耳猫抱枕', pct:'99.99%', left:'0.01', d:'还差最后 1 刀免费带走！' },
+    { n:'旗舰款主动降噪头戴耳机', pct:'99.98%', left:'0.02', d:'邀请好友点一下立得！' },
+    { n:'100元无门槛现金提现红包', pct:'99.99%', left:'0.01', d:'真的只差最后一刀啦！' },
+    { n:'豪华进口草莓零食大礼包', pct:'99.97%', left:'0.03', d:'快喊他们帮你砍一刀！' }
+  ];
+  if(!Array.isArray(S.phone.tbItems) || !S.phone.tbItems.length) S.phone.tbItems = DEF_TB_ITEMS.slice();
+  if(!Array.isArray(S.phone.elmItems) || !S.phone.elmItems.length) S.phone.elmItems = DEF_ELM_ITEMS.slice();
+  if(!Array.isArray(S.phone.pddItems) || !S.phone.pddItems.length) S.phone.pddItems = DEF_PDD_ITEMS.slice();
+
+  async function refreshShopByApi(kind){
+    const api = getPhoneApi();
+    if(!api.enabled){
+      grpToast('小手机 API 未开启，已为你洗牌内置商品~');
+      if(kind==='tb') S.phone.tbItems.sort(()=>Math.random()-0.5);
+      else if(kind==='elm') S.phone.elmItems.sort(()=>Math.random()-0.5);
+      else S.phone.pddItems.sort(()=>Math.random()-0.5);
+      save(); paintPhone();
+      return;
+    }
+    grpToast('正在调用小手机 API 刷新新品…');
+    try{
+      const promptMap = {
+        tb: '生成6个适合二次元恋爱乙游淘宝逛街的商品JSON数组，每项含 n(商品名), p(整数价格20-300), d(10字内卖点), cat(饰品/穿搭/好物), shop(店名), sales(如"5000+人付款"), tag(如"包邮")。只输出纯JSON数组。',
+        elm: '生成5个适合情侣点外卖投喂的美食JSON数组，每项含 n(餐品名), p(整数价格18-88), d(10字内描述), shop(店名), score(如"4.9"), sales(如"月售2000+"), time(如"25分钟"), tag(如"满30减8")。只输出纯JSON数组。',
+        pdd: '生成4个搞笑又诱人的拼多多砍一刀商品JSON数组，每项含 n(商品名), pct(如"99.99%"), left(如"0.01"), d(10字内催砍文案)。只输出纯JSON数组。'
+      };
+      const res = await fetch(api.base, {
+        method:'POST',
+        headers:{'Content-Type':'application/json','Authorization':'Bearer '+api.key},
+        body: JSON.stringify({ model:api.model, temperature:0.9, max_tokens:650, messages:[{role:'user', content:promptMap[kind]}] })
+      });
+      const js = await res.json();
+      const txt = String(js?.choices?.[0]?.message?.content || '').replace(/```json|```/gi,'').trim();
+      const i0 = txt.indexOf('['), i1 = txt.lastIndexOf(']');
+      if(i0 >= 0 && i1 > i0){
+        const arr = JSON.parse(txt.slice(i0, i1+1));
+        if(Array.isArray(arr) && arr.length){
+          if(kind==='tb') S.phone.tbItems = arr;
+          else if(kind==='elm') S.phone.elmItems = arr;
+          else S.phone.pddItems = arr;
+          save(); paintPhone(); grpToast('已刷新一批全新商品！');
+          return;
+        }
+      }
+      grpToast('刷新格式异常，保留当前商品');
+    }catch(e){
+      grpToast('刷新失败：请检查小手机 API 设置');
+    }
+  }
+
   if(phView === 'app_tb'){
     back.style.visibility = 'visible';
     more.style.visibility = 'hidden';
     title.textContent = '淘宝';
-    const items = [
-      { id:'tb1', n:'黑曜石蛇形单耳钉', p:168, d:'酷飒暗黑系，超配 Load' },
-      { id:'tb2', n:'限量版电吉他拨片礼盒', p:89, d:'舞台防滑，左见会喜欢' },
-      { id:'tb3', n:'水彩珠光颜料 24 色', p:128, d:'温柔清透色系，送林创正好' },
-      { id:'tb4', n:'蓝白毛绒小猫发夹', p:39, d:'给自己买的可爱发饰' },
-      { id:'tb5', n:'情侣双人手链套装', p:199, d:'两根一对，锁住对方' },
-      { id:'tb6', n:'软糯草莓奶油抱枕', p:68, d:'摆在房间里超级软' }
-    ];
-    body.innerHTML = '<div class="shopTopBanner tb"><div><b>淘宝好物</b><small>支持给自己买或送给 TA</small></div><b>¥'+Number(S.phone.balance||0).toFixed(2)+'</b></div>'
+    const curCat = window._tbCat || '全部';
+    const cats = ['全部','饰品','穿搭','好物'];
+    const all = S.phone.tbItems || DEF_TB_ITEMS;
+    const list = curCat === '全部' ? all : all.filter(x=>(x.cat||'好物')===curCat);
+    body.innerHTML = '<div class="appHeadBar"><div class="appSearchBox">🔍 搜好物 · 钱包 ¥'+Number(S.phone.balance||0).toFixed(2)+'</div><button type="button" class="appRefBtn" id="tbRefBtn">↻ 刷新商品</button></div>'
+      + '<div class="appCatBar">' + cats.map(c=>'<span class="appCat'+(curCat===c?' on':'')+'" data-c="'+c+'">'+c+'</span>').join('') + '</div>'
       + '<div class="shopGrid">'
-      + items.map((it,idx)=>'<div class="shopItem"><b>'+it.n+'</b><small>'+it.d+'</small><div class="shopPrice">¥'+it.p+'</div>'
+      + list.map((it,idx)=>'<div class="tbCard"><div class="tbTagRow"><span class="tbTag">'+(it.tag||'包邮')+'</span></div><b>'+it.n+'</b><small>'+it.d+'</small><div class="tbShop">'+(it.shop||'优选好店')+' · '+(it.sales||'热销中')+'</div><div class="shopPrice">¥'+it.p+'</div>'
         + '<div class="shopBtns"><button type="button" class="tbFwd" data-i="'+idx+'">转发微信</button><button type="button" class="buy tbBuy" data-i="'+idx+'">下单</button></div></div>').join('')
       + '</div>';
+    if($('tbRefBtn')) $('tbRefBtn').onclick = ()=>refreshShopByApi('tb');
+    body.querySelectorAll('.appCat').forEach(el=>{ el.onclick = ()=>{ window._tbCat = el.dataset.c; paintPhone(); }; });
     body.querySelectorAll('.tbBuy').forEach(b=>{
       b.onclick = ()=>{
-        const it = items[+b.dataset.i];
+        const it = list[+b.dataset.i]; if(!it) return;
         if((S.phone.balance||0) < it.p){ grpToast('钱包余额不足，先去出门打工赚钱吧！'); return; }
         S.phone.balance = Math.round((S.phone.balance - it.p)*100)/100;
         pushSysSms('sys_exp', '【菜鸟驿站】您购买的「'+it.n+'」已发货，预计明天送达。');
@@ -9563,7 +9860,7 @@ function paintPhone(){
     });
     body.querySelectorAll('.tbFwd').forEach(b=>{
       b.onclick = ()=>{
-        const it = items[+b.dataset.i];
+        const it = list[+b.dataset.i]; if(!it) return;
         pickWxTargetAndForward('淘宝好物分享', it.n + ' · ¥' + it.p, '（给你转发了一个淘宝商品「'+it.n+'」，售价 ¥'+it.p+'，觉得怎么样？）');
       };
     });
@@ -9574,31 +9871,24 @@ function paintPhone(){
     back.style.visibility = 'visible';
     more.style.visibility = 'hidden';
     title.textContent = '饿了么';
-    const foods = [
-      { n:'草莓芝士波波奶茶', p:22, d:'少冰三分糖，甜滋滋' },
-      { n:'深夜炭火烤肉拌饭', p:38, d:'加双份肉，排练完必吃' },
-      { n:'日式海盐焦糖布丁', p:28, d:'冰凉丝滑，超治愈' },
-      { n:'现烤奶油草莓可丽饼', p:32, d:'香喷喷刚出炉' },
-      { n:'热乎乎鲜虾云吞面', p:26, d:'暖胃夜宵首选' },
-      { n:'双人豪华甜品拼盘', p:66, d:'适合和喜欢的人一起吃' }
-    ];
-    body.innerHTML = '<div class="shopTopBanner elm"><div><b>饿了么 · 外卖</b><small>可给自己或 TA 点外卖</small></div><b>¥'+Number(S.phone.balance||0).toFixed(2)+'</b></div>'
-      + '<div class="shopGrid">'
-      + foods.map((it,idx)=>'<div class="shopItem"><b>'+it.n+'</b><small>'+it.d+'</small><div class="shopPrice" style="color:#0082f0">¥'+it.p+'</div>'
-        + '<div class="shopBtns"><button type="button" class="elmSelf" data-i="'+idx+'">自己吃</button><button type="button" class="buy elmGift" data-i="'+idx+'">给TA点</button></div></div>').join('')
-      + '</div>';
+    const foods = S.phone.elmItems || DEF_ELM_ITEMS;
+    body.innerHTML = '<div class="appHeadBar"><div class="appSearchBox elm">📍 空盒子校区 · 余额 ¥'+Number(S.phone.balance||0).toFixed(2)+'</div><button type="button" class="appRefBtn elm" id="elmRefBtn">↻ 刷新美食</button></div>'
+      + foods.map((it,idx)=>'<div class="elmCard"><div class="elmTop"><div><b>'+it.n+'</b><div class="elmMeta"><span class="elmScore">★ '+(it.score||'4.9')+'</span>'+(it.sales||'月售1000+')+' · '+(it.time||'25分钟')+'</div></div><div class="shopPrice" style="color:#0082f0">¥'+it.p+'</div></div>'
+        + '<div style="font-size:11px;color:#557291;margin-bottom:7px">'+(it.shop||'严选商家')+' · '+it.d+' <span class="tbTag" style="background:#e8f4ff;color:#0082f0;border-color:#b2d9ff">'+(it.tag||'满减')+'</span></div>'
+        + '<div class="shopBtns"><button type="button" class="elmSelf" data-i="'+idx+'">给自己点</button><button type="button" class="buy elmGift" data-i="'+idx+'">投喂给 TA</button></div></div>').join('');
+    if($('elmRefBtn')) $('elmRefBtn').onclick = ()=>refreshShopByApi('elm');
     body.querySelectorAll('.elmSelf').forEach(b=>{
       b.onclick = ()=>{
-        const it = foods[+b.dataset.i];
+        const it = foods[+b.dataset.i]; if(!it) return;
         if((S.phone.balance||0) < it.p){ grpToast('钱包余额不足，先去打工赚钱吧！'); return; }
         S.phone.balance = Math.round((S.phone.balance - it.p)*100)/100;
-        pushSysSms('sys_elm', '【饿了么】您的「'+it.n+'」骑手已接单，约20分钟送达。');
+        pushSysSms('sys_elm', '【饿了么】您的「'+it.n+'」骑手已接单，约'+(it.time||'20分钟')+'送达。');
         save(); paintPhone(); grpToast('外卖已下单，注意查收短信~');
       };
     });
     body.querySelectorAll('.elmGift').forEach(b=>{
       b.onclick = ()=>{
-        const it = foods[+b.dataset.i];
+        const it = foods[+b.dataset.i]; if(!it) return;
         if((S.phone.balance||0) < it.p){ grpToast('钱包余额不足，先去打工赚钱吧！'); return; }
         S.phone.balance = Math.round((S.phone.balance - it.p)*100)/100;
         pushSysSms('sys_elm', '【饿了么】您为 TA 点的「'+it.n+'」已出餐，正在飞速配送中。');
@@ -9612,21 +9902,19 @@ function paintPhone(){
   if(phView === 'app_pdd'){
     back.style.visibility = 'visible';
     more.style.visibility = 'hidden';
-    title.textContent = '拼多多 · 砍一刀';
-    const pddItems = [
-      { n:'免费领 · 超大号蓝白毛绒猫', pct:'99.99%', d:'还差 0.01 元就能拿走！' },
-      { n:'免费领 · 最新款降噪耳机', pct:'99.98%', d:'邀请好友点一下立得！' },
-      { n:'免费领 · 100元现金红包', pct:'99.99%', d:'真的只差最后一刀啦！' },
-      { n:'免费领 · 豪华零食大礼包', pct:'99.97%', d:'快喊他们帮你砍一刀！' }
-    ];
-    body.innerHTML = '<div class="shopTopBanner pdd"><div><b>拼多多 · 砍价免费拿</b><small>转发到微信让他们帮你砍一刀</small></div><b>0元拿</b></div>'
+    title.textContent = '拼多多';
+    const pddItems = S.phone.pddItems || DEF_PDD_ITEMS;
+    body.innerHTML = '<div class="pddHero"><div style="display:flex;justify-content:space-between;align-items:center"><div><b style="font-size:15px">砍价免费拿 · 0元带走</b><div style="font-size:10.5px;opacity:.9">邀好友砍一刀，仅差最后 0.01 元！</div></div><button type="button" class="appRefBtn pdd" id="pddRefBtn" style="background:rgba(255,255,255,.22)">↻ 刷新</button></div>'
+      + '<div class="pddProgTrack"><div class="pddProgFill" style="width:98%"></div></div>'
+      + '<div class="pddTicker">🔥 刚刚 网友小猫 砍掉 0.01 元成功提现 100 元</div></div>'
       + '<div class="shopGrid">'
-      + pddItems.map((it,idx)=>'<div class="shopItem"><b>'+it.n+'</b><small>'+it.d+'</small><div class="shopPrice" style="color:#e02138">进度 '+it.pct+'</div>'
+      + pddItems.map((it,idx)=>'<div class="tbCard" style="border-color:rgba(224,29,53,.24)"><b>'+it.n+'</b><small>'+it.d+'</small><div class="shopPrice" style="color:#e01d35">已砍 '+it.pct+'</div><small style="color:#e01d35">仅差 ¥'+(it.left||'0.01')+'</small>'
         + '<div class="shopBtns"><button type="button" class="pddBtn pddSend" data-i="'+idx+'">发微信求砍一刀</button></div></div>').join('')
       + '</div>';
+    if($('pddRefBtn')) $('pddRefBtn').onclick = ()=>refreshShopByApi('pdd');
     body.querySelectorAll('.pddSend').forEach(b=>{
       b.onclick = ()=>{
-        const it = pddItems[+b.dataset.i];
+        const it = pddItems[+b.dataset.i]; if(!it) return;
         const autoPdd = {
           c: '……这种永远差 0.01 的骗局你也在点？算了，我直接把后台进度条改满，或者把原价转给你买十个，亲爱的别玩这种东西了。',
           a: '？？不是吧大姐你居然给我发拼多多砍一刀？！行行行老子帮你点了啊，下次别拿本主唱当免费劳动力！',
@@ -9634,7 +9922,7 @@ function paintPhone(){
         };
         pickWxTargetAndForward(
           '拼多多 · 帮我砍一刀',
-          it.n + '（进度 '+it.pct+'，快帮我点！）',
+          it.n + '（进度 '+it.pct+'，仅差¥'+(it.left||'0.01')+'！）',
           '（给你发了一个拼多多砍一刀链接：「'+it.n+'」，进度已经 '+it.pct+' 了，快帮我砍一刀！）',
           autoPdd
         );
@@ -10371,7 +10659,7 @@ async function phoneSendMsg(extra){
       const msgs = buildMessages(extra && extra.imgFull);
       window._wxBuildMode = false;
       msgs[0].content += '\n【微信聊天模式】你们正在用微信发文字/表情包聊天，请用自然简短的手机微信口吻回复（不要带面对面的长动作描写）。' + wxStatusPromptFor(target);
-      const res = await fetch(CFG.base, {
+      const res = await fetch(ebApiEndpoint(CFG.base), {
         method:'POST',
         headers:{'Content-Type':'application/json','Authorization':'Bearer '+CFG.key},
         body: JSON.stringify({model:CFG.model, temperature:+CFG.temp||0.85, max_tokens:700, messages:msgs})
@@ -10534,7 +10822,7 @@ async function callReply(userTxt){
       const baseMsgs = buildMessages();
       S.cur = prev;
       baseMsgs[0].content += '\n【语音通话模式】你正在和她打微信语音电话，请用简短自然的口语对话（1~2句），不要输出任何方括号标签。';
-      const res = await fetch(CFG.base, {
+      const res = await fetch(ebApiEndpoint(CFG.base), {
         method:'POST',
         headers:{'Content-Type':'application/json','Authorization':'Bearer '+CFG.key},
         body: JSON.stringify({model:CFG.model, temperature:+CFG.temp||0.85, max_tokens:300, messages:[baseMsgs[0], ...callHist.slice(-10)]})
@@ -13112,19 +13400,7 @@ function grpKick(){
 }
 async function grpEnter(){
   if(grpOn) return;
-  if(window.matchMedia('(orientation:portrait)').matches){
-    grpWantEnter = true;
-    try{
-      const el = document.documentElement;
-      if(el.requestFullscreen) await el.requestFullscreen();
-      if(screen.orientation && screen.orientation.lock){
-        await screen.orientation.lock('landscape');
-        return;
-      }
-    }catch(e){}
-    grpToast('请将手机横过来，横屏后将自动进入多人模式');
-    return;
-  }
+  if(typeof exitDuoMode==='function' && duoOn) exitDuoMode();
   grpWantEnter = false;
   grpOn = true; grpCss(true);
   ['a','b'].forEach(k=>{ const im=GIMG[k]; if(im){ im.style.opacity=''; im.style.filter=''; im.style.transition=''; } });
@@ -13302,7 +13578,7 @@ async function grpAsk(playerText, imgDataUrl){
     if(out) return out;
     throw err || new Error('NOKEY');
   }
-  const call = mt => fetch(CFG.base, {
+  const call = mt => fetch(ebApiEndpoint(CFG.base), {
     method:'POST',
     headers:{'Content-Type':'application/json','Authorization':'Bearer '+CFG.key},
     body: JSON.stringify({model:CFG.model, temperature:+CFG.temp||0.85, max_tokens:mt, messages})
@@ -13708,8 +13984,8 @@ window.__grpShowLine = grpShowLine; window.__grpClean = grpCleanMeta;
       const isPort = window.innerHeight > window.innerWidth;
       if(isPort){
         if(grpOn){
-          grpExit();
-          bubble('', '竖过来了，先退回单人。', true);
+          grpLayout();
+          if(typeof grpSpot==='function') grpSpot(grpCur);
         }else{
           ['c','a','b'].forEach(k=>{ const im=GIMG[k]; if(im) im.removeAttribute('style'); });
           try{ syncCloth(); }catch(e){}
@@ -13801,7 +14077,7 @@ async function checkAutoReturnReact(){
       role:'user',
       content:'（系统隐形事件：她刚刚离开了一阵，现在重新回到了你的面前，还没来得及开口说话。请你根据上面的离开时长与当前时段，主动开口迎接或质问她，保持你的人设，1~2句即可。）'
     });
-    const res = await fetch(CFG.base, {
+    const res = await fetch(ebApiEndpoint(CFG.base), {
       method:'POST',
       headers:{'Content-Type':'application/json','Authorization':'Bearer '+CFG.key},
       body: JSON.stringify({model:CFG.model, temperature:+CFG.temp||0.85, max_tokens:500, messages:msgs})
@@ -14141,7 +14417,7 @@ function duoShowNext(){
     $('figDuo').src = src;
   }
   document.documentElement.style.setProperty('--acc', ch.color);
-  $('nameTx').textContent = (ch.disp || ch.name) + ' · ' + (ch.en || '');
+  $('nameTx').textContent = (ch.disp || ch.name);
   typeOut(quoteLine(item.text), ()=>{
     if(hint) hint.classList.toggle('on', duoQ.length > 0);
   });
@@ -14204,17 +14480,27 @@ function exitDuoMode(){
 function openDuoPick(){
   if(grpOn){ grpToast('当前已在三人同场模式中'); return; }
   if(document.body.classList.contains('soloHome')){ grpToast('先出门找一个人，再把另一个人拉进来玩修罗场~'); return; }
+  if(duoOn){
+    if(confirm('要把第三位也直接拉进来，升级成三人同场大修罗场吗？')){
+      exitDuoMode();
+      grpEnter();
+    }
+    return;
+  }
   const curCh = CHARS[S.cur];
   const grid = $('duoPickGrid'), desc = $('duoPickDesc'), m = $('mDuoPick');
-  if(desc) desc.textContent = '当前在场：' + (curCh.disp||curCh.name) + '。选一个你想故意拉进来的角色：';
+  if(desc) desc.textContent = '当前在场：' + (curCh.disp||curCh.name) + '。选一个拉进来，或直接拉满三人：';
   if(grid){
     grid.innerHTML = CHARS.map((c, idx)=>{
       if(idx === S.cur) return '';
       return '<button type="button" class="gcard" data-di="'+idx+'" style="justify-content:center;flex-direction:column;text-align:center;gap:4px"><b>'+(c.disp||c.name)+'</b><span>'+(c.en||'')+'</span></button>';
-    }).join('');
+    }).join('')
+    + '<button type="button" class="gcard" id="duoPullAll" style="grid-column:1/-1;justify-content:center;flex-direction:column;text-align:center;gap:3px"><b>把另外俩全拉进来</b><span>直接开启三人同场修罗场（竖屏可用）</span></button>';
     grid.querySelectorAll('button[data-di]').forEach(b=>{
       b.onclick = ()=>{ m.classList.remove('on'); enterDuoMode(+b.dataset.di); };
     });
+    const pa = $('duoPullAll');
+    if(pa) pa.onclick = ()=>{ m.classList.remove('on'); grpEnter(); };
   }
   if(m) m.classList.add('on');
 }
@@ -14250,7 +14536,7 @@ async function duoSend(){
       + '请严格按下面两行格式输出两人各自的吃醋/争宠/互怼反应（每人1~2句，带动作括号，行首用 ['+ch1.key+'] 和 ['+ch2.key+'] 标记，行尾可加 [emo:表情键]）：\n'
       + '['+ch1.key+']台词 [emo:表情]\n['+ch2.key+']台词 [emo:表情]';
     const msgs = [{role:'system', content:sys}].concat(duoHist.slice(-10));
-    const res = await fetch(CFG.base, {
+    const res = await fetch(ebApiEndpoint(CFG.base), {
       method:'POST',
       headers:{'Content-Type':'application/json','Authorization':'Bearer '+CFG.key},
       body: JSON.stringify({model:CFG.model, temperature:+CFG.temp||0.85, max_tokens:500, messages:msgs})
@@ -14290,7 +14576,135 @@ async function duoSend(){
   if(sb) sb.onclick = function(){ send(); };
 })();
 
+
+/* ================= V21: 左侧可折叠多人数值 + 酒馆式拉取模型/测试连接 + 小手机独立API ================= */
+(function initV21(){
+  // 1. 左侧可折叠多人数值面板
+  const foldBtn = $('hudFoldBtn'), hudEl = $('hud');
+  let hudFolded = localStorage.getItem('eb_hud_fold') === '1';
+  function applyHudFold(){
+    if(hudEl) hudEl.classList.toggle('folded', hudFolded);
+    if(foldBtn) foldBtn.textContent = hudFolded ? '数值 ▸' : '数值 ▾';
+  }
+  if(foldBtn){
+    foldBtn.onclick = ()=>{
+      hudFolded = !hudFolded;
+      localStorage.setItem('eb_hud_fold', hudFolded ? '1' : '0');
+      applyHudFold();
+    };
+  }
+  applyHudFold();
+
+  function renderMultiHud(){
+    if(!hudEl) return;
+    let idxs = [S.cur];
+    if(typeof grpOn !== 'undefined' && grpOn){
+      idxs = [grpIdx('c'), grpIdx('a'), grpIdx('b')].filter(i=>i>=0);
+    }else if(typeof duoOn !== 'undefined' && duoOn && duoOtherIdx >= 0){
+      idxs = [S.cur, duoOtherIdx];
+    }
+    if(idxs.length <= 1){
+      // 单人模式保持原 DOM 结构并更新数值
+      if(!hudEl.querySelector('#vLove')){
+        hudEl.innerHTML = '<div class="bar"><b><span>好感<em class="enTag">AFF</em></span><span id="vLove">0</span></b><i><s id="bLove" style="width:0%"></s></i></div>'
+          + '<div class="bar"><b><span>情绪<em class="enTag">MOOD</em></span><span id="vMood">60</span></b><i><s id="bMood" style="width:60%"></s></i></div>'
+          + '<div class="bar"><b><span>警戒<em class="enTag">ALRT</em></span><span id="vAnger">0</span></b><i><s id="bAnger" style="width:0%"></s></i></div>';
+      }
+      _origUpdHud();
+      return;
+    }
+    hudEl.innerHTML = idxs.map(ci=>{
+      const ch = CHARS[ci], d = S.data[ci] || {};
+      const lv = Math.max(-100, Math.min(100, d.love|0));
+      const md = Math.max(0, Math.min(100, d.mood==null?60:d.mood|0));
+      const ag = Math.max(0, Math.min(100, d.anger|0));
+      return '<div class="hudCharBlk">'
+        + '<div class="hudCharNm"><span class="hudCharDot" style="background:'+(ch.color||'#b68eff')+'"></span>'+(ch.disp||ch.name)+'</div>'
+        + '<div class="bar"><b><span>好感</span><span>'+lv+'</span></b><i><s style="width:'+Math.min(100,Math.abs(lv))+'%;background:linear-gradient(90deg,#d84a86,#ff7eb3)"></s></i></div>'
+        + '<div class="bar"><b><span>情绪</span><span>'+md+'</span></b><i><s style="width:'+md+'%;background:linear-gradient(90deg,#4ea8ff,#93d5ff)"></s></i></div>'
+        + '<div class="bar"><b><span>警戒</span><span>'+ag+'</span></b><i><s style="width:'+ag+'%;background:linear-gradient(90deg,#ff5e45,#ff9966)"></s></i></div>'
+        + '</div>';
+    }).join('');
+  }
+  const _origUpdHud = updHud;
+  updHud = renderMultiHud;
+  const _origEnterDuo = enterDuoMode;
+  enterDuoMode = function(idx){ _origEnterDuo(idx); updHud(); };
+  const _origExitDuo = exitDuoMode;
+  exitDuoMode = function(){ _origExitDuo(); updHud(); };
+  const _origGrpEnter = grpEnter;
+  grpEnter = async function(){ await _origGrpEnter(); updHud(); };
+  const _origGrpExit = grpExit;
+  grpExit = function(){ _origGrpExit(); updHud(); };
+
+  // 2. 酒馆式拉取模型列表 + 测试连接 + 小手机独立 API 设置
+  async function fetchModelListTo(baseInp, keyInp, listEl, modelInp){
+    const url = ebModelsEndpoint(baseInp.value);
+    const key = keyInp.value.trim();
+    if(!url){ grpToast('请先填写 Base URL'); return; }
+    grpToast('正在拉取模型列表…');
+    try{
+      const res = await fetch(url, { headers: key ? {'Authorization':'Bearer '+key} : {} });
+      const js = await res.json();
+      const arr = Array.isArray(js.data) ? js.data : (Array.isArray(js.models) ? js.models : []);
+      const ids = arr.map(x=>x.id || x.name || x).filter(Boolean);
+      if(!ids.length){ grpToast('未拉取到模型，可手动输入模型名'); return; }
+      listEl.innerHTML = ids.map(id=>'<option value="'+String(id).replace(/"/g,'&quot;')+'">').join('');
+      if(!modelInp.value.trim()) modelInp.value = ids[0];
+      grpToast('成功拉取 ' + ids.length + ' 个模型！点击模型输入框即可选择');
+    }catch(e){
+      grpToast('拉取失败：接口可能不支持 /models 或跨域受限');
+    }
+  }
+  async function testApiConn(baseInp, keyInp, modelInp){
+    const url = ebApiEndpoint(baseInp.value), key = keyInp.value.trim(), model = modelInp.value.trim();
+    if(!url || !key || !model){ grpToast('请先填好 URL、Key 和模型名'); return; }
+    grpToast('正在测试连接…');
+    try{
+      const res = await fetch(url, {
+        method:'POST',
+        headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
+        body: JSON.stringify({ model, max_tokens:8, messages:[{role:'user', content:'hi'}] })
+      });
+      const js = await res.json();
+      if(js?.choices?.[0]?.message) grpToast('连接成功！模型响应正常 ✓');
+      else grpToast('返回异常：' + String(js?.error?.message || JSON.stringify(js)).slice(0,50));
+    }catch(e){
+      grpToast('连接失败：请检查地址或跨域设置');
+    }
+  }
+  if($('sFetchModels')) $('sFetchModels').onclick = ()=>fetchModelListTo($('sBase'), $('sKey'), $('sModelList'), $('sModel'));
+  if($('sTestConn')) $('sTestConn').onclick = ()=>testApiConn($('sBase'), $('sKey'), $('sModel'));
+  if($('phFetchModels')) $('phFetchModels').onclick = ()=>fetchModelListTo($('phApiBase'), $('phApiKey'), $('phModelList'), $('phApiModel'));
+  if($('phTestConn')) $('phTestConn').onclick = ()=>testApiConn($('phApiBase'), $('phApiKey'), $('phApiModel'));
+
+  function syncPhApiUI(){
+    const m = CFG.phApiMode || 'follow';
+    document.querySelectorAll('#phApiModeSeg .segBtn').forEach(b=>b.classList.toggle('on', b.dataset.pm===m));
+    const box = $('phApiCustomBox');
+    if(box) box.style.display = m === 'custom' ? 'block' : 'none';
+  }
+  document.querySelectorAll('#phApiModeSeg .segBtn').forEach(b=>{
+    b.onclick = ()=>{ CFG.phApiMode = b.dataset.pm || 'follow'; syncPhApiUI(); };
+  });
+  const _origSetBtn = $('setBtn').onclick;
+  $('setBtn').onclick = ()=>{
+    _origSetBtn();
+    if($('phApiBase')) $('phApiBase').value = CFG.phApiBase || '';
+    if($('phApiKey')) $('phApiKey').value = CFG.phApiKey || '';
+    if($('phApiModel')) $('phApiModel').value = CFG.phApiModel || '';
+    syncPhApiUI();
+  };
+  const _origSetSave = $('setSave').onclick;
+  $('setSave').onclick = ()=>{
+    if($('phApiBase')) CFG.phApiBase = $('phApiBase').value.trim();
+    if($('phApiKey')) CFG.phApiKey = $('phApiKey').value.trim();
+    if($('phApiModel')) CFG.phApiModel = $('phApiModel').value.trim();
+    _origSetSave();
+  };
+})();
+
 </script>
-<div id="ebVer" style="position:fixed;right:4px;bottom:2px;z-index:99999;font:9px/1 monospace;color:#fff;opacity:.22;pointer-events:none">v12281915-pro</div>
+<div id="ebVer" style="position:fixed;right:4px;bottom:2px;z-index:99999;font:9px/1 monospace;color:#fff;opacity:.22;pointer-events:none">v12281950-pro</div>
 </body>
 </html>
