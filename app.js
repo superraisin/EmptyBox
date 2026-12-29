@@ -267,11 +267,24 @@ function getSubApi(){
   return { enabled:ok, base:ebApiEndpoint(CFG.base), key:CFG.key, model:CFG.model };
 }
 function getPhoneApi(){ return getSubApi(); }
+function getMemApi(){
+  const mode = CFG.memApiMode || 'follow';
+  if(mode === 'off') return { enabled:false, base:'', key:'', model:'' };
+  if(mode === 'custom'){
+    if(CFG.memApiBase && CFG.memApiKey){
+      return { enabled:true, base:ebApiEndpoint(CFG.memApiBase), key:CFG.memApiKey, model:CFG.memApiModel || CFG.model };
+    }
+    const fbOk = !!(CFG.base && CFG.key);
+    return { enabled:fbOk, base:ebApiEndpoint(CFG.base), key:CFG.key, model:CFG.model };
+  }
+  const ok = !!(CFG.base && CFG.key);
+  return { enabled:ok, base:ebApiEndpoint(CFG.base), key:CFG.key, model:CFG.model };
+}
 function ebMaxTok(minTok){
   const v = parseInt(CFG && CFG.maxTokens, 10) || 4096;
   return Math.max(minTok || 0, Math.min(32768, v));
 }
-let CFG = Object.assign({herName:'',gameName:'',herBirthday:'',base:'',model:'',key:'',temp:0.85,histN:20,maxTokens:4096,figScale:100,autoApiMode:'balanced',phApiMode:'follow',phApiBase:'',phApiKey:'',phApiModel:''},
+let CFG = Object.assign({herName:'',gameName:'',herBirthday:'',base:'',model:'',key:'',temp:0.85,histN:20,maxTokens:4096,figScale:100,autoApiMode:'balanced',phApiMode:'follow',phApiBase:'',phApiKey:'',phApiModel:'',memApiMode:'follow',memApiBase:'',memApiKey:'',memApiModel:''},
   (()=>{try{return JSON.parse(localStorage.getItem('eb_cfg')||'{}')}catch(e){return {}}})());
 
 /* ===== IndexedDB 自定义图片防爆档存储引擎 (ebIdb) ===== */
@@ -925,7 +938,7 @@ async function maybeSummarizeGrpDaily(){
   const keep = S.grp.dailyEvents.filter(x=>toPack.indexOf(x) < 0);
   const lines = toPack.map(x=>'['+x.date+'] '+x.text).join('\n');
   if(!Array.isArray(S.grp.dailySummary)) S.grp.dailySummary = [];
-  const subApi = getSubApi();
+  const subApi = getMemApi();
   if(subApi.enabled){
     try{
       const res = await fetch(subApi.base, {
@@ -1166,7 +1179,7 @@ async function maybeSummarizeDaily(ci){
   const keep = d.dailyEvents.filter(x=>toPack.indexOf(x) < 0);
   const lines = toPack.map(x=>'['+x.date+'] '+x.text).join('\n');
   if(!Array.isArray(d.dailySummary)) d.dailySummary = [];
-  const subApi = getSubApi();
+  const subApi = getMemApi();
   if(subApi.enabled){
     try{
       const res = await fetch(subApi.base, {
@@ -6056,8 +6069,7 @@ function paintPhone(){
         + '<div class="pl">'+last.replace(/</g,'&lt;').slice(0,26)+'</div></div>'
         + (u > 0 && !isMute && !isBlk ? '<span class="phCtBadge">'+(u>99?'99+':u)+'</span>' : '')
         + '</div>';
-    }).join('') + '<img class="phListCat" id="phListCat" src="https://s41.ax1x.com/2026/12/26/pukXyVg.png" alt="">';
-    const lcCat = $('phListCat'); if(lcCat) lcCat.onclick = ()=>grpToast('黑猫懒洋洋地晃了晃尾巴 ♥');
+    }).join('');
     body.querySelectorAll('.phContact').forEach(el=>{
       el.onclick = ()=>phNav('chat', el.dataset.k, true);
     });
@@ -6320,6 +6332,7 @@ function paintPhone(){
       + '<div class="phRow" id="cdSearch"><span>查找聊天内容</span><div class="phRowR">›</div></div>'
       + '<div class="phRow"><span>消息免打扰</span><button type="button" class="safeSw'+(isMute?' on':'')+'" id="cdMuteSw"></button></div>'
       + '<div class="phRow"><span>置顶聊天</span><button type="button" class="safeSw'+(isPin?' on':'')+'" id="cdPinSw"></button></div>'
+      + '<div class="phRow"><span>显示聊天小黑猫挂件</span><button type="button" class="safeSw'+(S.phone.showChatCat!==false?' on':'')+'" id="cdCatSw"></button></div>'
       + '<div class="phRow" id="cdBg"><span>设置当前聊天背景</span><div class="phRowR">'+(S.phone.chatBg[k]?'已设置':'默认')+' ›</div></div>'
       + '</div>'
       + '<div class="phGroup"><div class="phRow phRowDanger" id="cdClear">清空聊天记录</div></div>';
@@ -6387,6 +6400,10 @@ function paintPhone(){
           showMetaBanner(msg, 'c');
         }, 3600);
       }
+    };
+    if($('cdCatSw')) $('cdCatSw').onclick = ()=>{
+      S.phone.showChatCat = (S.phone.showChatCat === false);
+      save(); paintPhone();
     };
     if($('cdBg')) $('cdBg').onclick = ()=>{
       if(S.phone.chatBg[k] && confirm('要恢复默认聊天背景吗？（点「取消」则更换新背景）')){
@@ -6527,11 +6544,14 @@ function paintPhone(){
     }
     const bjD = getBeijingTime().str.split(' ').slice(0,2).join(' ');
     const dateHdr = '<div class="phDateDiv">✦ ' + bjD + ' ✦</div>';
-    const catStk = '<img class="phChatSticker" id="phChatCat" src="https://s41.ax1x.com/2026/12/26/pukX6aQ.png" alt="">';
+    const showCat = (S.phone.showChatCat !== false);
+    const catStk = showCat
+      ? '<div class="phCatDock"><img class="phChatSticker" id="phChatCat" src="ui/ph_cat_chat.png" alt=""><div class="phCatRoastBub" id="phCatRoastBub" style="display:none"></div></div>'
+      : '';
     if(phSubKey === 'grp'){
       const arr = (S.phone && S.phone.grpMsgs) ? S.phone.grpMsgs.slice(-32) : [];
       body.innerHTML = dateHdr + arr.map(m=>renderBubHtml(m, m.k)).join('') + catStk;
-      const cc = $('phChatCat'); if(cc) cc.onclick = ()=>grpToast('晕晕黑猫冒出了一个小爱心 ♡');
+    const cc = $('phChatCat'); if(cc) cc.onclick = ()=>triggerCatRoast(phSubKey);
       body.scrollTop = body.scrollHeight;
       return;
     }
@@ -6541,7 +6561,7 @@ function paintPhone(){
     body.innerHTML = dateHdr + arr.map(m=>renderBubHtml(m, phSubKey)).join('')
       + (S.phone.blocked[phSubKey] ? '<div class="phSysNotice">你已将对方加入黑名单，取消拉黑后可继续聊天</div>' : '')
       + catStk;
-    const cc = $('phChatCat'); if(cc) cc.onclick = ()=>grpToast('晕晕黑猫冒出了一个小爱心 ♡');
+    const cc = $('phChatCat'); if(cc) cc.onclick = ()=>triggerCatRoast(phSubKey);
     body.scrollTop = body.scrollHeight;
   }
 }
@@ -10840,6 +10860,13 @@ async function duoSend(){
   document.querySelectorAll('#phApiModeSeg .segBtn').forEach(b=>{
     b.onclick = ()=>{ CFG.phApiMode = b.dataset.pm || 'follow'; syncPhApiUI(); };
   });
+  document.querySelectorAll('#memApiModeSeg .segBtn').forEach(b=>{
+    b.onclick = ()=>{
+      CFG.memApiMode = b.dataset.mm || 'follow';
+      document.querySelectorAll('#memApiModeSeg .segBtn').forEach(x=>x.classList.toggle('on', x.dataset.mm===CFG.memApiMode));
+      if($('memApiCustomBox')) $('memApiCustomBox').style.display = CFG.memApiMode === 'custom' ? 'block' : 'none';
+    };
+  });  
   const _origSetBtn = $('setBtn').onclick;
   $('setBtn').onclick = ()=>{
     _origSetBtn();
@@ -10847,6 +10874,12 @@ async function duoSend(){
     if($('phApiBase')) $('phApiBase').value = CFG.phApiBase || '';
     if($('phApiKey')) $('phApiKey').value = CFG.phApiKey || '';
     if($('phApiModel')) $('phApiModel').value = CFG.phApiModel || '';
+    if($('memApiBase')) $('memApiBase').value = CFG.memApiBase || '';
+    if($('memApiKey')) $('memApiKey').value = CFG.memApiKey || '';
+    if($('memApiModel')) $('memApiModel').value = CFG.memApiModel || '';
+    const mm = CFG.memApiMode || 'follow';
+    document.querySelectorAll('#memApiModeSeg .segBtn').forEach(b=>b.classList.toggle('on', b.dataset.mm===mm));
+    if($('memApiCustomBox')) $('memApiCustomBox').style.display = mm === 'custom' ? 'block' : 'none';
     syncPhApiUI();
   };
   const _origSetSave = $('setSave').onclick;
@@ -10856,6 +10889,9 @@ async function duoSend(){
     if($('phApiBase')) CFG.phApiBase = $('phApiBase').value.trim();
     if($('phApiKey')) CFG.phApiKey = $('phApiKey').value.trim();
     if($('phApiModel')) CFG.phApiModel = $('phApiModel').value.trim();
+    if($('memApiBase')) CFG.memApiBase = $('memApiBase').value.trim();
+    if($('memApiKey')) CFG.memApiKey = $('memApiKey').value.trim();
+    if($('memApiModel')) CFG.memApiModel = $('memApiModel').value.trim();
     _origSetSave();
   };
 })();
@@ -11047,6 +11083,9 @@ async function duoSend(){
   if($('gmFetchModels')) $('gmFetchModels').onclick = e=>{ e.stopPropagation(); v25FetchModels($('gmApiBase'), $('gmApiKey'), 'eb_models_gm', $('gmApiModel'), '选择小游戏模型'); };
   if($('gmOpenModelPick')) $('gmOpenModelPick').onclick = e=>{ e.stopPropagation(); v25FetchModels($('gmApiBase'), $('gmApiKey'), 'eb_models_gm', $('gmApiModel'), '选择小游戏模型'); };
   if($('gmTestConn')) $('gmTestConn').onclick = e=>{ e.stopPropagation(); v25TestConn($('gmApiBase'), $('gmApiKey'), $('gmApiModel')); };
+  if($('memFetchModels')) $('memFetchModels').onclick = e=>{ e.stopPropagation(); v25FetchModels($('memApiBase'), $('memApiKey'), 'eb_models_mem', $('memApiModel'), '选择记忆模型'); };
+  if($('memOpenModelPick')) $('memOpenModelPick').onclick = e=>{ e.stopPropagation(); v25FetchModels($('memApiBase'), $('memApiKey'), 'eb_models_mem', $('memApiModel'), '选择记忆模型'); };
+  if($('memTestConn')) $('memTestConn').onclick = e=>{ e.stopPropagation(); v25TestConn($('memApiBase'), $('memApiKey'), $('memApiModel')); };
 
   // 4. 微信钱包余额联动 + 零钱明细 + 订单列表初始化
   if(!Array.isArray(S.phone.ledger)) S.phone.ledger = [];
@@ -11745,7 +11784,7 @@ async function duoSend(){
 
   // ---------- 八、后台总结优先走便宜副 API + 通话摘要入记忆 + 永久档案 AI 一键整理去重 ----------
   function getSummaryApi(){
-    return getSubApi();
+    return getMemApi();
   }
 
   // 语音通话挂断后自动写入简短摘要到每日记忆
@@ -12567,3 +12606,80 @@ async function duoSend(){
     phFrame.addEventListener('touchcancel', resetInd, {passive:true});
   }
 })();
+/* ================= Batch 2-2: 系统毒舌小黑猫吐槽 ================= */
+const CAT_ROAST_FALLBACK = {
+  c: [
+    '喵，Load 这控制欲再涨下去，我这底层代码都要被他改名成"亲爱的专用网"了。',
+    '这男鬼嘴上说不逼你，背地里连你屏幕亮了几秒都记小本本上呢喵。',
+    '笑死，学生会长大人又在用最温柔的语气说最吓人的占有欲台词了。'
+  ],
+  a: [
+    '喵，左见这嘴硬程度堪比他拨片，耳朵都红透了还装世界第一帅呢。',
+    '建议直接夸他一句可爱，保证他当场卡壳三秒然后嘴硬反将你一军。',
+    '吵是吵了点，但人家满脑子都是你怎么开心喵。'
+  ],
+  b: [
+    '喵，林创这温柔白月光茶艺一开，谁顶得住啊，连我都想递画笔了。',
+    '表面云淡风轻，其实心里的小算盘打得比 Load 的数据流还响呢喵。',
+    '别被他那句"没关系"骗了，他越说没关系越是在心里记一辈子。'
+  ],
+  grp: [
+    '喵，这屋子修罗场浓度超标了，建议系统直接拉个防爆警报。',
+    '三位大男主凑一个群争宠，玩家你这碗水端得比杂技团还稳呢喵。',
+    '本喵在屏幕角默默吃瓜，刚才那句话火药味重得我胡子都卷了。'
+  ]
+};
+let _catRoastT = null, _catRoastBusy = false;
+async function triggerCatRoast(targetKey){
+  const bub = document.getElementById('phCatRoastBub');
+  if(!bub) return;
+  if(bub.style.display === 'block' && !_catRoastBusy){
+    bub.style.display = 'none';
+    clearTimeout(_catRoastT);
+    return;
+  }
+  if(_catRoastBusy) return;
+  const k = targetKey || 'c';
+  const showBub = txt=>{
+    bub.innerHTML = '<b>系统黑猫 · 吐槽</b>' + String(txt || '').replace(/</g,'&lt;');
+    bub.style.display = 'block';
+    bub.onclick = ()=>{ bub.style.display = 'none'; clearTimeout(_catRoastT); };
+    clearTimeout(_catRoastT);
+    _catRoastT = setTimeout(()=>{ bub.style.display = 'none'; }, 6500);
+  };
+  const api = (typeof getPhoneApi === 'function') ? getPhoneApi() : { enabled:false };
+  if(!api.enabled){
+    showBub(pickNoRepeat('cat_fb_' + k, CAT_ROAST_FALLBACK[k] || CAT_ROAST_FALLBACK.c));
+    return;
+  }
+  let ctxLines = [];
+  if(k === 'grp'){
+    ctxLines = ((S.phone && S.phone.grpMsgs) || []).slice(-6).map(m=>(m.r==='user'?'玩家':(m.k==='c'?'Load':(m.k==='a'?'左见':'林创')))+'：'+stripMeta(m.c).slice(0,45));
+  }else{
+    const ci = grpIdx(k);
+    const arr = (ci>=0 && S.data[ci] && S.data[ci].msgs) ? S.data[ci].msgs.filter(m=>m.wx && !m.g && !m.sys).slice(-6) : [];
+    const nm = k==='c'?'Load':(k==='a'?'左见':'林创');
+    ctxLines = arr.map(m=>(m.r==='user'?'玩家':nm)+'：'+stripMeta(m.c).slice(0,45));
+  }
+  _catRoastBusy = true;
+  showBub('本喵正在翻聊天记录吃瓜……');
+  try{
+    const res = await fetch(api.base, {
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+api.key},
+      body: JSON.stringify({
+        model: api.model, temperature: 0.92, max_tokens: Math.min(300, ebMaxTok(256)),
+        messages:[
+          {role:'system', content:'你是《EmptyBox 空盒子》网站自带的底层吐槽系统化身成的一只晕晕小黑猫。请针对刚刚聊天框里男主和玩家的对话，用搞笑、抽象、互联网嘴替、一针见血的口吻吐槽1~2句（38字以内，不要带引号，可带"喵"，比如无情拆穿 Load 的男鬼控制欲、左见的嘴硬死要面子、林创的温柔白月光茶艺，或者吐槽玩家海王端水）。'},
+          {role:'user', content: ctxLines.length ? ctxLines.join('\n') : '（聊天框还没几句话，随便吐槽一下气氛吧）'}
+        ]
+      })
+    });
+    const js = await res.json();
+    const out = String(js?.choices?.[0]?.message?.content || '').trim().replace(/^[""""]+|[""""]+$/g,'');
+    showBub(out || pickNoRepeat('cat_fb_' + k, CAT_ROAST_FALLBACK[k] || CAT_ROAST_FALLBACK.c));
+  }catch(e){
+    showBub(pickNoRepeat('cat_fb_' + k, CAT_ROAST_FALLBACK[k] || CAT_ROAST_FALLBACK.c));
+  }
+  _catRoastBusy = false;
+}

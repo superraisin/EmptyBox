@@ -240,19 +240,36 @@
       <div class="apiActRow"><button type="button" id="sFetchModels">↻ 拉取模型列表</button><button type="button" id="sTestConn">✦ 测试连接</button></div>
     </div>
     <details class="favDetails" id="phApiDetails">
-      <summary>副 API · 轻量后台与小手机（选填 · 默认跟随主 API）</summary>
-      <p class="gsTip" style="margin:6px 0 8px;font-size:11px;line-height:1.5">统一负责：每日记忆自动浓缩、永久档案 AI 去重整理、日历按人设生成、小手机商城/小红书刷新与豆包问答。可填高速低价模型，让主 API 专心跑正剧对话。</p>
+      <summary>小手机独立 API（选填 · 默认跟随主 API）</summary>
+      <p class="gsTip" style="margin:6px 0 8px;font-size:11px;line-height:1.5">负责：淘宝/饿了么/拼多多刷新、小红书热帖、豆包问答、微信小黑猫系统吐槽。</p>
       <div class="segBtns" id="phApiModeSeg" style="margin:8px 0">
         <button type="button" class="segBtn on" data-pm="follow">跟随主 API</button>
-        <button type="button" class="segBtn" data-pm="custom">独立副 API</button>
+        <button type="button" class="segBtn" data-pm="custom">独立 API</button>
         <button type="button" class="segBtn" data-pm="off">关闭（省钱）</button>
       </div>
       <div id="phApiCustomBox" style="display:none">
-        <div class="fld" style="margin-bottom:8px;padding-bottom:6px"><label>副 API Base URL</label><input id="phApiBase" placeholder="https://便宜中转站/v1"></div>
-        <div class="fld" style="margin-bottom:8px;padding-bottom:6px"><label>副 API Key</label><input id="phApiKey" placeholder="填入 Key"></div>
-        <div class="fld" style="margin-bottom:4px;padding-bottom:0;border:none"><label>副 API 模型</label>
+        <div class="fld" style="margin-bottom:8px;padding-bottom:6px"><label>小手机 Base URL</label><input id="phApiBase" placeholder="https://便宜中转站/v1"></div>
+        <div class="fld" style="margin-bottom:8px;padding-bottom:6px"><label>小手机 API Key</label><input id="phApiKey" placeholder="填入 Key"></div>
+        <div class="fld" style="margin-bottom:4px;padding-bottom:0;border:none"><label>小手机模型</label>
           <div class="mdlRow"><input id="phApiModel" placeholder="点右侧选模型或先拉取"><button type="button" class="mdlPickBtn" id="phOpenModelPick">选模型 ▾</button></div>
           <div class="apiActRow"><button type="button" id="phFetchModels">↻ 拉取模型</button><button type="button" id="phTestConn">✦ 测试连接</button></div>
+        </div>
+      </div>
+    </details>
+    <details class="favDetails" id="memApiDetails">
+      <summary>记忆与日程独立 API（选填 · 默认跟随主 API）</summary>
+      <p class="gsTip" style="margin:6px 0 8px;font-size:11px;line-height:1.5">负责：每日事件记忆自动浓缩、永久档案 AI 一键整理去重、日历按人设生成日程。</p>
+      <div class="segBtns" id="memApiModeSeg" style="margin:8px 0">
+        <button type="button" class="segBtn on" data-mm="follow">跟随主 API</button>
+        <button type="button" class="segBtn" data-mm="custom">独立 API</button>
+        <button type="button" class="segBtn" data-mm="off">关闭（省钱）</button>
+      </div>
+      <div id="memApiCustomBox" style="display:none">
+        <div class="fld" style="margin-bottom:8px;padding-bottom:6px"><label>记忆 Base URL</label><input id="memApiBase" placeholder="https://中转站/v1"></div>
+        <div class="fld" style="margin-bottom:8px;padding-bottom:6px"><label>记忆 API Key</label><input id="memApiKey" placeholder="填入 Key"></div>
+        <div class="fld" style="margin-bottom:4px;padding-bottom:0;border:none"><label>记忆模型</label>
+          <div class="mdlRow"><input id="memApiModel" placeholder="点右侧选模型或先拉取"><button type="button" class="mdlPickBtn" id="memOpenModelPick">选模型 ▾</button></div>
+          <div class="apiActRow"><button type="button" id="memFetchModels">↻ 拉取模型</button><button type="button" id="memTestConn">✦ 测试连接</button></div>
         </div>
       </div>
     </details>
