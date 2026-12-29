@@ -4551,6 +4551,137 @@ html, body, button, a, input, textarea, select, div, span, img {
 .calEvRow small{color:#a8b8d0;font-size:10.5px;display:block}
 .calDelBtn{background:none;border:none;color:#ff8a9b;font-size:12px;cursor:pointer;padding:2px 6px}
 
+
+/* ==========================================================================
+   V26 精修：6套主题联动横幅 + 偷看手机无Emoji手绘SVG/锁屏/仿百度/仿iOS备忘录 + 淘宝购物车 + 日历分时段/切月 + 微信连发 + 进门弹窗 + 记忆优化
+   ========================================================================== */
+
+/* 1. 顶部接收消息横幅 #metaBanner 适配 6 套全局主题 */
+html[data-theme="ice"] #metaBanner{
+  background:linear-gradient(145deg, rgba(226,236,248,.22), rgba(18,24,38,.72))!important;
+  border:1px solid rgba(228,238,252,.32)!important;
+  box-shadow:0 16px 40px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.35)!important;
+}
+html[data-theme="obsidian"] #metaBanner{
+  background:linear-gradient(145deg, rgba(26,26,30,.72), rgba(8,8,12,.84))!important;
+  border:1px solid rgba(255,255,255,.18)!important;
+  box-shadow:0 16px 42px rgba(0,0,0,.72), inset 0 .5px 0 rgba(255,255,255,.32)!important;
+}
+html[data-theme="cinema"] #metaBanner{
+  background:rgba(10,12,18,.68)!important;
+  border:1px solid rgba(255,255,255,.20)!important;
+  box-shadow:0 12px 32px rgba(0,0,0,.65)!important;
+}
+html[data-theme="load"] #metaBanner{
+  background:linear-gradient(145deg, rgba(52,30,92,.72), rgba(14,8,26,.84))!important;
+  border:1px solid rgba(186,154,255,.42)!important;
+  box-shadow:0 16px 42px rgba(14,6,36,.68), inset 0 1px 0 rgba(220,198,255,.28)!important;
+}
+html[data-theme="saken"] #metaBanner{
+  background:linear-gradient(145deg, rgba(74,18,30,.74), rgba(18,8,12,.86))!important;
+  border:1px solid rgba(255,118,136,.42)!important;
+  box-shadow:0 16px 42px rgba(24,4,8,.68), inset 0 1px 0 rgba(255,180,190,.26)!important;
+}
+html[data-theme="rinso"] #metaBanner{
+  background:linear-gradient(145deg, rgba(160,206,252,.28), rgba(18,32,52,.78))!important;
+  border:1px solid rgba(196,226,255,.42)!important;
+  box-shadow:0 16px 40px rgba(8,18,38,.55), inset 0 1px 0 rgba(235,246,255,.38)!important;
+}
+
+/* 2. 偷看他的手机：手绘SVG图标 + 角色锁屏 + 仿百度 + 仿iOS备忘录 */
+.spyAppBtn .ico svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.spyDock svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.88}
+.spyIconGrid.c3{grid-template-columns:repeat(3,1fr)!important;padding:0 10px}
+
+.spyLockScr{
+  position:relative;min-height:100%;margin:-12px;padding:24px 16px 18px;
+  display:flex;flex-direction:column;align-items:center;justify-content:space-between;color:#fff;cursor:pointer;
+}
+.spyLockScr.theme-c{
+  background:radial-gradient(circle at 30% 20%, rgba(124,72,255,.48), transparent 55%),
+             linear-gradient(165deg, #100920 0%, #1d1236 52%, #0a0614 100%);
+}
+.spyLockScr.theme-a{
+  background:radial-gradient(circle at 70% 22%, rgba(220,38,68,.46), transparent 55%),
+             linear-gradient(165deg, #1f080e 0%, #340e18 52%, #110509 100%);
+}
+.spyLockScr.theme-b{
+  background:radial-gradient(circle at 30% 20%, rgba(162,208,255,.58), transparent 58%),
+             linear-gradient(165deg, #d7ebff 0%, #eef6ff 55%, #c5e0fb 100%);
+  color:#1f354d;
+}
+.spyLockScr.theme-b .phLockBigTime{-webkit-text-stroke:2px rgba(96,148,204,.65)}
+.spyLockScr:not(.theme-b) .phLockBigTime{-webkit-text-stroke:1.5px rgba(255,255,255,.35);text-shadow:0 4px 20px rgba(0,0,0,.45)}
+.spyLockScr:not(.theme-b) .phLockBigDate, .spyLockScr:not(.theme-b) .phLockHintTop, .spyLockScr:not(.theme-b) .phSwipeTip{
+  color:rgba(240,234,252,.82);text-shadow:0 1px 6px rgba(0,0,0,.6);
+}
+
+/* 仿百度浏览器 */
+.bdWrap{margin:-12px;min-height:100%;background:#fff;color:#1f2937;padding:14px 12px}
+.bdLogo{text-align:center;font-size:22px;font-weight:800;letter-spacing:.04em;color:#2932e1;margin:4px 0 12px}
+.bdLogo span{color:#e10602}
+.bdSearch{display:flex;border:2px solid #4e6ef2;border-radius:10px;overflow:hidden;margin-bottom:12px}
+.bdSearch input{flex:1;border:none;outline:none;padding:8px 10px;font-size:12.5px;color:#1f2937}
+.bdSearch button{border:none;background:#4e6ef2;color:#fff;padding:0 12px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit}
+.bdSec{font-size:11.5px;font-weight:700;color:#64748b;margin:10px 0 7px;display:flex;justify-content:space-between}
+.bdTags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.bdTag{padding:5px 10px;border-radius:999px;background:#f1f5f9;color:#334155;font-size:11.5px}
+.bdFootItem{padding:9px 0;border-bottom:1px solid #f1f5f9;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px}
+.bdFootItem small{color:#94a3b8;font-size:10.5px;white-space:nowrap}
+
+/* 仿 iOS 原生备忘录 */
+.iosNoteWrap{margin:-12px;min-height:100%;background:#f2f2f7;color:#1c1c1e;padding:12px}
+.iosNoteHead{font-size:20px;font-weight:700;margin:0 0 10px;color:#1c1c1e;display:flex;justify-content:space-between;align-items:center}
+.iosNoteGroup{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.04);margin-bottom:12px}
+.iosNoteRow{padding:11px 13px;border-bottom:1px solid #e5e5ea;cursor:pointer}
+.iosNoteRow:last-child{border-bottom:none}
+.iosNoteRow b{display:flex;align-items:center;justify-content:space-between;font-size:13.5px;color:#1c1c1e;margin-bottom:3px}
+.iosNoteRow p{margin:0;font-size:11.5px;color:#8e8e93;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.iosNoteLock{color:#d97706;display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600}
+.iosNoteDetail{background:#fff;border-radius:12px;padding:14px;min-height:240px;font-size:13px;line-height:1.7;color:#1c1c1e;white-space:pre-wrap}
+
+/* 3. 淘宝 3 栏底部导航 + 购物车结算条 */
+.eAppBar.c3{grid-template-columns:repeat(3,1fr)!important}
+.cartRow{
+  display:flex;align-items:center;gap:9px;padding:10px;border-radius:13px;background:#fff;
+  border:1px solid #e2e8f0;margin-bottom:8px;color:#1e293b;
+}
+.cartChk{width:18px;height:18px;accent-color:#ff5500;cursor:pointer;flex:0 0 18px}
+.cartBar{
+  display:flex;align-items:center;justify-content:space-between;padding:8px 10px;background:#fff;
+  border-top:1px solid #e2e8f0;font-size:12px;color:#1e293b;
+}
+.cartCheckoutBtn{
+  padding:7px 14px;border-radius:999px;border:none;background:linear-gradient(135deg,#ff7d38,#ff4a18);
+  color:#fff;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;
+}
+
+/* 4. 日历月切换 + 周视图 7天×3时段 */
+.calMonthHdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.calMonthHdr button{
+  padding:4px 10px;border-radius:8px;font-size:11.5px;cursor:pointer;font-family:inherit;
+  background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.18);color:#eef4fc;
+}
+.calWkDayCard{
+  padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);
+  margin-bottom:7px;
+}
+.calWkDayTitle{font-size:12px;font-weight:600;color:#eef4fc;margin-bottom:6px;display:flex;justify-content:space-between}
+.calSlotGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.calSlot{
+  padding:6px 6px;border-radius:8px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);
+  font-size:10.5px;color:#cbd5e6;cursor:pointer;text-align:left;min-height:42px;transition:.14s;
+}
+.calSlot:active{background:rgba(255,255,255,.16)}
+.calSlot b{display:block;font-size:9.5px;color:#93c5fd;margin-bottom:2px}
+.calSlot.filled{background:rgba(168,132,255,.18);border-color:rgba(210,188,255,.4);color:#fff}
+
+/* 5. 微信邀约见面按钮卡片 */
+.phBubCard.wxMeet{
+  background:linear-gradient(135deg,#4f8ef7,#7c5cff)!important;color:#fff!important;border:none!important;cursor:pointer;
+}
+.phBubCard.wxMeet b,.phBubCard.wxMeet small{color:#fff!important}
+
 </style>
 </head>
 <body>
@@ -4960,7 +5091,7 @@ html, body, button, a, input, textarea, select, div, span, img {
     </div>
     <div id="memoSecCore">
       <p class="memoSubHint">记录你的口味、喜好、生日、爱好与重要约定（AI 会自动抓取补充，永不压缩）。</p>
-      <textarea id="memoArea" placeholder="写下希望 TA 一直牢记的内容……"></textarea>
+      <textarea id="memoArea" placeholder="写下希望 TA 一直牢记的内容……"></textarea><div class="row" style="margin-top:7px"><button type="button" id="memoAiCleanBtn">✦ AI 一键整理去重</button></div>
     </div>
     <div id="memoSecDaily" style="display:none">
       <div class="memoTimeline" id="memoTimeline">暂无每日时间轴记录</div>
@@ -5359,6 +5490,19 @@ html, body, button, a, input, textarea, select, div, span, img {
 </div>
 
 <!-- 微信确认收款 / 确认代付弹窗 -->
+
+<!-- 角色请求进来确认弹窗（自动适配 6 套全局外观） -->
+<div class="modal" id="mLetIn" style="z-index:88">
+  <div class="card" style="text-align:center">
+    <h3 id="letInTitle" style="border:none;padding:0;margin:0 0 8px">是否让 TA 进来？</h3>
+    <p id="letInDesc" class="gsTip" style="margin:0 0 14px"></p>
+    <div class="row">
+      <button type="button" id="letInNo">先不见</button>
+      <button type="button" class="pri" id="letInYes">让他进来</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal" id="mWxTransfer" style="z-index:86">
   <div class="card" style="text-align:center">
     <div id="wxTxIcon" style="font-size:34px;margin-bottom:6px">￥</div>
@@ -16832,7 +16976,745 @@ async function duoSend(){
   };
 })();
 
+
+/* ================= V26: 8大项全面升级 ================= */
+(function initV26(){
+  // ---------- 五、三人完整人设档案补充 + 日历日程轻量注入 + 微信连发合并上下文 ----------
+  const LORE_SUPPLEMENT = {
+    c: '\n【完整人设档案补充（对外状态与内在底牌；对她依然保持绝对偏爱与例外）】\n'
+      + '- 生日：把她第一次打开这个世界遇见你的那一刻（精确到秒）当作自己的生日。\n'
+      + '- 设定：完美的学生会长，永远温柔得体、处事周全、言行举止无可挑剔；是空盒子里所有人眼中“理想”的化身，但难以真正靠近。\n'
+      + '- 底色标签：缺乏同理 × 偏执 × 双标（对外人冷漠疏离，唯独对她毫无底线地偏爱）。',
+    a: '\n【完整人设档案补充（对外状态与内在底牌；对她依然保持绝对偏爱与例外）】\n'
+      + '- 生日：11月29日 ｜ 身高：186cm\n'
+      + '- LIKE：滑雪、咖啡、弹钢琴 ｜ DISLIKE：蓝莓、甜腻的东西\n'
+      + '- 设定：摇滚乐队主唱兼吉他手；外表张扬、逃课惯犯，但成绩意外优异；曾目睹挚友在眼前逝去，深信是自己的过错。\n'
+      + '- 底色标签：“敏感” × “焦虑症”（对外用张扬热闹当外壳，只在她面前卸下防备）。',
+    b: '\n【完整人设档案补充（对外状态与内在底牌；对她依然保持绝对偏爱与例外）】\n'
+      + '- 生日：2月21日 ｜ 身高：177cm\n'
+      + '- LIKE：蛋糕、马卡龙 ｜ DISLIKE：剁肉声、雷声、辣椒\n'
+      + '- 设定：不善言辞但观察力极强，谈论艺术和感兴趣的话题时会变得健谈；内心因童年创伤导致情感隔离、性格割裂；自我性别感知模糊。\n'
+      + '- 底色标签：“理性” × “冷漠”（对外人抽离淡漠，唯独对她的温柔与爱意绝对真诚）。'
+  };
+
+  function getCalLightPrompt(){
+    const today = bjDateKey();
+    const d0 = new Date(today + 'T00:00:00');
+    const d1 = new Date(d0.getTime() + 86400000);
+    const tomorrow = d1.getFullYear() + '-' + String(d1.getMonth()+1).padStart(2,'0') + '-' + String(d1.getDate()).padStart(2,'0');
+    const fmtDay = (dk, lbl) => {
+      const evs = (S.calendar && S.calendar[dk]) || [];
+      if(!evs.length) return '';
+      return lbl + '(' + dk + ')：' + evs.map(e=>(e.tm?e.tm+' ':'')+e.t).join('；');
+    };
+    const s1 = fmtDay(today, '今天'), s2 = fmtDay(tomorrow, '明天');
+    let out = '';
+    if(s1 || s2) out += '\n【她的近期日历日程】' + [s1, s2].filter(Boolean).join(' ｜ ') + '。';
+    out += '\n【日历约定自动同步】如果你们在聊天中明确约定了某一天一起做什么，请在回复末尾附带标签 [cal:YYYY-MM-DD|上午/下午/晚上|简短事项]（没约定就不要加）。';
+    return out;
+  }
+
+  // 自动抓取回复或对话中的日历约定
+  function extractAndSaveCal(text){
+    let added = 0;
+    const cleaned = String(text || '').replace(/\[cal:\s*(\d{4}-\d{2}-\d{2})\s*\|\s*([^|\]]+)\s*\|\s*([^\]]+)\]/gi, (m, dk, slot, title)=>{
+      if(!S.calendar) S.calendar = {};
+      S.calendar[dk] = S.calendar[dk] || [];
+      const t = title.trim(), tm = slot.trim();
+      if(t && !S.calendar[dk].some(e=>e.t===t && e.tm===tm)){
+        S.calendar[dk].push({ t, tm });
+        added++;
+      }
+      return '';
+    });
+    if(added){ save(); grpToast('已自动将约定同步到日历！'); }
+    return cleaned;
+  }
+
+  // 合并同一方连续多条消息，防止微信连发撑爆上下文窗口
+  const _origBuildMessages = buildMessages;
+  buildMessages = function(imgDataUrl){
+    const msgs = _origBuildMessages(imgDataUrl);
+    const ch = CHARS[S.cur];
+    if(msgs && msgs[0] && msgs[0].role === 'system'){
+      if(ch && LORE_SUPPLEMENT[ch.key]) msgs[0].content += LORE_SUPPLEMENT[ch.key];
+      msgs[0].content += getCalLightPrompt();
+    }
+    // 合并连续同 role 的纯文本消息
+    const merged = [msgs[0]];
+    for(let i=1; i<msgs.length; i++){
+      const cur = msgs[i], prev = merged[merged.length - 1];
+      if(prev && prev.role === cur.role && typeof prev.content === 'string' && typeof cur.content === 'string'){
+        prev.content += '\n' + cur.content;
+      }else{
+        merged.push(cur);
+      }
+    }
+    return merged;
+  };
+
+  const _origGrpSys = grpSys;
+  grpSys = function(){
+    return _origGrpSys()
+      + '\n【三人完整底色档案（仅对外；对她绝对偏爱）】\n'
+      + 'Load：学生会长，完美温柔但缺乏同理/偏执/双标；\n'
+      + '左见：11/29生，186cm，爱滑雪咖啡钢琴、讨厌蓝莓甜腻，表面张扬逃课成绩却极好，底色敏感×焦虑症；\n'
+      + '林创：2/21生，177cm，爱蛋糕马卡龙、讨厌剁肉声雷声辣椒，谈艺术健谈，童年创伤致情感隔离、自我性别感知模糊，底色理性×冷漠。\n'
+      + getCalLightPrompt();
+  };
+
+  const _origParse = parse;
+  parse = function(out){
+    const cleaned = extractAndSaveCal(out);
+    return _origParse(cleaned);
+  };
+
+  // ---------- 八、后台总结优先走便宜副 API + 通话摘要入记忆 + 永久档案 AI 一键整理去重 ----------
+  function getSummaryApi(){
+    const ph = getPhoneApi();
+    if(ph && ph.enabled && CFG.phApiMode === 'custom') return ph;
+    if(CFG.base && CFG.key) return { enabled:true, base:ebApiEndpoint(CFG.base), key:CFG.key, model:CFG.model };
+    return { enabled:false };
+  }
+
+  // 语音通话挂断后自动写入简短摘要到每日记忆
+  const _origEndLoadCall = endLoadCall;
+  endLoadCall = function(){
+    const hadTalk = Array.isArray(callHist) && callHist.length >= 2;
+    const ck = callCharKey || 'c';
+    const snippet = hadTalk ? callHist.slice(-4).map(m=>(m.role==='user'?'她':'他')+'：'+String(m.content||'').slice(0,28)).join(' / ') : '';
+    _origEndLoadCall();
+    if(hadTalk){
+      const ci = grpIdx(ck);
+      if(ci >= 0){
+        addDailyMemo(ci, '打了一通微信语音电话（' + snippet.slice(0, 60) + '）');
+        save();
+      }
+    }
+  };
+
+  // 永久档案 AI 一键整理去重按钮
+  if($('memoAiCleanBtn')){
+    $('memoAiCleanBtn').onclick = async ()=>{
+      const ta = $('memoArea');
+      const raw = ta ? ta.value.trim() : '';
+      if(!raw){ grpToast('当前永久档案为空，无需整理'); return; }
+      const api = getSummaryApi();
+      if(!api.enabled){
+        // 本地简单去重
+        const lines = [...new Set(raw.split('\n').map(s=>s.trim()).filter(Boolean))];
+        ta.value = lines.join('\n');
+        grpToast('未配置 API，已完成本地重复行清理');
+        return;
+      }
+      grpToast('正在整理并去重长期记忆…');
+      try{
+        const res = await fetch(api.base, {
+          method:'POST',
+          headers:{'Content-Type':'application/json','Authorization':'Bearer '+api.key},
+          body: JSON.stringify({
+            model: api.model, temperature: 0.2, max_tokens: ebMaxTok(1024),
+            messages:[
+              {role:'system', content:'请整理下面这份关于用户的永久记忆档案：合并重复和冲突的条目（保留最新信息），保留所有喜好、生日、重要约定与关键细节，每条一行以 "- " 开头，简洁清晰，不要加多余解释。'},
+              {role:'user', content: raw}
+            ]
+          })
+        });
+        const js = await res.json();
+        const out = (js?.choices?.[0]?.message?.content || '').trim();
+        if(out){
+          ta.value = out;
+          saveMemoAreaToData(memoCurKey);
+          save();
+          grpToast('AI 整理去重完成！');
+        }else grpToast('整理返回为空，请重试');
+      }catch(e){ grpToast('整理失败：请检查 API 设置'); }
+    };
+  }
+
+  // ---------- 七、微信主动邀约见面 / 到楼下 + 进门确认弹窗 ----------
+  let letInTargetKey = 'c';
+  function openLetInModal(k, reasonTxt){
+    letInTargetKey = k || 'c';
+    const nm = phNameOf(letInTargetKey);
+    if($('letInTitle')) $('letInTitle').textContent = '是否让 ' + nm + ' 进来？';
+    if($('letInDesc')) $('letInDesc').textContent = reasonTxt || (nm + ' 已经在门外等你了。同意后将收起小手机，直接切入线下当面场景。');
+    if($('mLetIn')) $('mLetIn').classList.add('on');
+  }
+  if($('letInNo')) $('letInNo').onclick = ()=>{
+    $('mLetIn').classList.remove('on');
+    grpToast('你暂时没有开门');
+  };
+  if($('letInYes')) $('letInYes').onclick = ()=>{
+    $('mLetIn').classList.remove('on');
+    closePhone();
+    if(grpOn) grpExit();
+    document.body.classList.remove('soloHome');
+    const ci = grpIdx(letInTargetKey);
+    if(ci >= 0){
+      S.cur = ci;
+      S.data[ci].scene = 'p_room_night';
+      const nm = CHARS[ci].disp || CHARS[ci].name;
+      const enterLine = letInTargetKey==='c'
+        ? '（门一开他便安静地走进来反手带上门，伸手把你揽进怀里，紫瞳柔和得发沉）……手机里怎么说都不够。现在终于抱到你了，亲爱的。'
+        : (letInTargetKey==='a'
+          ? '（他三两步跨进门，顺手把外套搭在椅背上，凑过来伸手揉了揉你的头发）……总算开门了啊？发消息多慢，直接来见你多痛快。'
+          : '（他轻轻推门进来，脚步放得很轻，看着你微微弯起眼睛）……打扰了。刚才隔着屏幕一直不放心，现在亲眼看到你，心里踏实多了。');
+      S.data[ci].msgs.push({r:'assistant', c:'[emo:smile]' + enterLine});
+      applyTheme(); applyBg(); updHud(); render(); save();
+      showFig('smile', true);
+      bubble(nm, enterLine);
+      updateLocPill();
+    }
+  };
+
+  // ---------- 六、微信「一句一句发」真人连发气泡 + 防打断 + 主动邀约见面 ----------
+  let wxBurstTimers = [];
+  function cancelWxBurst(){
+    wxBurstTimers.forEach(t=>clearTimeout(t));
+    wxBurstTimers = [];
+  }
+  function splitWxBubbles(rawText){
+    let t = extractAndSaveCal(stripMeta(rawText || '')).trim();
+    if(!t) return ['……'];
+    let parts = t.split(/\|\|\||\n+/).map(s=>s.trim()).filter(Boolean);
+    if(parts.length === 1 && t.length > 26){
+      const byPunc = t.split(/(?<=[。！？!?…~～])\s*/).map(s=>s.trim()).filter(Boolean);
+      if(byPunc.length > 1) parts = byPunc;
+    }
+    return parts.slice(0, 8);
+  }
+
+  // 覆写 phoneSendMsg：支持单次请求多气泡逐条弹出 + 对方正在输入… + 插话不卡死 + 主动邀约见面 [meet:...]
+  phoneSendMsg = async function(extra){
+    if(S.phone && S.phone.airplane){ grpToast('已开启飞行模式，无法发送消息'); return; }
+    if(phView !== 'chat') return;
+    const target = phSubKey;
+    if(target === 'grp'){
+      // 群聊走原逻辑
+      return _origV25PhoneSendMsg(extra);
+    }
+    if(S.phone.blocked[target]){ grpToast('已将该联系人加入黑名单，取消拉黑后可发送'); return; }
+    const inpEl = $('phInp');
+    const raw = (extra && extra.text) ? extra.text : (inpEl ? inpEl.value.trim() : '');
+    if(!raw) return;
+    cancelWxBurst(); // 插话时立刻中止上一轮未弹完的连发，不卡死不吞字
+    if(!extra && inpEl){ inpEl.value = ''; syncPhSendBtn(); }
+    const tp = $('phToolPanel'), sp = $('phStkPanel');
+    if(tp) tp.classList.remove('on');
+    if(sp) sp.classList.remove('on');
+
+    phChatReplied = true;
+    delete S.phone.readNoReply[target];
+    clearTimeout(readNoReplyTimers[target]);
+
+    const ci = grpIdx(target), prevCur = S.cur;
+    S.cur = ci;
+    const d = S.data[ci];
+    d._prevAt = d.lastAt || null;
+    d.lastAt = Date.now();
+    recordTimeline(d);
+    const um = {r:'user', c:raw, wx:1, tm:bjTimeHM()};
+    if(extra && extra.imgThumb) um.imgThumb = extra.imgThumb;
+    if(extra && extra.card) um.card = extra.card;
+    d.msgs.push(um);
+    lLoveDrain(raw);
+    save(); paintPhone();
+
+    const titleEl = $('phTitle');
+    if(titleEl) titleEl.textContent = '对方正在输入…';
+
+    let out = '';
+    let meetMsg = '';
+    try{
+      if(!CFG.base || !CFG.key){
+        out = offlineSay(raw);
+      }else{
+        window._wxBuildMode = true;
+        const msgs = buildMessages(extra && extra.imgFull);
+        window._wxBuildMode = false;
+        msgs[0].content += '\n【微信真人连发规则】\n'
+          + '- 用 ||| 把回复拆成多条极短的微信气泡（不要带面对面的长动作描写）。\n'
+          + '- 日常聊天发 1~4 条；聊到感兴趣的话题偶尔发 5~6 条；情绪上头/吃醋/生气/她内耗难受时可连发 6~8 条。\n'
+          + '- 如果觉得打字说不清、她情绪不好内耗、或者很想立刻抱抱她，可在最后附加 [meet:你在她楼下或邀约见面的一句短话] 主动邀约见面。';
+        const res = await fetch(ebApiEndpoint(CFG.base), {
+          method:'POST',
+          headers:{'Content-Type':'application/json','Authorization':'Bearer '+CFG.key},
+          body: JSON.stringify({model:CFG.model, temperature:+CFG.temp||0.85, max_tokens:ebMaxTok(), messages:msgs})
+        });
+        const js = await res.json();
+        out = js?.choices?.[0]?.message?.content || '';
+      }
+    }catch(e){
+      out = '（网络波动了一下……）';
+    }
+    S.cur = prevCur;
+
+    // 提取 [meet:...]
+    out = String(out || '').replace(/\[meet:\s*([^\]]+)\]/gi, (m, txt)=>{ meetMsg = txt.trim(); return ''; });
+    const bubbles = splitWxBubbles(out);
+    if(!meetMsg && /在你家?楼下|下来开门|开一下门|我来找你了/.test(out)){
+      meetMsg = phNameOf(target) + ' 已经到你家楼下了，想见你。';
+    }
+
+    // 逐条弹出气泡（第 1 条立刻出，后续按字数间隔 0.8~1.8s）
+    let delayAcc = 0;
+    bubbles.forEach((bTxt, idx)=>{
+      const pushOne = ()=>{
+        d.msgs.push({r:'assistant', c:bTxt, wx:1, mid:makeMsgId(), tm:bjTimeHM()});
+        save();
+        const inThisChat = $('mPhone').classList.contains('on') && phView==='chat' && phSubKey===target;
+        if(inThisChat){
+          paintPhone();
+          if(idx < bubbles.length - 1 && $('phTitle')) $('phTitle').textContent = '对方正在输入…';
+        }else if(!S.phone.mute[target]){
+          S.phone.unread[target] = (S.phone.unread[target]||0) + 1;
+          syncPhoneBadges();
+        }
+        // 最后一条发完后，若有见面邀约则弹出邀约卡片
+        if(idx === bubbles.length - 1 && meetMsg){
+          d.msgs.push({
+            r:'assistant', c:meetMsg, wx:1, mid:makeMsgId(), tm:bjTimeHM(),
+            card:{ type:'wx_meet', t:'邀约见面 · 点击开门', s:meetMsg, targetKey:target }
+          });
+          save();
+          if($('mPhone').classList.contains('on') && phView==='chat' && phSubKey===target) paintPhone();
+        }
+      };
+      if(idx === 0){
+        pushOne();
+      }else{
+        delayAcc += Math.min(1800, Math.max(800, 650 + bTxt.length * 45));
+        wxBurstTimers.push(setTimeout(pushOne, delayAcc));
+      }
+    });
+  };
+  const _origV25PhoneSendMsg = phoneSendMsg;
+
+  // 支持渲染并点击微信里的「邀约见面」卡片 -> 弹出 #mLetIn
+  const _origRenderBubV25 = renderBubHtml;
+  renderBubHtml = function(m, whoKey){
+    if(m.card && m.card.type === 'wx_meet'){
+      const avSrc = phAvatarOf(whoKey);
+      const avInner = avSrc ? '<img src="'+avSrc+'" style="object-position:'+phAvatarPosOf(whoKey, avSrc)+'" alt="">' : ME_DEFAULT_AV_SVG;
+      return '<div class="phBubRow"><div class="phBubAv" data-av="'+whoKey+'">'+avInner+'</div>'
+        + '<div class="phBubWrap"><div class="phBubLine">'
+        + '<div class="phBubCard wxMeet" data-mk="'+(m.card.targetKey||whoKey)+'" data-ms="'+String(m.card.s||'').replace(/"/g,'&quot;')+'"><b>'+m.card.t+'</b><small>'+m.card.s+'</small></div>'
+        + '<div class="phBubMeta">'+(m.tm||'')+'</div></div></div></div>';
+    }
+    return _origRenderBubV25(m, whoKey);
+  };
+  if($('phBody')){
+    $('phBody').addEventListener('click', e=>{
+      const mc = e.target.closest('.phBubCard.wxMeet');
+      if(mc) openLetInModal(mc.dataset.mk, mc.dataset.ms);
+    });
+  }
+
+  // ---------- 二 & 三、「偷看他的手机」全面重做 + 双端淘宝购物车 ----------
+  if(!Array.isArray(S.phone.tbCart)) S.phone.tbCart = [];
+  const SPY_PINS = { c:'0000', a:'1129', b:'0221' };
+  const SPY_NOTE_PINS = { c:'0520', a:'1129', b:'0221' };
+  const SPY_TB_DATA = {
+    c: {
+      liked: [
+        { n:'纯黑极简金属钢笔', p:268, d:'写字很顺手，学生会批文件用' },
+        { n:'深焙手冲黑咖啡豆', p:118, d:'熬夜看数据提神用' }
+      ],
+      cart: [
+        { n:'手工定制纯银戒指（给亲爱的）', p:1314, d:'偷偷收藏 · 不是数据生成的，亲手挑的', chk:true },
+        { n:'奶白毛绒小猫披肩（给亲爱的）', p:189, d:'她怕冷，冬天披着正好', chk:true }
+      ]
+    },
+    a: {
+      liked: [
+        { n:'限量金属防滑吉他拨片', p:89, d:'舞台专用，手感极佳' },
+        { n:'滑雪防风护目镜', p:420, d:'下次去雪山用' }
+      ],
+      cart: [
+        { n:'草莓味夹心软糖礼盒（偷偷买给她）', p:68, d:'上次路过她多看了两眼', chk:true },
+        { n:'情侣款银色星星耳骨夹', p:158, d:'感觉她戴上肯定超好看', chk:true }
+      ]
+    },
+    b: {
+      liked: [
+        { n:'进口 300g 纯棉水彩本', p:145, d:'用来画她的侧脸' },
+        { n:'法式低糖马卡龙礼盒', p:128, d:'画室下午茶' }
+      ],
+      cart: [
+        { n:'浅蓝丝带蝴蝶结发饰（想送给她）', p:52, d:'很配她的气质', chk:true },
+        { n:'防雷声降噪耳塞 + 暖手宝', p:136, d:'打雷下雨天可以陪着她', chk:true }
+      ]
+    }
+  };
+  const SPY_SVG = {
+    baidu: '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><path d="M8.5 11a2.5 2.5 0 0 1 5 0"/></svg>',
+    memo:  '<svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>',
+    tb:    '<svg viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>',
+    dockPhone: '<svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>',
+    dockMsg:   '<svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>',
+    dockMusic: '<svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
+    dockSet:   '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"/></svg>',
+    lock:      '<svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" fill="none" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>'
+  };
+
+  function openSpyPinPad(expectedPin, hintTxt, onUnlock){
+    const frame = $('phFrame'); if(!frame) return;
+    const old = frame.querySelector('.phPinOverlay'); if(old) old.remove();
+    let cur = '';
+    const keys = [['1',''],['2','ABC'],['3','DEF'],['4','GHI'],['5','JKL'],['6','MNO'],['7','PQRS'],['8','TUV'],['9','WXYZ'],['',''],['0',''],['','']];
+    const ov = document.createElement('div');
+    ov.className = 'phPinOverlay';
+    ov.innerHTML = '<div class="phPinTop"><div class="phPinTitle">输入密码<div style="font-size:10.5px;color:#64748b;margin-top:4px">'+hintTxt+'</div></div><div class="phPinDots"><i></i><i></i><i></i><i></i></div></div>'
+      + '<div class="phPinPad">' + keys.map(([n,sub])=> n ? ('<button type="button" class="phPinKey" data-k="'+n+'"><b>'+n+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</button>') : '<div></div>').join('') + '</div>'
+      + '<div class="phPinFoot"><button type="button" id="spyPinHint">提示</button><button type="button" id="spyPinRight">取消</button></div>';
+    frame.appendChild(ov);
+    const rBtn = ov.querySelector('#spyPinRight');
+    const updDots = ()=>{
+      ov.querySelectorAll('.phPinDots i').forEach((d,i)=>d.classList.toggle('on', i < cur.length));
+      if(rBtn) rBtn.textContent = cur.length > 0 ? '删除' : '取消';
+    };
+    ov.querySelector('#spyPinHint').onclick = ()=>grpToast('密码提示：' + expectedPin);
+    rBtn.onclick = ()=>{ if(cur.length>0){ cur=cur.slice(0,-1); updDots(); } else ov.remove(); };
+    ov.querySelectorAll('.phPinKey').forEach(b=>{
+      b.onclick = ()=>{
+        if(cur.length < 4){ cur += b.dataset.k; updDots(); }
+        if(cur.length === 4){
+          if(cur === expectedPin){ ov.remove(); onUnlock && onUnlock(); }
+          else { grpToast('密码错误（点左下角可看提示）'); cur = ''; updDots(); }
+        }
+      };
+    });
+  }
+
+  const _origPaintPhoneV25 = paintPhone;
+  paintPhone = function(){
+    const back = $('phBack'), more = $('phMore'), title = $('phTitle'), body = $('phBody');
+
+    // 偷看手机选择页 -> 点击直接进角色锁屏
+    if(phView === 'spy_pick'){
+      _origPaintPhoneV25();
+      body.querySelectorAll('.spyPickBtn').forEach(b=>{
+        b.onclick = ()=>{ window._spyTarget = b.dataset.k; phNav('spy_lock', b.dataset.k, true); };
+      });
+      return;
+    }
+
+    // 角色专属锁屏（排版与 user 锁屏完全一致）
+    if(phView === 'spy_lock'){
+      const tk = window._spyTarget || phSubKey || 'c';
+      back.style.visibility = 'visible'; more.style.visibility = 'hidden';
+      title.textContent = phNameOf(tk) + ' 的锁屏';
+      const bj = getBeijingTime();
+      const dParts = bj.str.split(' ');
+      body.innerHTML = '<div class="spyLockScr theme-'+tk+'" id="spyLockTap">'
+        + '<div class="phLockBigWrap">'
+        + '<div class="phLockHintTop">'+SPY_SVG.lock+'<span>'+phNameOf(tk)+' 的设备 · 点击解锁</span></div>'
+        + '<div class="phLockBigTime">'+bjTimeHM()+'</div>'
+        + '<div class="phLockBigDate">'+dParts[0]+' · '+(dParts[1]||'')+'</div>'
+        + '</div>'
+        + '<div class="phSwipeTip">⌃ 点击或上划输入密码解锁</div>'
+        + '</div>';
+      const hintMap = { c:'Load 生日/默认 0000（或等他主动替你解开）', a:'左见的生日（4位数字）', b:'林创的生日（4位数字）' };
+      if($('spyLockTap')) $('spyLockTap').onclick = ()=>{
+        openSpyPinPad(SPY_PINS[tk] || '0000', hintMap[tk] || '', ()=>phNav('spy_home', tk, true));
+      };
+      if(tk === 'c' && !window._loadLockAutoT){
+        window._loadLockAutoT = setTimeout(()=>{
+          window._loadLockAutoT = null;
+          if($('mPhone').classList.contains('on') && phView==='spy_lock' && window._spyTarget==='c'){
+            showMetaBanner('“亲爱的，密码不用猜，我替你把锁解开了。”', 'c');
+            const ov = $('phFrame') && $('phFrame').querySelector('.phPinOverlay'); if(ov) ov.remove();
+            phNav('spy_home', 'c', true);
+          }
+        }, 7000);
+      }
+      return;
+    }
+
+    // 角色手机桌面（极简：无文字小组件、无Emoji、手绘SVG、3个App + Dock）
+    if(phView === 'spy_home'){
+      const tk = window._spyTarget || phSubKey || 'c';
+      back.style.visibility = 'visible'; more.style.visibility = 'hidden';
+      title.textContent = phNameOf(tk) + ' 的手机';
+      body.innerHTML = '<div class="spyPhoneScr theme-'+tk+'">'
+        + '<div>'
+        + '<div class="spyClockCard"><div class="spyClockTm">'+bjTimeHM()+'</div><div class="spyClockSub">'+phNameOf(tk)+'</div></div>'
+        + '<div class="spyIconGrid c3">'
+        + '<button type="button" class="spyAppBtn" data-sa="browser"><div class="ico">'+SPY_SVG.baidu+'</div><small>百度</small></button>'
+        + '<button type="button" class="spyAppBtn" data-sa="memo"><div class="ico">'+SPY_SVG.memo+'</div><small>备忘录</small></button>'
+        + '<button type="button" class="spyAppBtn" data-sa="tb"><div class="ico">'+SPY_SVG.tb+'</div><small>淘宝</small></button>'
+        + '</div></div>'
+        + '<div class="spyDock">'+SPY_SVG.dockPhone+SPY_SVG.dockMsg+SPY_SVG.dockMusic+SPY_SVG.dockSet+'</div>'
+        + '</div>';
+      body.querySelectorAll('.spyAppBtn').forEach(b=>{
+        b.onclick = ()=>{
+          const sa = b.dataset.sa;
+          if(sa === 'browser') phNav('spy_browser', tk, true);
+          else if(sa === 'memo') phNav('spy_memo', tk, true);
+          else if(sa === 'tb'){ window._spyTbTab = 'cart'; phNav('spy_tb', tk, true); }
+        };
+      });
+      return;
+    }
+
+    // 仿百度浏览器
+    if(phView === 'spy_browser'){
+      const tk = window._spyTarget || phSubKey || 'c';
+      back.style.visibility = 'visible'; more.style.visibility = 'hidden';
+      title.textContent = '百度';
+      const list = (S.phone.spyData && S.phone.spyData[tk] && S.phone.spyData[tk].browser) || [];
+      body.innerHTML = '<div class="bdWrap">'
+        + '<div class="bdLogo">Bai<span>du</span> 百度</div>'
+        + '<div class="bdSearch"><input readonly value="'+(list[0]?list[0].t:'')+'"><button type="button">百度一下</button></div>'
+        + '<div class="bdSec"><span>历史搜索</span><span>近期</span></div>'
+        + '<div class="bdTags">' + list.map(it=>'<span class="bdTag">'+String(it.t||'').replace(/</g,'&lt;')+'</span>').join('') + '</div>'
+        + '<div class="bdSec"><span>深夜浏览足迹</span></div>'
+        + list.map(it=>'<div class="bdFootItem"><span>'+String(it.t||'').replace(/</g,'&lt;')+'</span><small>'+(it.tm||'')+'</small></div>').join('')
+        + '</div>';
+      return;
+    }
+
+    // 仿 iOS 原生备忘录（合并加密文件夹为加锁条目）
+    if(phView === 'spy_memo'){
+      const tk = window._spyTarget || phSubKey || 'c';
+      back.style.visibility = 'visible'; more.style.visibility = 'hidden';
+      title.textContent = '备忘录';
+      const memos = (S.phone.spyData && S.phone.spyData[tk] && S.phone.spyData[tk].memo) || [];
+      const secrets = (S.phone.spyData && S.phone.spyData[tk] && S.phone.spyData[tk].secret) || [];
+      const isLoadUnlocked = (tk === 'c' && S.phone.loadSecretUnlocked);
+      if(window._spyMemoDetail){
+        const it = window._spyMemoDetail;
+        window._spyMemoDetail = null;
+        body.innerHTML = '<div class="iosNoteWrap"><div class="iosNoteHead"><span>'+String(it.t||'备忘录').replace(/</g,'&lt;')+'</span></div>'
+          + '<div class="iosNoteDetail">'+String(it.c||'').replace(/</g,'&lt;')+'</div></div>';
+        return;
+      }
+      body.innerHTML = '<div class="iosNoteWrap">'
+        + '<div class="iosNoteHead"><span>备忘录</span><small style="font-size:12px;color:#8e8e93">'+(memos.length+secrets.length)+' 个备忘录</small></div>'
+        + '<div class="iosNoteGroup">'
+        + memos.map((it,i)=>'<div class="iosNoteRow spyMemoIt" data-i="'+i+'"><b>'+String(it.t||'').replace(/</g,'&lt;')+'</b><p>'+String(it.c||'').replace(/</g,'&lt;')+'</p></div>').join('')
+        + secrets.map((it,i)=>'<div class="iosNoteRow spySecIt" data-i="'+i+'"><b><span>'+String(it.t||'私密备忘录').replace(/</g,'&lt;')+'</span><span class="iosNoteLock">'+SPY_SVG.lock+(isLoadUnlocked?'已解锁':'已锁定')+'</span></b><p>'+(isLoadUnlocked?String(it.c||'').replace(/</g,'&lt;'):'此备忘录已锁定，点击输入密码查看')+'</p></div>').join('')
+        + '</div></div>';
+      body.querySelectorAll('.spyMemoIt').forEach(el=>{
+        el.onclick = ()=>{ window._spyMemoDetail = memos[+el.dataset.i]; paintPhone(); };
+      });
+      body.querySelectorAll('.spySecIt').forEach(el=>{
+        el.onclick = ()=>{
+          const it = secrets[+el.dataset.i];
+          if(isLoadUnlocked){ window._spyMemoDetail = it; paintPhone(); return; }
+          openSpyPinPad(SPY_NOTE_PINS[tk] || '0520', '私密备忘录独立密码', ()=>{
+            if(tk === 'c'){ S.phone.loadSecretUnlocked = true; save(); }
+            window._spyMemoDetail = it; paintPhone();
+          });
+        };
+      });
+      return;
+    }
+
+    // 角色端淘宝（带购物车：他喜欢的东西 + 偷偷收藏想买给 user 的礼物）
+    if(phView === 'spy_tb'){
+      const tk = window._spyTarget || phSubKey || 'c';
+      back.style.visibility = 'visible'; more.style.visibility = 'hidden';
+      const tab = window._spyTbTab || 'cart';
+      title.textContent = phNameOf(tk) + ' 的淘宝';
+      const td = SPY_TB_DATA[tk] || SPY_TB_DATA.c;
+      let inner = '';
+      if(tab === 'cart'){
+        inner = '<div style="font-size:12px;font-weight:700;color:#ff5500;margin:2px 2px 8px">TA 的购物车（偷偷加购的礼物）</div>'
+          + td.cart.map(it=>'<div class="cartRow"><input type="checkbox" class="cartChk" checked disabled><div style="flex:1"><b style="font-size:12.5px;display:block">'+it.n+'</b><small style="color:#64748b;font-size:11px">'+it.d+'</small><div class="shopPrice">¥'+it.p+'</div></div></div>').join('');
+      }else{
+        inner = '<div style="font-size:12px;font-weight:700;color:#334155;margin:2px 2px 8px">TA 平时收藏的好物</div>'
+          + '<div class="shopGrid">' + td.liked.map(it=>'<div class="tbCard"><b>'+it.n+'</b><small>'+it.d+'</small><div class="shopPrice">¥'+it.p+'</div></div>').join('') + '</div>';
+      }
+      body.innerHTML = '<div class="eAppWrap"><div class="eAppScroll">'+inner+'</div>'
+        + '<div class="eAppBar"><button type="button" class="eAppTab tb'+(tab==='home'?' on':'')+'" data-t="home">收藏好物</button><button type="button" class="eAppTab tb'+(tab==='cart'?' on':'')+'" data-t="cart">购物车 ('+td.cart.length+')</button></div></div>';
+      body.querySelectorAll('.eAppTab').forEach(b=>{ b.onclick = ()=>{ window._spyTbTab = b.dataset.t; paintPhone(); }; });
+      return;
+    }
+
+    // user 端淘宝：升级为 3 栏（首页 / 购物车 / 我淘）+ 加购 + 勾选/全选结算
+    if(phView === 'app_tb'){
+      const tab = window._tbTab || 'home';
+      if(tab === 'cart'){
+        back.style.visibility = 'visible'; more.style.visibility = 'hidden';
+        title.textContent = '淘宝 · 购物车';
+        const cart = S.phone.tbCart || [];
+        const allChk = cart.length > 0 && cart.every(x=>x.chk);
+        const total = cart.filter(x=>x.chk).reduce((s,x)=>s + Number(x.p||0), 0);
+        const inner = cart.length
+          ? cart.map((it,i)=>'<div class="cartRow"><input type="checkbox" class="cartChk tbCartChk" data-i="'+i+'"'+(it.chk?' checked':'')+'><div style="flex:1;min-width:0"><b style="font-size:12.5px;display:block">'+it.n+'</b><small style="color:#64748b;font-size:10.5px">'+(it.d||'')+'</small><div class="shopPrice">¥'+it.p+'</div></div><button type="button" class="calDelBtn tbCartDel" data-i="'+i+'">删</button></div>').join('')
+          : '<p class="gsTip" style="text-align:center;margin:30px 0">购物车还是空的，去首页逛逛加入喜欢的宝贝吧~</p>';
+        body.innerHTML = '<div class="eAppWrap"><div class="eAppScroll">'+inner+'</div>'
+          + (cart.length ? '<div class="cartBar"><label style="display:flex;align-items:center;gap:5px;cursor:pointer"><input type="checkbox" class="cartChk" id="tbCartAll"'+(allChk?' checked':'')+'>全选</label><div>合计 <b style="color:#ff5500">¥'+total.toFixed(2)+'</b> <button type="button" class="cartCheckoutBtn" id="tbCartPay">结算</button></div></div>' : '')
+          + '<div class="eAppBar c3"><button type="button" class="eAppTab tb" data-t="home">首页</button><button type="button" class="eAppTab tb on" data-t="cart">购物车('+cart.length+')</button><button type="button" class="eAppTab tb" data-t="me">我淘</button></div></div>';
+        body.querySelectorAll('.eAppTab').forEach(b=>{ b.onclick = ()=>{ window._tbTab = b.dataset.t; paintPhone(); }; });
+        body.querySelectorAll('.tbCartChk').forEach(c=>{ c.onchange = ()=>{ cart[+c.dataset.i].chk = c.checked; save(); paintPhone(); }; });
+        body.querySelectorAll('.tbCartDel').forEach(b=>{ b.onclick = ()=>{ cart.splice(+b.dataset.i, 1); save(); paintPhone(); }; });
+        if($('tbCartAll')) $('tbCartAll').onchange = e=>{ cart.forEach(x=>x.chk = e.target.checked); save(); paintPhone(); };
+        if($('tbCartPay')) $('tbCartPay').onclick = ()=>{
+          const sel = cart.filter(x=>x.chk);
+          if(!sel.length){ grpToast('请先勾选要结算的商品'); return; }
+          if(!window.wxWalletChange(-total, '淘宝购物车结算(' + sel.length + '件)')){ grpToast('微信零钱余额不足！'); return; }
+          S.phone.tbCart = cart.filter(x=>!x.chk);
+          save(); paintPhone();
+          grpToast('结算成功！已从微信零钱扣款 ¥' + total.toFixed(2));
+        };
+        return;
+      }
+      _origPaintPhoneV25();
+      // 给首页/我淘底部栏升级为 3 栏，并给首页商品卡片补上「加购」按钮
+      const bar = body.querySelector('.eAppBar');
+      if(bar){
+        bar.classList.add('c3');
+        bar.innerHTML = '<button type="button" class="eAppTab tb'+(tab==='home'?' on':'')+'" data-t="home">首页</button>'
+          + '<button type="button" class="eAppTab tb" data-t="cart">购物车('+(S.phone.tbCart||[]).length+')</button>'
+          + '<button type="button" class="eAppTab tb'+(tab==='me'?' on':'')+'" data-t="me">我淘</button>';
+        bar.querySelectorAll('.eAppTab').forEach(b=>{ b.onclick = ()=>{ window._tbTab = b.dataset.t; paintPhone(); }; });
+      }
+      if(tab === 'home'){
+        const list = S.phone.tbItems || [];
+        body.querySelectorAll('.tbCard .shopBtns').forEach((row, idx)=>{
+          const addBtn = document.createElement('button');
+          addBtn.type = 'button'; addBtn.textContent = '+车';
+          addBtn.onclick = ()=>{
+            const it = list[idx]; if(!it) return;
+            S.phone.tbCart.push({ n:it.n, p:it.p, d:it.d, chk:true });
+            save(); paintPhone(); grpToast('已加入淘宝购物车！');
+          };
+          row.insertBefore(addBtn, row.firstChild);
+        });
+      }
+      return;
+    }
+
+    _origPaintPhoneV25();
+  };
+
+  // ---------- 四、日历日程全面升级（月视图上/下月切换 + 周视图 7天×上午/下午/晚上） ----------
+  let calV26Mode = 'week';
+  let calYear = parseInt(bjDateKey().slice(0,4), 10);
+  let calMonth = parseInt(bjDateKey().slice(5,7), 10);
+  let calSelDk = bjDateKey();
+
+  function getWeekDatesV26(){
+    const base = new Date(bjDateKey() + 'T00:00:00');
+    const day = base.getDay() || 7;
+    const mon = new Date(base.getTime() - (day - 1) * 86400000);
+    const out = [];
+    for(let i=0;i<7;i++){
+      const d = new Date(mon.getTime() + i * 86400000);
+      out.push(d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'));
+    }
+    return out;
+  }
+
+  function paintCalV26(){
+    $('calTabWeek').classList.toggle('on', calV26Mode==='week');
+    $('calTabMonth').classList.toggle('on', calV26Mode==='month');
+    $('calMonthBox').style.display = calV26Mode==='month' ? 'block' : 'none';
+    const listEl = $('calEvList'), lblEl = $('calDayLabel');
+    const todayStr = bjDateKey();
+
+    if(calV26Mode === 'month'){
+      $('calMonthTitle').innerHTML = '<div class="calMonthHdr"><button type="button" id="calPrevM">‹ 上个月</button><b>' + calYear + ' 年 ' + calMonth + ' 月</b><button type="button" id="calNextM">下个月 ›</button></div>';
+      $('calPrevM').onclick = ()=>{ calMonth--; if(calMonth<1){ calMonth=12; calYear--; } paintCalV26(); };
+      $('calNextM').onclick = ()=>{ calMonth++; if(calMonth>12){ calMonth=1; calYear++; } paintCalV26(); };
+      const firstDow = new Date(calYear, calMonth - 1, 1).getDay();
+      const daysInMonth = new Date(calYear, calMonth, 0).getDate();
+      let gHtml = ['日','一','二','三','四','五','六'].map(w=>'<div class="calWkHdr">'+w+'</div>').join('');
+      for(let i=0;i<firstDow;i++) gHtml += '<div></div>';
+      for(let d=1;d<=daysInMonth;d++){
+        const dk = calYear + '-' + String(calMonth).padStart(2,'0') + '-' + String(d).padStart(2,'0');
+        const has = Array.isArray(S.calendar[dk]) && S.calendar[dk].length > 0;
+        gHtml += '<div class="calDay'+(dk===calSelDk?' sel':'')+(dk===todayStr?' today':'')+(has?' hasEv':'')+'" data-d="'+dk+'">'+d+'</div>';
+      }
+      $('calMonthGrid').innerHTML = gHtml;
+      $('calMonthGrid').querySelectorAll('.calDay').forEach(el=>{ el.onclick = ()=>{ calSelDk = el.dataset.d; paintCalV26(); }; });
+      lblEl.textContent = calSelDk + ' 的日程';
+      const evs = S.calendar[calSelDk] || [];
+      listEl.innerHTML = evs.length ? evs.map((ev,i)=>'<div class="calEvRow"><div><b>'+String(ev.t).replace(/</g,'&lt;')+'</b><small>'+(ev.tm||'全天')+'</small></div><button type="button" class="calDelBtn" data-d="'+calSelDk+'" data-i="'+i+'">删</button></div>').join('')
+        : '<p class="gsTip" style="text-align:center;margin:10px 0">这一天暂无日程，点下方手动添加</p>';
+      listEl.querySelectorAll('.calDelBtn').forEach(b=>{
+        b.onclick = ()=>{ S.calendar[b.dataset.d].splice(+b.dataset.i, 1); save(); paintCalV26(); };
+      });
+    }else{
+      const wks = getWeekDatesV26();
+      const wn = ['周一','周二','周三','周四','周五','周六','周日'];
+      lblEl.textContent = '本周分时段日程（点击任意时段可直接填写/修改）';
+      listEl.innerHTML = wks.map((dk, idx)=>{
+        const evs = S.calendar[dk] || [];
+        const slots = ['上午','下午','晚上'].map(sl=>{
+          const hit = evs.find(e=>String(e.tm||'').includes(sl));
+          return '<button type="button" class="calSlot'+(hit?' filled':'')+'" data-d="'+dk+'" data-s="'+sl+'"><b>'+sl+'</b>'+(hit?String(hit.t).replace(/</g,'&lt;'):'点击填写')+'</button>';
+        }).join('');
+        return '<div class="calWkDayCard"><div class="calWkDayTitle"><span>'+wn[idx]+' · '+dk.slice(5)+'</span>'+(dk===todayStr?'<small style="color:#93c5fd">今天</small>':'')+'</div><div class="calSlotGrid">'+slots+'</div></div>';
+      }).join('');
+      listEl.querySelectorAll('.calSlot').forEach(b=>{
+        b.onclick = ()=>{
+          const dk = b.dataset.d, sl = b.dataset.s;
+          S.calendar[dk] = S.calendar[dk] || [];
+          const hit = S.calendar[dk].find(e=>String(e.tm||'').includes(sl));
+          const v = prompt('填写 ' + dk + ' ' + sl + ' 日程（留空删除）：', hit ? hit.t : '');
+          if(v === null) return;
+          if(!v.trim()){
+            S.calendar[dk] = S.calendar[dk].filter(e=>e !== hit);
+          }else if(hit){
+            hit.t = v.trim();
+          }else{
+            S.calendar[dk].push({ t:v.trim(), tm:sl });
+          }
+          save(); paintCalV26();
+        };
+      });
+    }
+  }
+
+  if($('calBtn')) $('calBtn').onclick = ()=>{ paintCalV26(); $('mCalendar').classList.add('on'); };
+  if($('calTabWeek')) $('calTabWeek').onclick = ()=>{ calV26Mode='week'; paintCalV26(); };
+  if($('calTabMonth')) $('calTabMonth').onclick = ()=>{ calV26Mode='month'; paintCalV26(); };
+  if($('calAiFillBtn')) $('calAiFillBtn').onclick = async ()=>{
+    const wks = getWeekDatesV26();
+    const persona = CFG.userPersona || '喜欢宅家、逛街、画画、偶尔出门偶遇朋友的女生';
+    const api = getSummaryApi();
+    if(!api.enabled){
+      const demo = [['睡懒觉','去图书馆','逛夜市'],['画画','喝奶茶','听歌'],['整理房间','菜鸟驿站拿快递','追剧'],['出门散步','去画室','写日记'],['逛街','咖啡馆','听乐队演出'],['补觉','做甜品','看电影'],['买菜','做饭','早点休息']];
+      wks.forEach((dk, i)=>{
+        S.calendar[dk] = [{tm:'上午',t:demo[i][0]},{tm:'下午',t:demo[i][1]},{tm:'晚上',t:demo[i][2]}];
+      });
+      save(); paintCalV26(); grpToast('已按默认模板填入本周三时段日程');
+      return;
+    }
+    grpToast('正在按你的人设生成一周三时段日程…');
+    try{
+      const prompt = '根据用户人设：「' + persona + '」，为这 7 天（' + wks.join('、') + '）每天生成上午、下午、晚上3条简短日程（每条8字内）。返回纯JSON数组，每项含 d(YYYY-MM-DD), tm(上午/下午/晚上), t(内容)。只输出JSON。';
+      const res = await fetch(api.base, {
+        method:'POST',
+        headers:{'Content-Type':'application/json','Authorization':'Bearer '+api.key},
+        body: JSON.stringify({ model:api.model, temperature:0.85, max_tokens:ebMaxTok(), messages:[{role:'user', content:prompt}] })
+      });
+      const js = await res.json();
+      const txt = String(js?.choices?.[0]?.message?.content || '').replace(/```json|```/gi,'').trim();
+      const i0 = txt.indexOf('['), i1 = txt.lastIndexOf(']');
+      if(i0 >= 0 && i1 > i0){
+        const arr = JSON.parse(txt.slice(i0, i1+1));
+        if(Array.isArray(arr) && arr.length){
+          arr.forEach(it=>{
+            if(it.d && it.t){
+              S.calendar[it.d] = (S.calendar[it.d] || []).filter(e=>e.tm !== it.tm);
+              S.calendar[it.d].push({ tm: String(it.tm||'上午'), t: String(it.t) });
+            }
+          });
+          save(); paintCalV26(); grpToast('已按人设一键填入三时段日程！');
+          return;
+        }
+      }
+      grpToast('生成格式异常，请重试');
+    }catch(e){ grpToast('生成失败：请检查 API 设置'); }
+  };
+})();
+
 </script>
-<div id="ebVer" style="position:fixed;right:4px;bottom:2px;z-index:99999;font:9px/1 monospace;color:#fff;opacity:.22;pointer-events:none">v12291430-pro</div>
+<div id="ebVer" style="position:fixed;right:4px;bottom:2px;z-index:99999;font:9px/1 monospace;color:#fff;opacity:.22;pointer-events:none">v12291730-pro</div>
 </body>
 </html>
