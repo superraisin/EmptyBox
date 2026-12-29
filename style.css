@@ -4816,3 +4816,8 @@ html[data-theme="rinso"] #quickHistPop{
 .phCatRoastBub b{
   display:block;font-size:9.5px;color:#4a82bd;letter-spacing:.06em;margin-bottom:2px;
 }
+/* Batch 2-4: 修复围裙预览偏移 & 小手机手绘线条 SVG 图标尺寸 */
+.ocThumb img.apImg{width:112%!important;top:-74px!important}
+.phSvg{display:inline-block;width:13px;height:13px;vertical-align:-2px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin-right:2px}
+.eQuickIt b .phSvg,.eOrderIt b .phSvg{width:17px;height:17px;margin:0 auto 2px;display:block;color:#3d6896}
+.eAppTab .phSvg{width:16px;height:16px;margin:0 auto 2px;display:block}

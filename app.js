@@ -1720,7 +1720,7 @@ function outfitPreviewInfo(ch, oKey){
     if(oKey === 'suit'){ src = SRC['c_smile'] || SRC['c_normal'] || 'sprites/c_normal.webp'; cls = 'cStdImg'; }
     else if(oKey === 'tee'){ src = SRC['c_tee'] || 'sprites/c_tee.webp'; cls = 'cStdImg'; }
     else if(oKey === 'think'){ src = SRC['c_think'] || 'sprites/c_think.webp'; cls = 'cStdImg'; }
-    else if(oKey === 'ap'){ src = SRC['c_ap_smile'] || SRC['c_ap'] || 'sprites/c_ap.webp'; cls = 'apImg'; }
+    else if(oKey === 'ap'){ src = SRC['c_ap'] || SRC['c_ap_smile'] || 'sprites/c_ap.webp'; cls = 'apImg'; }
     else if(oKey === 'bare'){ src = SRC['c_bare'] || 'sprites/c_bare.PNG'; cls = 'bareImg'; }
     else if(isDiy(oKey)){ src = SRC['c_' + oKey] || ('sprites/c_' + oKey + '.webp'); cls = 'diyImg'; }
   }else if(ch.key === 'a'){
@@ -5049,13 +5049,42 @@ function handleDeleteContact(k){
 
 const MUTE_SVG = '<span class="phMuteIco" title="已开启消息免打扰"><svg viewBox="0 0 24 24"><path d="M13.73 21a2 2 0 0 1-3.46 0"/><path d="M18.63 13A17.89 17.89 0 0 1 18 8"/><path d="M6.26 6.26A5.86 5.86 0 0 0 6 8c0 7-3 9-3 9h14"/><path d="M18 8a6 6 0 0 0-9.33-5"/><line x1="1" y1="1" x2="23" y2="23"/></svg></span>';
 
+const _phIco = d => '<svg class="phSvg" viewBox="0 0 24 24">' + d + '</svg>';
+const PH_ICO = {
+  plane: _phIco('<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>'),
+  pin: _phIco('<path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 1 1 18 0z"/><circle cx="12" cy="10" r="3"/>'),
+  home: _phIco('<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/>'),
+  user: _phIco('<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>'),
+  bolt: _phIco('<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>'),
+  card: _phIco('<rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/>'),
+  flame: _phIco('<path d="M12 2c.5 3.5-2.5 5.5-2.5 9a4.5 4.5 0 0 0 9 0c0-3-2-5-2-7-1 1.5-2 2-2.5 2C14 4 13 3 12 2z"/>'),
+  gift: _phIco('<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/>'),
+  leaf: _phIco('<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>'),
+  users: _phIco('<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>'),
+  box: _phIco('<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>'),
+  truck: _phIco('<rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>'),
+  star: _phIco('<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>'),
+  starFill: _phIco('<polygon fill="currentColor" points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>'),
+  heart: _phIco('<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>'),
+  heartFill: _phIco('<path fill="currentColor" d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>'),
+  chat: _phIco('<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>'),
+  bag: _phIco('<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/>'),
+  coin: _phIco('<circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5h5M9.5 14.5h5"/>'),
+  cart: _phIco('<circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>'),
+  back: _phIco('<polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/>'),
+  spark: _phIco('<path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2z"/>'),
+  cup: _phIco('<path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/>'),
+  bowl: _phIco('<path d="M4 11h16a8 8 0 0 1-16 0z"/><path d="M8 21h8"/>'),
+  store: _phIco('<path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M9 20v-6h6v6"/>'),
+  bike: _phIco('<circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/><path d="M15 6h-3l-2 5h6l2 6.5M5.5 17.5 10 11"/>')
+};
 function paintPhone(){
   if($('phTime')) $('phTime').textContent = bjTimeHM();
   const sig = $('phSig');
   const li = L_INDEX(), lAnger = (li>=0 && S.data[li]) ? (S.data[li].anger||0) : 0;
   if(sig){
     if(S.phone.airplane){
-      sig.textContent = '✈ 飞行模式';
+      sig.innerHTML = PH_ICO.plane + ' 飞行模式';
       sig.classList.remove('mon');
     }else{
       const mon = lAnger >= 30;
@@ -5885,9 +5914,9 @@ function paintPhone(){
       + '<div class="xhsDetTitle">'+String(p.title||'').replace(/</g,'&lt;')+'</div>'
       + '<div class="xhsDetTxt">'+String(p.body||'').replace(/</g,'&lt;')+'</div>'
       + '<div class="xhsDetActs">'
-      + '<button type="button" id="xhsLikeBtn" class="'+(liked?'on':'')+'">'+(liked?'♥ 已赞 ':'♡ 赞 ')+(p.likes||0)+'</button>'
-      + '<button type="button" id="xhsFavBtn" class="'+(faved?'on':'')+'">'+(faved?'★ 已收藏':'☆ 收藏')+'</button>'
-      + '<button type="button" id="xhsCmtBtn">💬 评论</button>'
+      + '<button type="button" id="xhsLikeBtn" class="'+(liked?'on':'')+'">'+(liked?PH_ICO.heartFill+' 已赞 ':PH_ICO.heart+' 赞 ')+(p.likes||0)+'</button>'
+      + '<button type="button" id="xhsFavBtn" class="'+(faved?'on':'')+'">'+(faved?PH_ICO.starFill+' 已收藏':PH_ICO.star+' 收藏')+'</button>'
+      + '<button type="button" id="xhsCmtBtn">'+PH_ICO.chat+' 评论</button>'
       + '</div>'
       + '<div style="font-size:11.5px;color:#7a8699;margin-bottom:6px">共 '+(p.cmts||[]).length+' 条评论</div>'
       + (p.cmts||[]).map(c=>'<div class="xhsCmtItem"><b>'+String(c.u||'网友').replace(/</g,'&lt;')+'：</b>'+String(c.t||'').replace(/</g,'&lt;')+'</div>').join('')
@@ -11375,21 +11404,22 @@ async function duoSend(){
       let inner = '';
       if(tab === 'home'){
         inner = '<form class="appSearchForm pdd" id="pddSearchForm"><input class="appSearchInp" id="pddSearchInp" value="'+(window._pddKw||'').replace(/"/g,'&quot;')+'" placeholder="搜百亿补贴 / 0元砍价好物…"><button type="submit" class="appSearchGo">搜索</button></form>'
-          + '<div class="eQuickGrid"><div class="eQuickIt"><b>⚡</b>限时秒杀</div><div class="eQuickIt"><b>💳</b>充值中心</div><div class="eQuickIt"><b>🔥</b>潮流好价</div><div class="eQuickIt"><b>🎁</b>百亿补贴</div><div class="eQuickIt"><b>🥬</b>多多买菜</div></div>'
+          + '<div class="eQuickGrid"><div class="eQuickIt"><b>'+PH_ICO.bolt+'</b>限时秒杀</div><div class="eQuickIt"><b>'+PH_ICO.card+'</b>充值中心</div><div class="eQuickIt"><b>'+PH_ICO.flame+'</b>潮流好价</div><div class="eQuickIt"><b>'+PH_ICO.gift+'</b>百亿补贴</div><div class="eQuickIt"><b>'+PH_ICO.leaf+'</b>多多买菜</div></div>'
           + '<div class="pddHero"><b style="font-size:14px">百亿补贴 · 砍价免费拿</b><div style="font-size:10.5px;opacity:.92;margin-top:2px">微信钱包余额 ¥'+Number(S.phone.balance||0).toFixed(2)+' · 仅差最后 0.01 元！</div>'
           + '<div class="pddProgTrack"><div class="pddProgFill" style="width:98%"></div></div></div>'
           + '<div class="shopGrid">' + pddItems.map((it,idx)=>'<div class="tbCard" style="border-color:rgba(224,29,53,.22)"><b>'+it.n+'</b><small>'+it.d+'</small><div class="shopPrice" style="color:#e01d35">已砍 '+it.pct+'</div>'
             + '<div class="shopBtns"><button type="button" class="pddBtn pddSend" data-i="'+idx+'">求砍一刀</button><button type="button" class="buy pddBuy" data-i="'+idx+'">¥9.9拼</button></div></div>').join('') + '</div>';
       }else{
-        inner = '<div class="eMeCard"><div class="eMeHead"><div class="eMeAv"><img src="'+phAvatarOf('me')+'" alt=""></div><div><b style="font-size:15px">'+phNameOf('me')+'</b><div class="eAddrPill" id="pddAddrBtn">📍 '+(S.phone.addr||'选择收货地址')+' ›</div></div></div>'
+        inner = '<div class="eMeCard"><div class="eMeHead"><div class="eMeAv"><img src="'+phAvatarOf('me')+'" alt=""></div><div><b style="font-size:15px">'+phNameOf('me')+'</b><div class="eAddrPill" id="pddAddrBtn">'+PH_ICO.pin 
++(S.phone.addr||'选择收货地址')+' ›</div></div></div>'
           + '<div style="padding:8px 10px;border-radius:10px;background:#fff1f2;color:#e01d35;font-size:11.5px;display:flex;justify-content:space-between"><b>省钱月卡</b><span>送你购物代金券，今日过期 ›</span></div></div>'
           + '<div class="eMeCard"><div style="display:flex;justify-content:space-between;font-size:12.5px"><b>我的订单</b><span style="color:#94a3b8">累计已省 ¥1646.29</span></div>'
-          + '<div class="eOrderRow"><div class="eOrderIt"><b>💳</b>待付款</div><div class="eOrderIt"><b>👥</b>拼团中</div><div class="eOrderIt"><b>📦</b>打包中</div><div class="eOrderIt"><b>🚚</b>待收货'+(pddOrds.length?'<span class="eOrderBadge">'+pddOrds.length+'</span>':'')+'</div><div class="eOrderIt"><b>⭐</b>评价</div></div>'
+          + '<div class="eOrderRow"><div class="eOrderIt"><b>'+PH_ICO.card+'</b>待付款</div><div class="eOrderIt"><b>'+PH_ICO.users+'</b>拼团中</div><div class="eOrderIt"><b>'+PH_ICO.box+'</b>打包中</div><div class="eOrderIt"><b>'+PH_ICO.truck+'</b>待收货'+(pddOrds.length?'<span class="eOrderBadge">'+pddOrds.length+'</span>':'')+'</div><div class="eOrderIt"><b>'+PH_ICO.star+'</b>评价</div></div>'
           + pddOrds.slice(0,4).map(o=>'<div class="eOrderItemCard"><div><b>'+o.item+'</b><small>'+o.addr+' · '+o.status+'</small></div></div>').join('')
           + '</div>';
       }
       body.innerHTML = '<div class="eAppWrap"><div class="eAppScroll">'+inner+'</div>'
-        + '<div class="eAppBar"><button type="button" class="eAppTab pdd'+(tab==='home'?' on':'')+'" data-t="home">🏠 首页</button><button type="button" class="eAppTab pdd'+(tab==='me'?' on':'')+'" data-t="me">👤 个人中心</button></div></div>';
+        + '<div class="eAppBar"><button type="button" class="eAppTab pdd'+(tab==='home'?' on':'')+'" data-t="home">'+PH_ICO.home+'首页</button><button type="button" class="eAppTab pdd'+(tab==='me'?' on':'')+'" data-t="me">'+PH_ICO.user+'个人中心</button></div></div>';
       body.querySelectorAll('.eAppTab').forEach(b=>{ b.onclick = ()=>{ window._pddTab = b.dataset.t; paintPhone(); }; });
       if($('pddAddrBtn')) $('pddAddrBtn').onclick = ()=>{ if(pickDeliveryAddr()) paintPhone(); };
       if($('pddSearchForm')) $('pddSearchForm').onsubmit = e=>{ e.preventDefault(); window._pddKw = ($('pddSearchInp').value||'').trim(); window._refreshShopByApi && window._refreshShopByApi('pdd', window._pddKw); };
@@ -11426,14 +11456,15 @@ async function duoSend(){
       let inner = '';
       if(tab === 'home'){
         inner = '<form class="appSearchForm" id="tbSearchForm"><input class="appSearchInp" id="tbSearchInp" value="'+(window._tbKw||'').replace(/"/g,'&quot;')+'" placeholder="搜你想买的宝贝…"><button type="submit" class="appSearchGo">搜索</button></form>'
-          + '<div class="eQuickGrid"><div class="eQuickIt"><b>🆕</b>天猫新品</div><div class="eQuickIt"><b>🎁</b>试用领取</div><div class="eQuickIt"><b>🪙</b>领淘金币</div><div class="eQuickIt"><b>🌱</b>芭芭农场</div><div class="eQuickIt"><b>🛒</b>天猫超市</div></div>'
+          + '<div class="eQuickGrid"><div class="eQuickIt"><b>'+PH_ICO.spark+'</b>天猫新品</div><div class="eQuickIt"><b>'+PH_ICO.gift+'</b>试用领取</div><div class="eQuickIt"><b>'+PH_ICO.coin+'</b>领淘金币</div><div class="eQuickIt"><b>'+PH_ICO.leaf+'</b>芭芭农场</div><div class="eQuickIt"><b>'+PH_ICO.cart+'</b>天猫超市</div></div>'
           + '<div class="shopGrid">' + list.map((it,idx)=>'<div class="tbCard"><div class="tbTagRow"><span class="tbTag">'+(it.tag||'包邮')+'</span></div><b>'+it.n+'</b><small>'+it.d+'</small><div class="tbShop">'+(it.shop||'优选好店')+'</div><div class="shopPrice">¥'+it.p+'</div>'
             + '<div class="shopBtns"><button type="button" class="payBtn tbPay" data-i="'+idx+'">求代付</button><button type="button" class="buy tbBuy" data-i="'+idx+'">下单</button></div></div>').join('') + '</div>';
       }else{
-        inner = '<div class="eMeCard" style="background:linear-gradient(135deg,#3a2e25,#1f1813);color:#f5e6d3"><div class="eMeHead"><div class="eMeAv"><img src="'+phAvatarOf('me')+'" alt=""></div><div><b style="font-size:15px;color:#fff">'+phNameOf('me')+' <span style="font-size:10px;padding:1px 6px;border-radius:4px;background:#d4a373;color:#1f1813">88VIP</span></b><div class="eAddrPill" id="tbAddrBtn" style="background:rgba(255,255,255,.14);color:#f5e6d3;border-color:rgba(255,255,255,.25)">📍 '+(S.phone.addr||'选择收货地址')+' ›</div></div></div>'
+        inner = '<div class="eMeCard" style="background:linear-gradient(135deg,#3a2e25,#1f1813);color:#f5e6d3"><div class="eMeHead"><div class="eMeAv"><img src="'+phAvatarOf('me')+'" alt=""></div><div><b style="font-size:15px;color:#fff">'+phNameOf('me')+' <span style="font-size:10px;padding:1px 6px;border-radius:4px;background:#d4a373;color:#1f1813">88VIP</span></b><div class="eAddrPill" id="tbAddrBtn" style="background:rgba(255,255,255,.14);color:#f5e6d3;border-color:rgba(255,255,255,.25)">'+PH_ICO.pin+
++(S.phone.addr||'选择收货地址')+' ›</div></div></div>'
           + '<div style="display:flex;justify-content:space-between;font-size:11px;opacity:.9"><span>微信零钱 ¥'+Number(S.phone.balance||0).toFixed(2)+'</span><span>优惠券 13张</span><span>天猫积分 316</span></div></div>'
           + '<div class="eMeCard"><div style="display:flex;justify-content:space-between;font-size:12.5px"><b>我的订单 & 快递</b><span style="color:#94a3b8">共 '+tbOrds.length+' 件包裹</span></div>'
-          + '<div class="eOrderRow"><div class="eOrderIt"><b>💳</b>待付款</div><div class="eOrderIt"><b>📦</b>待发货</div><div class="eOrderIt"><b>🚚</b>待收货'+(tbOrds.length?'<span class="eOrderBadge">'+tbOrds.length+'</span>':'')+'</div><div class="eOrderIt"><b>💬</b>待评价</div><div class="eOrderIt"><b>↩️</b>售后</div></div>'
+          + '<div class="eOrderRow"><div class="eOrderIt"><b>'+PH_ICO.card+'</b>待付款</div><div class="eOrderIt"><b>'+PH_ICO.box+'</b>待发货</div><div class="eOrderIt"><b>'+PH_ICO.truck+'</b>待收货'+(tbOrds.length?'<span class="eOrderBadge">'+tbOrds.length+'</span>':'')+'</div><div class="eOrderIt"><b>'+PH_ICO.chat+'</b>待评价</div><div class="eOrderIt"><b>'+PH_ICO.back+'</b>售后</div></div>'
           + tbOrds.slice(0,5).map((o,i)=>'<div class="eOrderItemCard"><div><b>'+o.item+'</b><small>'+o.addr+' · '+o.status+'</small></div>'
             + (o.pickupCode ? '<button type="button" class="ePickupBtn tbSendCode" data-i="'+i+'">发取件码</button>' : '') + '</div>').join('')
           + '</div>';
@@ -11485,9 +11516,10 @@ async function duoSend(){
       const elmOrds = (S.phone.orders||[]).filter(o=>o.platform==='饿了么');
       let inner = '';
       if(tab === 'home'){
-        inner = '<div style="margin:0 2px 7px"><span class="eAddrPill" id="elmAddrBtn">📍 '+(S.phone.addr||'我的房间（家门口）')+' ▾</span></div>'
+        inner = '<div style="margin:0 2px 7px"><span class="eAddrPill" id="elmAddrBtn">'+PH_ICO.pin+ 
+(S.phone.addr||'我的房间（家门口）')+' ▾</span></div>'
           + '<form class="appSearchForm elm" id="elmSearchForm"><input class="appSearchInp" id="elmSearchInp" value="'+(window._elmKw||'').replace(/"/g,'&quot;')+'" placeholder="搜小笼包、奶茶、烤肉…"><button type="submit" class="appSearchGo">搜索</button></form>'
-          + '<div class="eQuickGrid" style="grid-template-columns:repeat(4,1fr)"><div class="eQuickIt"><b>🍱</b>全部</div><div class="eQuickIt"><b>🧋</b>奶茶咖啡</div><div class="eQuickIt"><b>🍜</b>一人食</div><div class="eQuickIt"><b>🏪</b>超市便利</div></div>'
+          + '<div class="eQuickGrid" style="grid-template-columns:repeat(4,1fr)"><div class="eQuickIt"><b>'+PH_ICO.bowl+'</b>全部</div><div class="eQuickIt"><b>'+PH_ICO.cup+'</b>奶茶咖啡</div><div class="eQuickIt"><b>'+PH_ICO.bowl+'</b>一人食</div><div class="eQuickIt"><b>'+PH_ICO.store+'</b>超市便利</div></div>'
           + foods.map((it,idx)=>'<div class="elmCard"><div class="elmTop"><div><b>'+it.n+'</b><div class="elmMeta"><span class="elmScore">★ '+(it.score||'4.9')+'</span>'+(it.sales||'月售1000+')+' · '+(it.time||'22分钟')+'</div></div><div class="shopPrice" style="color:#0082f0">¥'+it.p+'</div></div>'
             + '<div style="font-size:11px;color:#557291;margin-bottom:7px">'+(it.shop||'严选商家')+' · '+it.d+'</div>'
             + '<div class="shopBtns"><button type="button" class="elmSelf" data-i="'+idx+'">下单</button><button type="button" class="payBtn elmPay" data-i="'+idx+'">求代付</button><button type="button" class="buy elmGift" data-i="'+idx+'">投喂TA</button></div></div>').join('');
@@ -12382,7 +12414,16 @@ async function duoSend(){
 
   if($('calBtn')) $('calBtn').onclick = ()=>{ paintCalV26(); $('mCalendar').classList.add('on'); };
   if($('calTabWeek')) $('calTabWeek').onclick = ()=>{ calV26Mode='week'; paintCalV26(); };
-  if($('calTabMonth')) $('calTabMonth').onclick = ()=>{ calV26Mode='month'; paintCalV26(); };
+  if($('calAddBtn')) $('calAddBtn').onclick = ()=>{
+    const dk = calV26Mode==='month' ? calSelDk : (prompt('输入日期（YYYY-MM-DD）：', bjDateKey()) || '').trim();
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(dk)){ grpToast('日期格式应为 YYYY-MM-DD'); return; }
+    const t = prompt('输入日程内容（例如：和 Load 去图书馆）：');
+    if(!t || !t.trim()) return;
+    const tm = prompt('时段（填 上午 / 下午 / 晚上）：', '下午') || '下午';
+    S.calendar[dk] = S.calendar[dk] || [];
+    S.calendar[dk].push({ t: t.trim(), tm: tm.trim() });
+    save(); paintCalV26(); grpToast('已添加到日程');
+  };
   if($('calAiFillBtn')) $('calAiFillBtn').onclick = async ()=>{
     const wks = getWeekDatesV26();
     const persona = CFG.userPersona || '喜欢宅家、逛街、画画、偶尔出门偶遇朋友的女生';
@@ -12683,3 +12724,43 @@ async function triggerCatRoast(targetKey){
   }
   _catRoastBusy = false;
 }
+/* Batch 2-4: 自动把小手机里所有残留 Emoji 换成手绘 SVG */
+(function autoCleanPhoneEmoji(){
+  if(typeof paintPhone !== 'function' || typeof PH_ICO === 'undefined') return;
+  const EMO_MAP = {
+    '✈':PH_ICO.plane,'📍':PH_ICO.pin,'🏠':PH_ICO.home,'👤':PH_ICO.user,
+    '⚡':PH_ICO.bolt,'💳':PH_ICO.card,'🔥':PH_ICO.flame,'🎁':PH_ICO.gift,
+    '🥬':PH_ICO.leaf,'👥':PH_ICO.users,'📦':PH_ICO.box,'🚚':PH_ICO.truck,
+    '⭐':PH_ICO.star,'🆕':PH_ICO.spark,'🪙':PH_ICO.coin,'🌱':PH_ICO.leaf,
+    '🛒':PH_ICO.cart,'🛍️':PH_ICO.bag,'🛍':PH_ICO.bag,'😊':PH_ICO.user,
+    '💬':PH_ICO.chat,'↩️':PH_ICO.back,'↩':PH_ICO.back,'🍱':PH_ICO.bowl,
+    '🧋':PH_ICO.cup,'🍜':PH_ICO.bowl,'🏪':PH_ICO.store,'🛵':PH_ICO.bike
+  };
+  const re = /(🛍️|↩️|[✈📍🏠👤⚡💳🔥🎁🥬👥📦🚚⭐🆕🪙🌱🛒🛍😊💬↩🍱🧋🍜🏪🛵])/g;
+  function sweep(root){
+    if(!root) return;
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    let n; while(n = w.nextNode()){ if(re.test(n.nodeValue)) nodes.push(n); re.lastIndex = 0; }
+    nodes.forEach(node=>{
+      const frag = document.createDocumentFragment();
+      node.nodeValue.split(re).forEach(part=>{
+        if(!part) return;
+        if(EMO_MAP[part]){
+          const tmp = document.createElement('span');
+          tmp.innerHTML = EMO_MAP[part];
+          if(tmp.firstChild) frag.appendChild(tmp.firstChild);
+        }else{
+          frag.appendChild(document.createTextNode(part));
+        }
+      });
+      if(node.parentNode) node.parentNode.replaceChild(frag, node);
+    });
+  }
+  const _prevPaint = paintPhone;
+  paintPhone = function(){
+    _prevPaint();
+    sweep(document.getElementById('phBody'));
+    sweep(document.getElementById('phSig'));
+  };
+})();
