@@ -12736,7 +12736,7 @@ async function triggerCatRoast(targetKey){
     '💬':PH_ICO.chat,'↩️':PH_ICO.back,'↩':PH_ICO.back,'🍱':PH_ICO.bowl,
     '🧋':PH_ICO.cup,'🍜':PH_ICO.bowl,'🏪':PH_ICO.store,'🛵':PH_ICO.bike
   };
-  const re = /(🛍️|↩️|[✈📍🏠👤⚡💳🔥🎁🥬👥📦🚚⭐🆕🪙🌱🛒🛍😊💬↩🍱🧋🍜🏪🛵])/g;
+  const re = /(🛍️|↩️|[✈📍🏠👤⚡💳🔥🎁🥬👥📦🚚⭐🆕🪙🌱🛒🛍😊💬↩🍱🧋🍜🏪🛵])/gu;
   function sweep(root){
     if(!root) return;
     const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
@@ -12763,4 +12763,72 @@ async function triggerCatRoast(targetKey){
     sweep(document.getElementById('phBody'));
     sweep(document.getElementById('phSig'));
   };
+})();
+/* Batch 2-4 补丁: 启动时立刻初始化三大电商默认商品与搜索函数 */
+(function fixShopInit(){
+  if(!S || !S.phone) return;
+  const DEF_TB = [
+    { n:'黑曜石蛇形单耳钉', p:168, d:'酷飒暗黑系，超配 Load', cat:'饰品', shop:'NOIR 暗黑首饰店', sales:'2.1万+人付款', tag:'官方立减' },
+    { n:'限量电吉他防滑拨片礼盒', p:89, d:'金属质感，左见舞台专用', cat:'好物', shop:'SAKEN 乐器行', sales:'6800+人付款', tag:'包邮' },
+    { n:'水彩珠光颜料 24 色套装', p:128, d:'温柔清透色系，送林创正好', cat:'好物', shop:'森语画材旗舰店', sales:'1.4万+人付款', tag:'好评99%' },
+    { n:'蓝白毛绒小猫蝴蝶结发夹', p:39, d:'奶呼呼地雷系可爱发饰', cat:'穿搭', shop:'甜雾杂货铺', sales:'3.5万+人付款', tag:'热卖' },
+    { n:'情侣双人纯银手链套装', p:199, d:'两根一对，锁住彼此', cat:'饰品', shop:'空盒子定制工坊', sales:'9200+人付款', tag:'送礼首选' },
+    { n:'软糯草莓奶油大号抱枕', p:68, d:'超软糯，窝在沙发抱着用', cat:'好物', shop:'绵绵家居馆', sales:'1.8万+人付款', tag:'次日达' }
+  ];
+  const DEF_ELM = [
+    { n:'草莓芝士波波奶茶', p:22, d:'少冰三分糖，满杯果肉', shop:'奶蓝手作茶饮', score:'4.9', sales:'月售3200+', time:'22分钟', tag:'满20减5' },
+    { n:'深夜炭火烤肉双拼饭', p:38, d:'加双份肉，排练完必吃', shop:'炭火烧肉专门店', score:'4.8', sales:'月售1800+', time:'28分钟', tag:'免配送费' },
+    { n:'日式海盐焦糖布丁双人份', p:28, d:'冰凉丝滑，入口即化', shop:'月光甜品屋', score:'5.0', sales:'月售2400+', time:'20分钟', tag:'人气第一' },
+    { n:'现烤奶油草莓可丽饼', p:32, d:'香脆饼皮配新鲜草莓', shop:'可丽饼研究所', score:'4.9', sales:'月售1500+', time:'25分钟', tag:'好评返现' },
+    { n:'热乎乎鲜虾云吞面', p:26, d:'现包大虾仁，暖胃夜宵', shop:'巷口老面馆', score:'4.8', sales:'月售4100+', time:'18分钟', tag:'极速达' }
+  ];
+  const DEF_PDD = [
+    { n:'超大号蓝白毛绒垂耳猫抱枕', pct:'99.99%', left:'0.01', d:'还差最后 1 刀免费带走！' },
+    { n:'旗舰款主动降噪头戴耳机', pct:'99.98%', left:'0.02', d:'邀请好友点一下立得！' },
+    { n:'100元无门槛现金提现红包', pct:'99.99%', left:'0.01', d:'真的只差最后一刀啦！' },
+    { n:'豪华进口草莓零食大礼包', pct:'99.97%', left:'0.03', d:'快喊他们帮你砍一刀！' }
+  ];
+  if(!Array.isArray(S.phone.tbItems) || !S.phone.tbItems.length) S.phone.tbItems = DEF_TB.slice();
+  if(!Array.isArray(S.phone.elmItems) || !S.phone.elmItems.length) S.phone.elmItems = DEF_ELM.slice();
+  if(!Array.isArray(S.phone.pddItems) || !S.phone.pddItems.length) S.phone.pddItems = DEF_PDD.slice();
+  if(typeof window._refreshShopByApi !== 'function'){
+    window._refreshShopByApi = async function(kind, kw){
+      const api = getPhoneApi();
+      const q = String(kw || '').trim();
+      if(!api.enabled){
+        if(q){ grpToast('已为你筛选「'+q+'」（开启小手机 API 可搜全网新品）'); paintPhone(); return; }
+        grpToast('小手机 API 未开启，已为你洗牌内置商品~');
+        if(kind==='tb') S.phone.tbItems.sort(()=>Math.random()-0.5);
+        else if(kind==='elm') S.phone.elmItems.sort(()=>Math.random()-0.5);
+        else S.phone.pddItems.sort(()=>Math.random()-0.5);
+        save(); paintPhone(); return;
+      }
+      grpToast(q ? ('正在搜索「'+q+'」…') : '正在刷新一批新品…');
+      try{
+        const qHint = q ? ('，且必须全部围绕关键词「'+q+'」来生成') : '';
+        const pm = {
+          tb:'生成6个适合二次元恋爱乙游淘宝逛街的商品JSON数组'+qHint+'，每项含 n(商品名), p(整数价格20-300), d(10字内卖点), cat(饰品/穿搭/好物), shop(店名), sales(如"5000+人付款"), tag(如"包邮")。只输出纯JSON数组。',
+          elm:'生成5个适合情侣点外卖投喂的美食JSON数组'+qHint+'，每项含 n(餐品名), p(整数价格18-88), d(10字内描述), shop(店名), score(如"4.9"), sales(如"月售2000+"), time(如"25分钟"), tag(如"满30减8")。只输出纯JSON数组。',
+          pdd:'生成4个搞笑又诱人的拼多多砍一刀商品JSON数组'+qHint+'，每项含 n(商品名), pct(如"99.99%"), left(如"0.01"), d(10字内催砍文案)。只输出纯JSON数组。'
+        };
+        const res = await fetch(api.base, {
+          method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+api.key},
+          body: JSON.stringify({ model:api.model, temperature:0.9, max_tokens:ebMaxTok(), messages:[{role:'user', content:pm[kind]}] })
+        });
+        const js = await res.json();
+        const txt = String(js?.choices?.[0]?.message?.content || '').replace(/```json|```/gi,'').trim();
+        const i0 = txt.indexOf('['), i1 = txt.lastIndexOf(']');
+        if(i0 >= 0 && i1 > i0){
+          const arr = JSON.parse(txt.slice(i0, i1+1));
+          if(Array.isArray(arr) && arr.length){
+            if(kind==='tb') S.phone.tbItems = arr;
+            else if(kind==='elm') S.phone.elmItems = arr;
+            else S.phone.pddItems = arr;
+            save(); paintPhone(); grpToast(q ? ('找到 '+arr.length+' 个相关结果！') : '已刷新一批全新商品！'); return;
+          }
+        }
+        grpToast('刷新格式异常，保留当前商品');
+      }catch(e){ grpToast('刷新失败：请检查小手机 API 设置'); }
+    };
+  }
 })();
