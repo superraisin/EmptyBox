@@ -12832,3 +12832,763 @@ async function triggerCatRoast(targetKey){
     };
   }
 })();
+/* ================= Batch 2-5: 菜鸟路径修复 + 裸上身预加载 + 全站毛玻璃抽屉/弹窗 ================= */
+(function initBatch25(){
+  // 1. 修复菜鸟驿站图片路径（根目录 cainiao.jpg） & 后台静默预加载裸上身立绘
+  if(typeof SRC !== 'undefined'){ SRC['cainiao'] = 'cainiao.jpg'; }
+  setTimeout(()=>{
+    try{
+      const bareImg = new Image();
+      bareImg.src = (typeof SRC !== 'undefined' && SRC['c_bare']) || 'sprites/c_bare.PNG';
+      if(bareImg.decode) bareImg.decode().catch(()=>{});
+    }catch(e){}
+  }, 1200);
+
+  const esc = s => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+  function withMockPrompt(vals, fn){
+    const q = vals.slice(), orig = window.prompt;
+    window.prompt = () => (q.length ? q.shift() : '');
+    try{ return fn(); }finally{ window.prompt = orig; }
+  }
+  function withMockConfirm(vals, fn){
+    const q = vals.slice(), orig = window.confirm;
+    window.confirm = () => (q.length ? !!q.shift() : false);
+    try{ return fn(); }finally{ window.confirm = orig; }
+  }
+
+  // 2. 小手机内嵌毛玻璃抽屉（挂载在 #phFrame 底部）
+  function openPhSheet(innerHtml, bindFn){
+    const host = $('phFrame') || document.body;
+    const old = host.querySelector('.phSheetMask'); if(old) old.remove();
+    const mask = document.createElement('div');
+    mask.className = 'phSheetMask';
+    mask.innerHTML = '<div class="phSheet">' + innerHtml + '</div>';
+    host.appendChild(mask);
+    const close = ()=>{ mask.remove(); };
+    bindFn(mask, close);
+  }
+  window.phPickSheet = function({ title, options }){
+    return new Promise(resolve=>{
+      const html = '<div class="phSheetTitle">' + esc(title || '请选择') + '</div>'
+        + '<div class="phSheetOpts">'
+        + (options || []).map((o,i)=>'<button type="button" class="phSheetOpt" data-i="'+i+'"><b>'+esc(o.label)+'</b>'+(o.sub?'<small>'+esc(o.sub)+'</small>':'')+'</button>').join('')
+        + '</div><div class="phSheetBtns"><button type="button" class="phSheetBtn" data-c="1">取消</button></div>';
+      openPhSheet(html, (mask, close)=>{
+        const done = v => { close(); resolve(v); };
+        mask.onclick = e=>{ if(e.target === mask) done(null); };
+        mask.querySelector('[data-c]').onclick = ()=>done(null);
+        mask.querySelectorAll('.phSheetOpt').forEach(b=>{
+          b.onclick = ()=>done(options[+b.dataset.i].val);
+        });
+      });
+    });
+  };
+  window.phInputSheet = function({ title, fields, okText }){
+    return new Promise(resolve=>{
+      const flds = fields || [];
+      const html = '<div class="phSheetTitle">' + esc(title || '请输入') + '</div>'
+        + flds.map(f=>'<div class="phSheetFld"><label>'+esc(f.label||'')+'</label>'
+          + (f.type==='textarea'
+            ? '<textarea data-k="'+esc(f.key)+'" placeholder="'+esc(f.placeholder||'')+'">'+esc(f.value||'')+'</textarea>'
+            : '<input data-k="'+esc(f.key)+'" type="'+(f.type||'text')+'" value="'+esc(f.value||'')+'" placeholder="'+esc(f.placeholder||'')+'">')
+          + '</div>').join('')
+        + '<div class="phSheetBtns"><button type="button" class="phSheetBtn" data-c="1">取消</button><button type="button" class="phSheetBtn pri" data-ok="1">'+esc(okText||'确定')+'</button></div>';
+      openPhSheet(html, (mask, close)=>{
+        const done = v => { close(); resolve(v); };
+        mask.onclick = e=>{ if(e.target === mask) done(null); };
+        mask.querySelector('[data-c]').onclick = ()=>done(null);
+        const submit = ()=>{
+          const out = {};
+          flds.forEach(f=>{ const el = mask.querySelector('[data-k="'+f.key+'"]'); out[f.key] = el ? el.value : ''; });
+          done(out);
+        };
+        mask.querySelector('[data-ok]').onclick = submit;
+        const first = mask.querySelector('input,textarea');
+        if(first) setTimeout(()=>first.focus(), 60);
+      });
+    });
+  };
+  window.phConfirmSheet = function({ title, msg, danger, okText }){
+    return new Promise(resolve=>{
+      const html = '<div class="phSheetTitle">' + esc(title || '请确认') + '</div>'
+        + (msg ? '<div class="phSheetMsg">' + esc(msg) + '</div>' : '')
+        + '<div class="phSheetBtns"><button type="button" class="phSheetBtn" data-c="1">取消</button><button type="button" class="phSheetBtn '+(danger?'danger':'pri')+'" data-ok="1">'+esc(okText||'确定')+'</button></div>';
+      openPhSheet(html, (mask, close)=>{
+        const done = v => { close(); resolve(v); };
+        mask.onclick = e=>{ if(e.target === mask) done(false); };
+        mask.querySelector('[data-c]').onclick = ()=>done(false);
+        mask.querySelector('[data-ok]').onclick = ()=>done(true);
+      });
+    });
+  };
+
+  // 3. 主界面全局毛玻璃弹窗（挂载在 body）
+  window.ebModalPrompt = function({ title, fields, okText }){
+    return new Promise(resolve=>{
+      const old = document.querySelector('.ebPopMask'); if(old) old.remove();
+      const flds = fields || [];
+      const mask = document.createElement('div');
+      mask.className = 'ebPopMask';
+      mask.innerHTML = '<div class="ebPopCard"><div class="ebPopTitle">'+esc(title||'请输入')+'</div>'
+        + flds.map(f=>'<div class="ebPopFld"><label>'+esc(f.label||'')+'</label>'
+          + (f.type==='textarea'
+            ? '<textarea data-k="'+esc(f.key)+'" placeholder="'+esc(f.placeholder||'')+'">'+esc(f.value||'')+'</textarea>'
+            : '<input data-k="'+esc(f.key)+'" type="'+(f.type||'text')+'" value="'+esc(f.value||'')+'" placeholder="'+esc(f.placeholder||'')+'">')
+          + '</div>').join('')
+        + '<div class="ebPopBtns"><button type="button" class="ebPopBtn" data-c="1">取消</button><button type="button" class="ebPopBtn pri" data-ok="1">'+esc(okText||'确定')+'</button></div></div>';
+      document.body.appendChild(mask);
+      const done = v => { mask.remove(); resolve(v); };
+      mask.onclick = e=>{ if(e.target === mask) done(null); };
+      mask.querySelector('[data-c]').onclick = ()=>done(null);
+      mask.querySelector('[data-ok]').onclick = ()=>{
+        const out = {};
+        flds.forEach(f=>{ const el = mask.querySelector('[data-k="'+f.key+'"]'); out[f.key] = el ? el.value : ''; });
+        done(out);
+      };
+      const first = mask.querySelector('input,textarea');
+      if(first) setTimeout(()=>first.focus(), 60);
+    });
+  };
+  window.ebModalConfirm = function({ title, msg, danger, okText }){
+    return new Promise(resolve=>{
+      const old = document.querySelector('.ebPopMask'); if(old) old.remove();
+      const mask = document.createElement('div');
+      mask.className = 'ebPopMask';
+      mask.innerHTML = '<div class="ebPopCard"><div class="ebPopTitle">'+esc(title||'请确认')+'</div>'
+        + (msg ? '<div class="ebPopMsg">'+esc(msg)+'</div>' : '')
+        + '<div class="ebPopBtns"><button type="button" class="ebPopBtn" data-c="1">取消</button><button type="button" class="ebPopBtn '+(danger?'danger':'pri')+'" data-ok="1">'+esc(okText||'确定')+'</button></div></div>';
+      document.body.appendChild(mask);
+      const done = v => { mask.remove(); resolve(v); };
+      mask.onclick = e=>{ if(e.target === mask) done(false); };
+      mask.querySelector('[data-c]').onclick = ()=>done(false);
+      mask.querySelector('[data-ok]').onclick = ()=>done(true);
+    });
+  };
+
+  // 4. 接管小手机内部所有 prompt / confirm
+  const ADDR_OPTS = [
+    { label:'我的房间（家门口）', sub:'直接送到家门口', val:'1' },
+    { label:'家楼下菜鸟驿站', sub:'凭取件码自取', val:'2' },
+    { label:'寄给 Load', sub:'图书馆 / L 的家', val:'3' },
+    { label:'寄给 左见', sub:'夜晚老街 / 左见的房间', val:'4' },
+    { label:'寄给 林创', sub:'美术画室 / 樱花街道', val:'5' }
+  ];
+  const CHAR_OPTS = [
+    { label:'Load', sub:'学生会长', val:'1' },
+    { label:'左见', sub:'乐队主唱', val:'2' },
+    { label:'林创', sub:'画室少年', val:'3' }
+  ];
+  function wrapClick(el, fn){
+    if(!el || !el.onclick || el._eb25) return;
+    el._eb25 = 1;
+    const orig = el.onclick;
+    el.onclick = function(e){ return fn.call(this, orig, e); };
+  }
+  function bindPhoneSheets(){
+    const body = $('phBody'); if(!body) return;
+    wrapClick($('lsDateRow'), async orig=>{
+      const lk = S.phone.loveActive || 'c';
+      const cur = (S.phone.loveDates && S.phone.loveDates[lk]) || bjDateKey();
+      const r = await phInputSheet({ title:'设置恋爱纪念日', fields:[{key:'v', label:'在一起的日期（YYYY-MM-DD）', value:cur}], okText:'保存' });
+      if(r) withMockPrompt([r.v], ()=>orig());
+    });
+    wrapClick($('psPinRow'), async orig=>{
+      const r = await phInputSheet({ title:'锁屏密码', fields:[{key:'v', label:'4 位数字密码（留空则关闭）', value:S.phone.lockPin||'', placeholder:'例如 0520'}], okText:'保存' });
+      if(r) withMockPrompt([r.v], ()=>orig());
+    });
+    wrapClick($('meStatusPill'), async (orig, e)=>{
+      if(e) e.stopPropagation();
+      const r = await phInputSheet({ title:'设置微信状态', fields:[{key:'v', label:'当前状态（留空清除）', value:S.phone.meStatus||'', placeholder:'例如：在想某人'}], okText:'保存' });
+      if(r) withMockPrompt([r.v], ()=>orig({ stopPropagation:()=>{} }));
+    });
+    body.querySelectorAll('.phRow[data-mf]').forEach(row=>{
+      wrapClick(row, async orig=>{
+        const f = row.dataset.mf, lbl = row.dataset.ml || '内容';
+        const r = await phInputSheet({ title:'修改'+lbl, fields:[{key:'v', label:lbl, value:S.phone[f]||''}], okText:'保存' });
+        if(r) withMockPrompt([r.v], ()=>orig());
+      });
+    });
+    wrapClick($('wlBal'), async orig=>{
+      const r = await phInputSheet({ title:'修改微信钱包余额', fields:[{key:'v', label:'余额（元）', value:String(Number(S.phone.balance||0).toFixed(2))}], okText:'保存' });
+      if(r) withMockPrompt([r.v], ()=>orig());
+    });
+    body.querySelectorAll('.momCmt').forEach(btn=>{
+      wrapClick(btn, async orig=>{
+        const r = await phInputSheet({ title:'发表评论', fields:[{key:'v', label:'评论内容', type:'textarea', placeholder:'写一句评论…'}], okText:'发送' });
+        if(r && r.v.trim()) withMockPrompt([r.v], ()=>orig());
+      });
+    });
+    wrapClick($('cdSearch'), async orig=>{
+      const r = await phInputSheet({ title:'查找聊天内容', fields:[{key:'v', label:'关键词', placeholder:'输入要搜索的词'}], okText:'搜索' });
+      if(r && r.v.trim()) withMockPrompt([r.v], ()=>orig());
+    });
+    wrapClick($('cdBg'), async orig=>{
+      if(S.phone.chatBg && S.phone.chatBg[phSubKey]){
+        const act = await phPickSheet({ title:'聊天背景', options:[{label:'从相册更换新背景', val:'pick'}, {label:'恢复默认背景', val:'reset'}] });
+        if(!act) return;
+        withMockConfirm([act==='reset'], ()=>orig());
+      }else{ orig(); }
+    });
+    wrapClick($('cdClear'), async orig=>{
+      const ok = await phConfirmSheet({ title:'清空聊天记录', msg:'确定要清空当前微信聊天记录吗？清空后无法恢复。', danger:true, okText:'确认清空' });
+      if(ok) withMockConfirm([true], ()=>orig());
+    });
+    ['fpRemark','fsRemark'].forEach(id=>{
+      wrapClick($(id), async orig=>{
+        const r = await phInputSheet({ title:'修改备注', fields:[{key:'v', label:'备注名（留空恢复默认）', value:(S.phone.remarks&&S.phone.remarks[phSubKey])||''}], okText:'保存' });
+        if(r) withMockPrompt([r.v], ()=>orig());
+      });
+    });
+    wrapClick($('fsDel'), async orig=>{
+      const ok = await phConfirmSheet({ title:'删除联系人', msg:'确定要删除联系人「'+phNameOf(phSubKey)+'」吗？', danger:true, okText:'确认删除' });
+      if(ok) withMockConfirm([true], ()=>orig());
+    });
+    wrapClick($('xhsNewPost'), async orig=>{
+      const r = await phInputSheet({ title:'发布小红书笔记', fields:[
+        {key:'t', label:'标题', placeholder:'起个吸引人的标题'},
+        {key:'b', label:'正文内容', type:'textarea', placeholder:'分享此刻的想法…'}
+      ], okText:'发布' });
+      if(r && r.t.trim()) withMockPrompt([r.t, r.b || r.t], ()=>orig());
+    });
+    wrapClick($('xhsCmtBtn'), async orig=>{
+      const r = await phInputSheet({ title:'发表评论', fields:[{key:'v', label:'评论内容', type:'textarea', placeholder:'说点什么…'}], okText:'发送' });
+      if(r && r.v.trim()) withMockPrompt([r.v], ()=>orig());
+    });
+    wrapClick($('xhsEdNick'), async orig=>{
+      const r = await phInputSheet({ title:'修改小红书昵称', fields:[{key:'v', label:'昵称', value:(S.phone.xhs&&S.phone.xhs.nick)||''}], okText:'保存' });
+      if(r) withMockPrompt([r.v], ()=>orig());
+    });
+    wrapClick($('xhsEdBio'), async orig=>{
+      const r = await phInputSheet({ title:'修改个人简介', fields:[{key:'v', label:'简介', value:(S.phone.xhs&&S.phone.xhs.bio)||''}], okText:'保存' });
+      if(r) withMockPrompt([r.v], ()=>orig());
+    });
+    ['pddAddrBtn','tbAddrBtn','elmAddrBtn'].forEach(id=>{
+      wrapClick($(id), async orig=>{
+        const v = await phPickSheet({ title:'选择收货地址', options:ADDR_OPTS });
+        if(v) withMockPrompt([v], ()=>orig());
+      });
+    });
+    body.querySelectorAll('.pddBuy,.tbBuy,.elmSelf').forEach(btn=>{
+      wrapClick(btn, async orig=>{
+        const v = await phPickSheet({ title:'选择收货地址', options:ADDR_OPTS });
+        if(v) withMockPrompt([v], ()=>orig());
+      });
+    });
+    body.querySelectorAll('.pddSend').forEach(btn=>{
+      wrapClick(btn, async orig=>{
+        const v = await phPickSheet({ title:'发给谁帮你砍一刀？', options:CHAR_OPTS });
+        if(v) withMockPrompt([v], ()=>orig());
+      });
+    });
+    body.querySelectorAll('.tbPay,.elmPay').forEach(btn=>{
+      wrapClick(btn, async orig=>{
+        const v = await phPickSheet({ title:'找谁帮你代付？', options:CHAR_OPTS });
+        if(v) withMockPrompt([v], ()=>orig());
+      });
+    });
+    body.querySelectorAll('.tbSendCode').forEach(btn=>{
+      wrapClick(btn, async orig=>{
+        const v = await phPickSheet({ title:'把取件码发给谁？', options:CHAR_OPTS });
+        if(v) withMockPrompt([v], ()=>orig());
+      });
+    });
+    body.querySelectorAll('.elmGift').forEach(btn=>{
+      wrapClick(btn, async orig=>{
+        const v = await phPickSheet({ title:'投喂给谁？', options:CHAR_OPTS });
+        if(v) withMockPrompt([v], ()=>orig());
+      });
+    });
+  }
+  const _prevPaint25 = paintPhone;
+  paintPhone = function(){ _prevPaint25(); bindPhoneSheets(); };
+
+  wrapClick($('phMore'), async orig=>{
+    if(phView === 'moments'){
+      const r = await phInputSheet({ title:'发一条新朋友圈', fields:[{key:'v', label:'此刻的想法', type:'textarea', placeholder:'写点什么发给他们看…'}], okText:'发布' });
+      if(r && r.v.trim()) withMockPrompt([r.v], ()=>orig());
+      return;
+    }
+    orig();
+  });
+  document.querySelectorAll('.phToolBtn').forEach(btn=>{
+    const t = btn.dataset.pt;
+    if(t === 'transfer'){
+      wrapClick(btn, async orig=>{
+        const tp = $('phToolPanel'); if(tp) tp.classList.remove('on');
+        const r = await phInputSheet({ title:'微信转账', fields:[{key:'v', label:'转账金额（当前余额 ¥'+Number(S.phone.balance||0).toFixed(2)+'）', value:'520'}], okText:'确认转账' });
+        if(r && r.v.trim()) withMockPrompt([r.v], ()=>orig());
+      });
+    }else if(t === 'gift'){
+      wrapClick(btn, async orig=>{
+        const tp = $('phToolPanel'); if(tp) tp.classList.remove('on');
+        const r = await phInputSheet({ title:'赠送礼物', fields:[{key:'v', label:'礼物名称', value:'草莓蛋糕', placeholder:'例如：草莓蛋糕 / 银耳钉 / 围巾'}], okText:'送给 TA' });
+        if(r && r.v.trim()) withMockPrompt([r.v], ()=>orig());
+      });
+    }
+  });
+
+  // 5. 接管主界面所有 prompt / confirm
+  wrapClick($('logClear'), async orig=>{
+    const ok = await ebModalConfirm({ title:'清空聊天记录', msg:'确定要清空当前聊天记录吗？', danger:true, okText:'确认清空' });
+    if(ok) withMockConfirm([true], ()=>orig());
+  });
+  wrapClick($('resetAllBtn'), async orig=>{
+    const ok1 = await ebModalConfirm({ title:'重置全部存档', msg:'确定要清空所有聊天记录、好感、长期记忆与小手机数据并重新开屏吗？\n（已填写的 API 地址、模型与 Key 会为你保留）', danger:true, okText:'下一步' });
+    if(!ok1) return;
+    const ok2 = await ebModalConfirm({ title:'最后确认', msg:'清空后无法撤销，确定立即刷新重开？', danger:true, okText:'立即重置' });
+    if(ok2) withMockConfirm([true, true], ()=>orig());
+  });
+  wrapClick($('impTextBtn'), async orig=>{
+    const r = await ebModalPrompt({ title:'粘贴导入记忆 / 存档', fields:[{key:'v', label:'JSON 文本', type:'textarea', placeholder:'请粘贴之前导出的记忆或存档 JSON 文本'}], okText:'导入' });
+    if(r && r.v.trim()) withMockPrompt([r.v], ()=>orig());
+  });
+  if(typeof openDuoPick === 'function'){
+    const _origDuo = openDuoPick;
+    openDuoPick = async function(){
+      if(typeof duoOn !== 'undefined' && duoOn){
+        const ok = await ebModalConfirm({ title:'升级三人同场', msg:'要把第三位也直接拉进来，升级成三人同场大修罗场吗？', okText:'全部拉进来' });
+        if(ok){ exitDuoMode(); grpEnter(); }
+        return;
+      }
+      _origDuo();
+    };
+  }
+  wrapClick($('calAddBtn'), async orig=>{
+    const isMonth = $('calTabMonth') && $('calTabMonth').classList.contains('on');
+    const selDay = (document.querySelector('#calMonthGrid .calDay.sel') || {}).dataset;
+    const flds = isMonth
+      ? [{key:'t', label:'日程内容', placeholder:'例如：和 Load 去图书馆'}, {key:'tm', label:'时段（上午 / 下午 / 晚上）', value:'下午'}]
+      : [{key:'d', label:'日期（YYYY-MM-DD）', value:(selDay&&selDay.d)||bjDateKey()}, {key:'t', label:'日程内容', placeholder:'例如：和 Load 去图书馆'}, {key:'tm', label:'时段（上午 / 下午 / 晚上）', value:'下午'}];
+    const r = await ebModalPrompt({ title:'手动添加日程', fields:flds, okText:'添加' });
+    if(!r || !r.t.trim()) return;
+    withMockPrompt(isMonth ? [r.t, r.tm || '下午'] : [r.d, r.t, r.tm || '下午'], ()=>orig());
+  });
+  const calEvList = $('calEvList');
+  if(calEvList){
+    const wrapSlots = ()=>{
+      calEvList.querySelectorAll('.calSlot').forEach(b=>{
+        wrapClick(b, async orig=>{
+          const dk = b.dataset.d, sl = b.dataset.s;
+          const hit = ((S.calendar && S.calendar[dk]) || []).find(e=>String(e.tm||'').includes(sl));
+          const r = await ebModalPrompt({ title:dk+' · '+sl+'日程', fields:[{key:'v', label:'日程内容（留空可删除）', value:hit?hit.t:'', placeholder:'输入日程内容'}], okText:'保存' });
+          if(r) withMockPrompt([r.v], ()=>orig());
+        });
+      });
+    };
+    new MutationObserver(wrapSlots).observe(calEvList, { childList:true, subtree:true });
+    wrapSlots();
+  }
+})();
+/* ================= Batch 3 + UI 精修 ================= */
+(function initBatch3(){
+  // ---------- 1. 「日历」改「日程」 + 取消/保存双按钮 ----------
+  const calBtn = $('calBtn');
+  if(calBtn){
+    calBtn.innerHTML = calBtn.innerHTML.replace(/日历/g, '日程');
+  }
+  const calH3 = document.querySelector('#mCalendar h3');
+  if(calH3) calH3.textContent = calH3.textContent.replace(/日历/g, '日程');
+  let calSnap = null;
+  if(calBtn && calBtn.onclick){
+    const _oCalOpen = calBtn.onclick;
+    calBtn.onclick = function(e){
+      calSnap = JSON.stringify(S.calendar || {});
+      return _oCalOpen.call(this, e);
+    };
+  }
+  const calClose = $('calClose');
+  if(calClose && !$('calCancelBtn')){
+    const ccl = document.createElement('button');
+    ccl.type = 'button'; ccl.id = 'calCancelBtn'; ccl.textContent = '取消';
+    calClose.textContent = '保存';
+    calClose.classList.add('pri');
+    calClose.parentNode.insertBefore(ccl, calClose);
+    ccl.onclick = ()=>{
+      if(calSnap != null){ try{ S.calendar = JSON.parse(calSnap); }catch(e){} save(); }
+      $('mCalendar').classList.remove('on');
+    };
+    calClose.onclick = ()=>{
+      save(); $('mCalendar').classList.remove('on'); grpToast('日程已保存');
+    };
+  }
+
+  // ---------- 2. 桌面豆包轮廓 SVG（仿 p4） + 淘宝购物车图标 + 新版豆包页 + 偷看手机动态刷新与抓包 ----------
+  const DOUBAO_ICO_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">'
+    + '<path d="M5 17.5V11a7 7 0 0 1 14 0v6.5"/>'
+    + '<path d="M6.5 11.5c2.2-.8 4.4-2.2 6.2-4.2 1.2 1.6 3 2.7 4.8 3.2"/>'
+    + '<path d="M7.5 12v1.2a4.5 4.5 0 0 0 9 0V12"/>'
+    + '<line x1="10.2" y1="12.6" x2="10.2" y2="14.2"/>'
+    + '<line x1="13.8" y1="12.6" x2="13.8" y2="14.2"/>'
+    + '<path d="M8.5 18.2c1.8 1.2 5.2 1.2 7 0"/>'
+    + '<path d="M6.8 20.5c1.5-1.2 3.2-1.8 5.2-1.8s3.7.6 5.2 1.8"/>'
+    + '</svg>';
+
+  let spyEnterAt = 0, spyEnterKey = '';
+  async function refreshSpyContent(tk, kind){
+    const api = (typeof getPhoneApi === 'function') ? getPhoneApi() : { enabled:false };
+    if(!S.phone.spyData) S.phone.spyData = {};
+    if(!S.phone.spyData[tk]) S.phone.spyData[tk] = { browser:[], memo:[], secret:[] };
+    const nm = tk==='c' ? 'Load' : (tk==='a' ? '左见' : '林创');
+    if(!api.enabled){
+      if(kind === 'browser'){
+        const fb = tk==='c' ? ['怎样让她永远离不开我','怎么哄她开心最有效'] : (tk==='a' ? ['送女生什么礼物不显刻意','失眠怎么快速睡着'] : ['画人像怎么画眼神光','抹茶马卡龙配方']);
+        fb.forEach(t=>S.phone.spyData[tk].browser.unshift({ t, tm:bjTimeHM() }));
+      }else{
+        const fbM = tk==='c' ? '刚刚又翻了一遍她的聊天记录。只要她还在，什么都无所谓。' : (tk==='a' ? '今天见到她心跳又乱了，下次绝对不能被她看出来。' : '……刚才画到一半又走神了，满脑子都是她笑起来的样子。');
+        S.phone.spyData[tk].memo.unshift({ t: bjTimeHM() + ' · 随记', c: fbM });
+      }
+      save(); paintPhone(); grpToast('已刷新（未开小手机 API，使用本地记录）');
+      return;
+    }
+    const ci = grpIdx(tk);
+    const rec = (ci>=0 && S.data[ci] && S.data[ci].msgs) ? S.data[ci].msgs.filter(m=>!m.g && !m.sys).slice(-10).map(m=>(m.r==='user'?'她':nm)+'：'+stripMeta(m.c).slice(0,40)).join('\n') : '';
+    grpToast('正在同步最新动态…');
+    try{
+      const prompt = kind === 'browser'
+        ? ('你是《EmptyBox》里的'+nm+'。根据最近和她的聊天记录，生成2条你偷偷在百度搜的最新搜索词（每条14字内，符合人设、带点暗恋/吃醋/羞耻感），返回纯JSON字符串数组如["词1","词2"]。\n聊天记录：\n'+(rec||'刚聊完天'))
+        : ('你是《EmptyBox》里的'+nm+'。根据最近和她的聊天记录，写1篇你深夜偷偷写在备忘录里的真实心声（50字内，第一人称，符合人设），直接输出正文不要引号。\n聊天记录：\n'+(rec||'刚聊完天'));
+      const res = await fetch(api.base, {
+        method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+api.key},
+        body: JSON.stringify({ model:api.model, temperature:0.9, max_tokens:ebMaxTok(300), messages:[{role:'user', content:prompt}] })
+      });
+      const js = await res.json();
+      const out = String(js?.choices?.[0]?.message?.content || '').replace(/```json|```/gi,'').trim();
+      if(kind === 'browser'){
+        const i0 = out.indexOf('['), i1 = out.lastIndexOf(']');
+        const arr = (i0>=0 && i1>i0) ? JSON.parse(out.slice(i0, i1+1)) : [out.slice(0,18)];
+        arr.slice(0,2).forEach(t=>{ if(t) S.phone.spyData[tk].browser.unshift({ t:String(t), tm:bjTimeHM() }); });
+      }else if(out){
+        S.phone.spyData[tk].memo.unshift({ t: bjTimeHM() + ' · 深夜随记', c: out });
+      }
+      save(); paintPhone(); grpToast('已刷新最新记录');
+    }catch(e){ grpToast('刷新失败，请检查小手机 API'); }
+  }
+
+  const _p3Paint = paintPhone;
+  paintPhone = function(){
+    if(phView === 'app_doubao'){
+      const back = $('phBack'), more = $('phMore'), title = $('phTitle'), body = $('phBody');
+      const head = $('phHead'), tabBar = $('phTabBar'), foot = $('phFoot');
+      if(head) head.style.display = 'grid';
+      if(tabBar) tabBar.style.display = 'none';
+      if(foot) foot.style.display = 'none';
+      back.style.visibility = 'visible'; more.style.visibility = 'visible'; more.textContent = '清空';
+      title.textContent = '豆包';
+      if(!Array.isArray(S.phone.doubaoMsgs) || !S.phone.doubaoMsgs.length){
+        S.phone.doubaoMsgs = [{r:'assistant', c:'嗨，我是豆包。今天想聊点什么，或者需要我帮你拿个主意吗？'}];
+      }
+      const pills = [
+        { t:'帮我出主意', ico:PH_ICO.spark, q:'帮我出个主意，今天做什么比较开心？' },
+        { t:'情感分析', ico:PH_ICO.chat, q:'帮我分析一下男生嘴硬但耳朵红是什么意思？' },
+        { t:'灵感创作', ico:PH_ICO.star, q:'给我写一句简短又温柔的晚安文案。' },
+        { t:'买前参谋', ico:PH_ICO.bag, q:'送男生什么小礼物不容易踩雷？' }
+      ];
+      body.innerHTML = '<div class="dbV3Wrap">'
+        + '<div class="dbV3Sub">AI 生成可能有误，注意核实</div>'
+        + '<div class="dbV3List" id="dbV3List">'
+        + S.phone.doubaoMsgs.map(m=> m.r==='user'
+          ? '<div class="dbV3User">'+String(m.c||'').replace(/</g,'&lt;').replace(/\n/g,'<br>')+'</div>'
+          : '<div class="dbV3Bot">'+String(m.c||'').replace(/</g,'&lt;').replace(/\n/g,'<br>')+'</div>'
+        ).join('')
+        + '</div>'
+        + '<div class="dbV3Pills">' + pills.map((p,i)=>'<button type="button" class="dbV3Pill" data-i="'+i+'">'+p.ico+p.t+'</button>').join('') + '</div>'
+        + '<form class="dbV3Bar" id="dbV3Form"><input id="dbV3Inp" placeholder="发消息或随便问点什么…"><button type="submit" class="dbV3Send">↑</button></form>'
+        + '</div>';
+      const dl = $('dbV3List'); if(dl) dl.scrollTop = dl.scrollHeight;
+      const sendDb = async q => {
+        if(!q) return;
+        S.phone.doubaoMsgs.push({r:'user', c:q});
+        save(); paintPhone();
+        const api = getPhoneApi();
+        let ans = '让我想想……我觉得顺着你心里最想选的那个去就准没错！';
+        if(api.enabled){
+          try{
+            const msgs = [{role:'system', content:'你是「豆包」，温和聪明又带一点可爱的中文 AI 助手，回答简洁清晰、1~3 句，不要长篇大论。'}]
+              .concat(S.phone.doubaoMsgs.slice(-10).map(m=>({role:m.r, content:m.c})));
+            const res = await fetch(api.base, {
+              method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+api.key},
+              body: JSON.stringify({ model:api.model, temperature:0.85, max_tokens:ebMaxTok(400), messages:msgs })
+            });
+            const js = await res.json();
+            const out = js?.choices?.[0]?.message?.content;
+            if(out && out.trim()) ans = out.trim();
+          }catch(e){}
+        }
+        S.phone.doubaoMsgs.push({r:'assistant', c:ans});
+        save();
+        if($('mPhone').classList.contains('on') && phView==='app_doubao') paintPhone();
+      };
+      if($('dbV3Form')) $('dbV3Form').onsubmit = e=>{ e.preventDefault(); const i=$('dbV3Inp'); const v=(i&&i.value||'').trim(); if(i) i.value=''; sendDb(v); };
+      body.querySelectorAll('.dbV3Pill').forEach(b=>{ b.onclick = ()=>sendDb(pills[+b.dataset.i].q); });
+      return;
+    }
+
+    _p3Paint();
+
+    if(phView === 'home'){
+      const dbIco = document.querySelector('#phBody .phApp[data-app="doubao"] .phAppIco');
+      if(dbIco) dbIco.innerHTML = DOUBAO_ICO_SVG;
+    }
+    if(phView === 'app_tb' && typeof PH_ICO !== 'undefined'){
+      document.querySelectorAll('#phBody .tbCard .shopBtns button').forEach(btn=>{
+        if(btn.textContent.trim() === '+车'){
+          btn.innerHTML = PH_ICO.cart;
+          btn.classList.add('tbCartIcoBtn');
+          btn.title = '加入购物车';
+        }
+      });
+    }
+    if(phView === 'spy_browser' || phView === 'spy_memo'){
+      const more = $('phMore');
+      if(more){ more.style.visibility = 'visible'; more.textContent = '↻'; }
+    }
+    if(['spy_home','spy_browser','spy_memo','spy_tb'].includes(phView)){
+      const tk = window._spyTarget || phSubKey || '';
+      if(tk !== spyEnterKey){ spyEnterKey = tk; spyEnterAt = Date.now(); }
+    }else if(!String(phView).startsWith('spy_')){
+      spyEnterKey = ''; spyEnterAt = 0;
+    }
+  };
+
+  if($('phMore') && $('phMore').onclick){
+    const _oMore3 = $('phMore').onclick;
+    $('phMore').onclick = function(e){
+      if(phView === 'spy_browser'){ refreshSpyContent(window._spyTarget || phSubKey || 'c', 'browser'); return; }
+      if(phView === 'spy_memo'){ refreshSpyContent(window._spyTarget || phSubKey || 'c', 'memo'); return; }
+      return _oMore3.call(this, e);
+    };
+  }
+
+  // 左见/林创线下当面偷看抓包彩蛋（>=12秒 + 退出小手机）
+  const _oClosePh3 = closePhone;
+  closePhone = function(){
+    const dur = spyEnterAt ? (Date.now() - spyEnterAt) : 0;
+    const tk = spyEnterKey;
+    spyEnterAt = 0; spyEnterKey = '';
+    _oClosePh3();
+    if((tk === 'a' || tk === 'b') && dur >= 12000 && !grpOn && !document.body.classList.contains('soloHome')){
+      const curCh = CHARS[S.cur];
+      if(curCh && curCh.key === tk && Math.random() < 0.45){
+        setTimeout(()=>{
+          const emo = tk === 'a' ? 'blush' : 'shy';
+          const line = tk === 'a'
+            ? '（他耳根瞬间爆红，一把抢回手机背到身后，嘴硬得差点咬到舌头）喂、喂！你偷看老子手机多久了？！……什么都没看见吧？不许笑！'
+            : '（他脸色泛红，慌忙轻轻合上你手里的手机，声音又轻又急）……你、你刚才翻到哪一页了？备忘录……没看到对不对？';
+          S.data[S.cur].msgs.push({r:'assistant', c:'[emo:'+emo+']'+line});
+          save(); showFig(emo, false); bubble(curCh.disp || curCh.name, line);
+          grpToast((curCh.disp||curCh.name) + ' 抓到你偷看手机了！');
+        }, 320);
+      }
+    }
+  };
+
+  // ---------- 3. 双人拉人模式立绘头身比校准 + 完整人设注入 + 退出记忆留存 ----------
+  const DUO_FIGT = {
+    '640x1197':{face:292,topR:0.0000}, '640x1241':{face:277,topR:0.0000},
+    '640x1360':{face:353,topR:0.0010}, '640x1375':{face:338,topR:0.0022},
+    '640x1438':{face:350,topR:0.0010}, '640x1647':{face:350,topR:0.0000},
+    '640x1677':{face:356,topR:0.0000}, '640x1810':{face:347,topR:0.0006},
+    '875x1650':{face:328,topR:0.0642}
+  };
+  function calcFigBox(imgEl, roleKey){
+    if(!imgEl || !imgEl.getAttribute('src')) return null;
+    const W = window.innerWidth, H = window.innerHeight;
+    const nw = imgEl.naturalWidth || 640, nh = imgEl.naturalHeight || 1647;
+    const isBare = /c_bare/i.test(imgEl.getAttribute('src') || '');
+    const m = isBare ? {face:Math.round(nw*0.35), topR:0.064} : (DUO_FIGT[nw+'x'+nh] || {face:Math.round(nw*0.55), topR:0});
+    const baseFace = Math.min(W * 0.21, H * 0.145);
+    const iw = Math.round(baseFace * nw / m.face);
+    const ih = Math.round(iw * nh / nw);
+    const baseTop = Math.round(H * 0.145);
+    const drop = roleKey === 'c' ? Math.round(H*0.014) : (roleKey === 'b' ? Math.round(H*0.036) : 0);
+    return { w:iw, h:ih, top:Math.round(baseTop - m.topR * ih + drop) };
+  }
+  function duoLayout(){
+    if(typeof duoOn === 'undefined' || !duoOn) return;
+    const f1 = $('fig'), f1c = $('figCloth'), f2 = $('figDuo');
+    const k1 = (CHARS[S.cur] && CHARS[S.cur].key) || 'c';
+    const k2 = (CHARS[duoOtherIdx] && CHARS[duoOtherIdx].key) || 'a';
+    const b1 = calcFigBox(f1, k1);
+    if(b1 && f1){
+      f1.style.width = b1.w + 'px'; f1.style.height = b1.h + 'px'; f1.style.top = b1.top + 'px';
+      if(f1c && f1c.classList.contains('on')){
+        f1c.style.width = 'auto'; f1c.style.height = b1.h + 'px'; f1c.style.top = b1.top + 'px';
+      }
+    }
+    const b2 = calcFigBox(f2, k2);
+    if(b2 && f2){
+      f2.style.width = b2.w + 'px'; f2.style.height = b2.h + 'px'; f2.style.top = b2.top + 'px';
+    }
+  }
+  window.addEventListener('resize', duoLayout);
+  if($('figDuo')) $('figDuo').addEventListener('load', duoLayout);
+  if($('fig')) $('fig').addEventListener('load', ()=>{ if(typeof duoOn!=='undefined' && duoOn) duoLayout(); });
+
+  if(typeof enterDuoMode === 'function'){
+    const _oEnterDuo3 = enterDuoMode;
+    enterDuoMode = function(idx){ _oEnterDuo3(idx); setTimeout(duoLayout, 80); };
+  }
+  if(typeof duoShowNext === 'function'){
+    const _oDuoNext3 = duoShowNext;
+    duoShowNext = function(){ const r = _oDuoNext3(); setTimeout(duoLayout, 60); return r; };
+  }
+  if(typeof exitDuoMode === 'function'){
+    const _oExitDuo3 = exitDuoMode;
+    exitDuoMode = function(){
+      if(typeof duoOn !== 'undefined' && duoOn && Array.isArray(duoHist) && duoHist.length >= 2 && duoOtherIdx >= 0){
+        const c1 = CHARS[S.cur], c2 = CHARS[duoOtherIdx];
+        if(c1 && c2){
+          const sum = '和' + (c2.disp||c2.name) + '、' + (c1.disp||c1.name) + '同处一室修罗场对峙了一阵';
+          addDailyMemo(S.cur, sum);
+          addDailyMemo(duoOtherIdx, sum);
+          save();
+        }
+      }
+      const f1 = $('fig'), f1c = $('figCloth'), f2 = $('figDuo');
+      [f1, f1c, f2].forEach(el=>{ if(el){ el.style.width=''; el.style.height=''; el.style.top=''; } });
+      _oExitDuo3();
+    };
+  }
+  if(typeof duoSend === 'function'){
+    duoSend = async function(){
+      if(duoBusy) return;
+      const raw = inp.value.trim();
+      if(!raw) return;
+      try{ playUi(); }catch(e){}
+      inp.value = ''; inp.style.height = 'auto';
+      duoBusy = true; duoQ = [];
+      if($('duoNextHint')) $('duoNextHint').classList.remove('on');
+      duoHist.push({r:'user', c:raw});
+      bubble('你', raw);
+      const ch1 = CHARS[S.cur], ch2 = CHARS[duoOtherIdx];
+      if(!CFG.base || !CFG.key){
+        const FALL = {
+          c:'（他听着你们说话，紫瞳安静地落在你身上）亲爱的，当着他的面说这些，你是故意的对吧。',
+          a:'（他挑眉哼笑一声，直接把你往自己这边拉了半步）喂，别光顾着看他啊，我人还在这儿呢。',
+          b:'（他轻轻弯起眼睛，声音柔和却带着一点寸步不让）……如果他不高兴的话，你可以只看着我。'
+        };
+        duoQ = [{ ci:S.cur, emo:ch1.base, text:FALL[ch1.key] }, { ci:duoOtherIdx, emo:ch2.base, text:FALL[ch2.key] }];
+        duoBusy = false; duoShowNext(); return;
+      }
+      try{
+        const d1 = S.data[S.cur]||{}, d2 = S.data[duoOtherIdx]||{};
+        const sys = '当前是「双人修罗场」：她把 ['+ch2.key+']'+(ch2.disp||ch2.name)+' 拉进了和 ['+ch1.key+']'+(ch1.disp||ch1.name)+' 独处的空间。\n'
+          + '【'+ch1.name+' 核心人设与状态】好感'+d1.love+'，'+ch1.persona.slice(0,220)+'…'+sceneOutfitPrompt(S.cur)+'\n'
+          + '【'+ch2.name+' 核心人设与状态】好感'+d2.love+'，'+ch2.persona.slice(0,220)+'…'+sceneOutfitPrompt(duoOtherIdx)+'\n'
+          + '请严格按两行格式输出两人各自的吃醋/争宠/互怼反应（每人1~2句，带动作括号，绝不OOC，行尾可加 [emo:表情]）：\n'
+          + '['+ch1.key+']台词 [emo:表情]\n['+ch2.key+']台词 [emo:表情]';
+        const msgs = [{role:'system', content:sys}].concat(duoHist.slice(-10));
+        const res = await fetch(ebApiEndpoint(CFG.base), {
+          method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+CFG.key},
+          body: JSON.stringify({model:CFG.model, temperature:+CFG.temp||0.85, max_tokens:ebMaxTok(), messages:msgs})
+        });
+        const js = await res.json();
+        const out = js?.choices?.[0]?.message?.content || '';
+        const parsed = parseGrp(out).filter(x=>x.k===ch1.key || x.k===ch2.key);
+        if(parsed.length){
+          parsed.forEach(it=>{
+            const ci = grpIdx(it.k);
+            duoHist.push({r:'assistant', content:'['+it.k+']'+it.t});
+            duoQ.push({ ci, emo:it.emo||CHARS[ci].base, text:it.t });
+          });
+        }else{
+          duoQ = [{ ci:S.cur, emo:ch1.base, text:stripMeta(out) || '……' }];
+        }
+      }catch(e){
+        duoQ = [{ ci:S.cur, emo:ch1.base, text:'（网络波动了一下，他皱起眉看着你）' }];
+      }
+      duoBusy = false; duoShowNext();
+    };
+  }
+
+  // ---------- 4. 菜鸟驿站核销 + 家门口拆快递/吃外卖 + 送礼/代付写入每日记忆 ----------
+  const cnCard = document.querySelector('#mapGrid .mapCard[data-loc="cainiao"]');
+  if(cnCard && cnCard.onclick){
+    const _oCn = cnCard.onclick;
+    cnCard.onclick = function(e){
+      _oCn.call(this, e);
+      const pending = (S.phone.orders || []).filter(o=>o.mode==='cainiao' && o.status !== '已取件');
+      if(pending.length){
+        const ord = pending[0];
+        ord.status = '已取件';
+        const ch = CHARS[S.cur] || CHARS[0];
+        const lines = {
+          c:'（他从货架上精准抽出你的包裹顺手拎进怀里，紫瞳弯起来）……「'+ord.item+'」？不用自己扛，亲爱的，我替你拎回去。',
+          a:'（他一眼瞄到货架上的取件码，单手把箱子扛上肩冲你挑眉）找着了！「'+ord.item+'」对吧？走，本主唱帮你送回屋。',
+          b:'（他仔细核对完取件码，稳稳抱起写着你名字的包裹轻轻笑了）……找到你的「'+ord.item+'」了，有点沉，我来拿吧。'
+        };
+        addDailyMemo(S.cur, '在菜鸟驿站一起取了她买的「'+ord.item+'」');
+        save();
+        setTimeout(()=>{
+          bubble(ch.disp||ch.name, lines[ch.key] || lines.c);
+          grpToast('已核销菜鸟驿站包裹：' + ord.item);
+        }, 120);
+      }
+    };
+  }
+
+  function renderSoloPkgs(){
+    const bar = $('soloBar'); if(!bar) return;
+    let wrap = $('soloPkgWrap');
+    if(!wrap){ wrap = document.createElement('div'); wrap.id = 'soloPkgWrap'; bar.appendChild(wrap); }
+    const ready = (S.phone.orders || []).filter(o=>o.mode==='door' && !o.done && /送达|签收/.test(o.status||''));
+    wrap.innerHTML = ready.slice(0,3).map(o=>{
+      const isFood = o.platform === '饿了么';
+      return '<button type="button" class="soloPkgBtn" data-id="'+o.id+'">'+(isFood?'吃外卖：':'拆快递：')+String(o.item).slice(0,12)+'</button>';
+    }).join('');
+    wrap.querySelectorAll('.soloPkgBtn').forEach(b=>{
+      b.onclick = ()=>{
+        const ord = (S.phone.orders||[]).find(x=>x.id===b.dataset.id);
+        if(!ord) return;
+        ord.done = true;
+        ord.status = ord.platform === '饿了么' ? '已享用' : '已拆封';
+        save(); renderSoloPkgs();
+        grpToast(ord.platform==='饿了么' ? ('美美吃完了「'+ord.item+'」，心情变好了！') : ('拆开了「'+ord.item+'」，实物超满意！'));
+      };
+    });
+  }
+  const _oUpdLoc3 = updateLocPill;
+  updateLocPill = function(){ _oUpdLoc3(); renderSoloPkgs(); };
+  setTimeout(renderSoloPkgs, 500);
+
+  // 送礼 / 代付自动写入每日记忆
+  const _oWxTxOk = $('wxTxOk') && $('wxTxOk').onclick;
+  if($('wxTxOk') && _oWxTxOk){
+    $('wxTxOk').onclick = function(e){
+      const titleTxt = ($('wxTxTitle') && $('wxTxTitle').textContent) || '';
+      const descTxt = ($('wxTxDesc') && $('wxTxDesc').textContent) || '';
+      _oWxTxOk.call(this, e);
+      if(titleTxt.includes('找你代付')){
+        const m = descTxt.match(/商品：([^（]+)/);
+        const ci = grpIdx(phSubKey);
+        if(ci >= 0 && m && m[1]){ addDailyMemo(ci, '她帮我代付并送了我「'+m[1].trim()+'」'); save(); }
+      }
+    };
+  }
+  const _oPhSend3 = phoneSendMsg;
+  phoneSendMsg = async function(extra){
+    if(extra && extra.card && /赠送礼物|淘宝礼物|外卖投喂/.test(extra.card.t || '') && phSubKey !== 'grp'){
+      const ci = grpIdx(phSubKey);
+      if(ci >= 0){ addDailyMemo(ci, '她送了我「'+String(extra.card.s||'礼物').slice(0,20)+'」'); save(); }
+    }
+    return _oPhSend3(extra);
+  };
+})();
+/* 修复：秘密备忘录默认上锁 + 豆包顶栏恢复固定 */
+(function fixSpyAndDoubao(){
+  if(S && S.phone) S.phone.loadSecretUnlocked = false;
+  const _pFix = paintPhone;
+  paintPhone = function(){
+    const frameEl = $('phFrame'), body = $('phBody');
+    if(phView === 'spy_pick' || phView === 'spy_lock'){
+      if(S && S.phone) S.phone.loadSecretUnlocked = false;
+    }
+    if(phView === 'app_doubao'){
+      if(frameEl) frameEl.classList.remove('noHead');
+      if(body){ body.classList.remove('isGlassBg'); body.classList.add('isDoubao'); }
+    }else if(body){
+      body.classList.remove('isDoubao');
+    }
+    _pFix();
+  };
+})();
