@@ -9,7 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#08060a">
 <title>EmptyBox · 空盒子</title>
-<link rel="stylesheet" href="style.css?v=12291800">
+<link rel="stylesheet" href="style.css?v=12291930">
 </head>
 <body>
 <audio id="bgm" preload="auto" playsinline></audio>
@@ -136,7 +136,17 @@
 
   <div id="boxwrap">
     <div id="box">
-      <div id="name"><span id="nameTx">L</span><button type="button" id="regenBtn" title="重新生成上一句">↻ 重说</button></div>
+      <div id="quickHistPop" aria-hidden="true">
+        <div class="qhHead">
+          <span class="qhTitle"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><polyline points="3 3 3 8 8 8"/><polyline points="12 7 12 12 15.5 14"/></svg>最近对话</span>
+          <div class="qhActs">
+            <button type="button" id="qhOpenLog">全部记录 ▸</button>
+            <button type="button" id="qhClose" aria-label="收起"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+          </div>
+        </div>
+        <div class="qhList" id="qhList"></div>
+      </div>
+      <div id="name"><span id="nameTx">L</span><div class="nameActs"><button type="button" id="quickHistBtn" title="上滑对话框或点此回看最近4句"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><polyline points="3 3 3 8 8 8"/><polyline points="12 7 12 12 15.5 14"/></svg><span>回看</span></button><button type="button" id="regenBtn" title="重新生成上一句">↻ 重说</button></div></div>
       <div id="text"></div>
       <div id="duoNextHint">轻触屏幕看下一位说话 ▸</div>
       <div id="gchat"></div>
@@ -150,6 +160,7 @@
       </div>
       <div id="grpLine">
         <div id="grpWho"></div>
+        <button type="button" id="grpHistBtn" title="快捷回看最近4句"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><polyline points="3 3 3 8 8 8"/><polyline points="12 7 12 12 15.5 14"/></svg></button>
         <div id="grpTx"></div>
         <div id="grpNext">轻触继续 ▸</div>
       </div>
@@ -229,16 +240,17 @@
       <div class="apiActRow"><button type="button" id="sFetchModels">↻ 拉取模型列表</button><button type="button" id="sTestConn">✦ 测试连接</button></div>
     </div>
     <details class="favDetails" id="phApiDetails">
-      <summary>小手机独立 API（选填 · 默认跟随主 API）</summary>
+      <summary>副 API · 轻量后台与小手机（选填 · 默认跟随主 API）</summary>
+      <p class="gsTip" style="margin:6px 0 8px;font-size:11px;line-height:1.5">统一负责：每日记忆自动浓缩、永久档案 AI 去重整理、日历按人设生成、小手机商城/小红书刷新与豆包问答。可填高速低价模型，让主 API 专心跑正剧对话。</p>
       <div class="segBtns" id="phApiModeSeg" style="margin:8px 0">
         <button type="button" class="segBtn on" data-pm="follow">跟随主 API</button>
-        <button type="button" class="segBtn" data-pm="custom">独立 API</button>
+        <button type="button" class="segBtn" data-pm="custom">独立副 API</button>
         <button type="button" class="segBtn" data-pm="off">关闭（省钱）</button>
       </div>
       <div id="phApiCustomBox" style="display:none">
-        <div class="fld" style="margin-bottom:8px;padding-bottom:6px"><label>小手机 Base URL</label><input id="phApiBase" placeholder="https://便宜中转站/v1"></div>
-        <div class="fld" style="margin-bottom:8px;padding-bottom:6px"><label>小手机 API Key</label><input id="phApiKey" placeholder="填入 Key"></div>
-        <div class="fld" style="margin-bottom:4px;padding-bottom:0;border:none"><label>小手机模型</label>
+        <div class="fld" style="margin-bottom:8px;padding-bottom:6px"><label>副 API Base URL</label><input id="phApiBase" placeholder="https://便宜中转站/v1"></div>
+        <div class="fld" style="margin-bottom:8px;padding-bottom:6px"><label>副 API Key</label><input id="phApiKey" placeholder="填入 Key"></div>
+        <div class="fld" style="margin-bottom:4px;padding-bottom:0;border:none"><label>副 API 模型</label>
           <div class="mdlRow"><input id="phApiModel" placeholder="点右侧选模型或先拉取"><button type="button" class="mdlPickBtn" id="phOpenModelPick">选模型 ▾</button></div>
           <div class="apiActRow"><button type="button" id="phFetchModels">↻ 拉取模型</button><button type="button" id="phTestConn">✦ 测试连接</button></div>
         </div>
@@ -585,6 +597,7 @@
       <b id="phTitle">微信</b>
       <button type="button" id="phMore" class="phMoreBtn" style="visibility:hidden">•••</button>
     </div>
+    <div class="phEdgeBackInd" id="phEdgeBackInd" aria-hidden="true"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></div>
     <div class="phBody" id="phBody"></div>
     <div class="phTabBar" id="phTabBar" style="display:none">
       <button type="button" class="phTab on" data-tab="chats">
@@ -843,7 +856,7 @@
   </div>
 </div>
 
-<script src="app.js?v=12291800"></script>
-<div id="ebVer" style="position:fixed;right:4px;bottom:2px;z-index:99999;font:9px/1 monospace;color:#fff;opacity:.22;pointer-events:none">v12291800-split</div>
+<script src="app.js?v=12291930"></script>
+<div id="ebVer" style="position:fixed;right:4px;bottom:2px;z-index:99999;font:9px/1 monospace;color:#fff;opacity:.22;pointer-events:none">v12291930-b1</div>
 </body>
 </html>

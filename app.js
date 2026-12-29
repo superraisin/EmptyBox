@@ -253,25 +253,203 @@ function getGameApi(){
   const ok = !!(CFG.base && CFG.key);
   return { enabled:ok, base:ebApiEndpoint(CFG.base), key:CFG.key, model:CFG.model };
 }
-function getPhoneApi(){
+function getSubApi(){
   const mode = CFG.phApiMode || 'follow';
   if(mode === 'off') return { enabled:false, base:'', key:'', model:'' };
   if(mode === 'custom'){
-    const ok = !!(CFG.phApiBase && CFG.phApiKey);
-    return { enabled:ok, base:ebApiEndpoint(CFG.phApiBase), key:CFG.phApiKey, model:CFG.phApiModel || CFG.model };
+    if(CFG.phApiBase && CFG.phApiKey){
+      return { enabled:true, base:ebApiEndpoint(CFG.phApiBase), key:CFG.phApiKey, model:CFG.phApiModel || CFG.model };
+    }
+    const fbOk = !!(CFG.base && CFG.key);
+    return { enabled:fbOk, base:ebApiEndpoint(CFG.base), key:CFG.key, model:CFG.model };
   }
   const ok = !!(CFG.base && CFG.key);
   return { enabled:ok, base:ebApiEndpoint(CFG.base), key:CFG.key, model:CFG.model };
 }
+function getPhoneApi(){ return getSubApi(); }
 function ebMaxTok(minTok){
   const v = parseInt(CFG && CFG.maxTokens, 10) || 4096;
   return Math.max(minTok || 0, Math.min(32768, v));
 }
 let CFG = Object.assign({herName:'',gameName:'',herBirthday:'',base:'',model:'',key:'',temp:0.85,histN:20,maxTokens:4096,figScale:100,autoApiMode:'balanced',phApiMode:'follow',phApiBase:'',phApiKey:'',phApiModel:''},
   (()=>{try{return JSON.parse(localStorage.getItem('eb_cfg')||'{}')}catch(e){return {}}})());
+
+/* ===== IndexedDB 自定义图片防爆档存储引擎 (ebIdb) ===== */
+const ebIdb = (function(){
+  const DB_NAME = 'EmptyBox_AssetDB', STORE = 'imgs';
+  let dbP = null, disabled = false, hydrated = false;
+  const savedKeys = new Set();
+
+  function hashKey(str){
+    let h = 2166136261;
+    const len = str.length;
+    const step = len > 8192 ? Math.floor(len / 4096) : 1;
+    for(let i = 0; i < len; i += step){
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return 'img_' + len + '_' + (h >>> 0).toString(36);
+  }
+  function open(){
+    if(disabled) return Promise.resolve(null);
+    if(dbP) return dbP;
+    if(typeof indexedDB === 'undefined'){ disabled = true; return Promise.resolve(null); }
+    dbP = new Promise(resolve=>{
+      try{
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = ev=>{
+          const db = ev.target.result;
+          if(!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE);
+        };
+        req.onsuccess = ev=>resolve(ev.target.result);
+        req.onerror = ()=>{ disabled = true; resolve(null); };
+      }catch(e){ disabled = true; resolve(null); }
+    });
+    return dbP;
+  }
+  function put(key, val){
+    if(disabled) return Promise.resolve(false);
+    savedKeys.add(key);
+    return open().then(db=>{
+      if(!db) return false;
+      return new Promise(resolve=>{
+        try{
+          const tx = db.transaction(STORE, 'readwrite');
+          tx.objectStore(STORE).put(val, key);
+          tx.oncomplete = ()=>resolve(true);
+          tx.onerror = ()=>{ savedKeys.delete(key); resolve(false); };
+        }catch(e){ savedKeys.delete(key); resolve(false); }
+      });
+    });
+  }
+  function get(key){
+    return open().then(db=>{
+      if(!db) return null;
+      return new Promise(resolve=>{
+        try{
+          const tx = db.transaction(STORE, 'readonly');
+          const req = tx.objectStore(STORE).get(key);
+          req.onsuccess = ()=>resolve(req.result || null);
+          req.onerror = ()=>resolve(null);
+        }catch(e){ resolve(null); }
+      });
+    });
+  }
+  function clearAll(){
+    savedKeys.clear();
+    return open().then(db=>{
+      if(!db) return;
+      return new Promise(resolve=>{
+        try{
+          const tx = db.transaction(STORE, 'readwrite');
+          tx.objectStore(STORE).clear();
+          tx.oncomplete = ()=>resolve();
+          tx.onerror = ()=>resolve();
+        }catch(e){ resolve(); }
+      });
+    });
+  }
+  function replacer(k, v){
+    if(!disabled && typeof v === 'string' && v.length > 256 && v.indexOf('data:image/') === 0){
+      const ik = hashKey(v);
+      if(!savedKeys.has(ik)) put(ik, v);
+      return 'idb://' + ik;
+    }
+    return v;
+  }
+  async function hydrateState(root){
+    const db = await open();
+    if(!db || !root || typeof root !== 'object'){ hydrated = true; return; }
+    let restored = 0, migrated = 0;
+    const tasks = [];
+    const seen = new Set();
+    function walk(obj){
+      if(!obj || typeof obj !== 'object' || seen.has(obj)) return;
+      seen.add(obj);
+      if(Array.isArray(obj)){
+        for(let i = 0; i < obj.length; i++){
+          const v = obj[i];
+          if(typeof v === 'string'){
+            if(v.indexOf('idb://') === 0){
+              const ik = v.slice(6);
+              tasks.push(get(ik).then(res=>{
+                if(res){ obj[i] = res; savedKeys.add(ik); restored++; }
+                else obj[i] = '';
+              }));
+            }else if(v.length > 256 && v.indexOf('data:image/') === 0){
+              const ik = hashKey(v);
+              tasks.push(put(ik, v).then(ok=>{ if(ok) migrated++; }));
+            }
+          }else if(v && typeof v === 'object') walk(v);
+        }
+        return;
+      }
+      for(const k of Object.keys(obj)){
+        const v = obj[k];
+        if(typeof v === 'string'){
+          if(v.indexOf('idb://') === 0){
+            const ik = v.slice(6);
+            tasks.push(get(ik).then(res=>{
+              if(res){ obj[k] = res; savedKeys.add(ik); restored++; }
+              else delete obj[k];
+            }));
+          }else if(v.length > 256 && v.indexOf('data:image/') === 0){
+            const ik = hashKey(v);
+            tasks.push(put(ik, v).then(ok=>{ if(ok) migrated++; }));
+          }
+        }else if(v && typeof v === 'object') walk(v);
+      }
+    }
+    walk(root);
+    if(tasks.length) await Promise.all(tasks);
+    if(root.phone && Array.isArray(root.phone.stickers)){
+      root.phone.stickers = root.phone.stickers.filter(Boolean);
+    }
+    hydrated = true;
+    if(migrated > 0){ try{ save(); }catch(e){} }
+    if(restored > 0){
+      try{
+        if(typeof render === 'function' && (!grpOn)) render();
+        const mp = document.getElementById('mPhone');
+        if(mp && mp.classList.contains('on') && typeof paintPhone === 'function') paintPhone();
+        const ml = document.getElementById('mLog');
+        if(ml && ml.classList.contains('on') && typeof renderLog === 'function') renderLog();
+      }catch(e){}
+    }
+  }
+  async function pruneOrphans(root){
+    if(!hydrated || disabled) return;
+    const db = await open();
+    if(!db) return;
+    const active = new Set();
+    const seen = new Set();
+    (function collect(obj){
+      if(!obj || typeof obj !== 'object' || seen.has(obj)) return;
+      seen.add(obj);
+      const vals = Array.isArray(obj) ? obj : Object.values(obj);
+      for(const v of vals){
+        if(typeof v === 'string'){
+          if(v.indexOf('idb://') === 0) active.add(v.slice(6));
+          else if(v.length > 256 && v.indexOf('data:image/') === 0) active.add(hashKey(v));
+        }else if(v && typeof v === 'object') collect(v);
+      }
+    })(root);
+    try{
+      const tx = db.transaction(STORE, 'readwrite');
+      const st = tx.objectStore(STORE);
+      const req = st.getAllKeys();
+      req.onsuccess = ()=>{
+        const allKeys = req.result || [];
+        allKeys.forEach(k=>{ if(!active.has(k)){ st.delete(k); savedKeys.delete(k); } });
+      };
+    }catch(e){}
+  }
+  return { replacer, hydrateState, pruneOrphans, clearAll };
+})();
+
 function save(){
   try{
-    localStorage.setItem('eb_state', JSON.stringify(S));
+    localStorage.setItem('eb_state', JSON.stringify(S, ebIdb.replacer));
   }catch(e){
     let cleared = 0;
     const allLists = Object.values(S.data||{}).map(d=>d && d.msgs).filter(Array.isArray);
@@ -281,7 +459,7 @@ function save(){
         if(list[i] && list[i].imgThumb){ delete list[i].imgThumb; cleared++; }
       }
     }
-    try{ localStorage.setItem('eb_state', JSON.stringify(S)); }catch(e2){}
+    try{ localStorage.setItem('eb_state', JSON.stringify(S, ebIdb.replacer)); }catch(e2){}
   }
 }
 function saveCfg(){ localStorage.setItem('eb_cfg',JSON.stringify(CFG)); }
@@ -747,13 +925,14 @@ async function maybeSummarizeGrpDaily(){
   const keep = S.grp.dailyEvents.filter(x=>toPack.indexOf(x) < 0);
   const lines = toPack.map(x=>'['+x.date+'] '+x.text).join('\n');
   if(!Array.isArray(S.grp.dailySummary)) S.grp.dailySummary = [];
-  if(CFG.base && CFG.key){
+  const subApi = getSubApi();
+  if(subApi.enabled){
     try{
-      const res = await fetch(ebApiEndpoint(CFG.base), {
+      const res = await fetch(subApi.base, {
         method:'POST',
-        headers:{'Content-Type':'application/json','Authorization':'Bearer '+CFG.key},
+        headers:{'Content-Type':'application/json','Authorization':'Bearer '+subApi.key},
         body: JSON.stringify({
-          model: CFG.model, temperature: 0.3, max_tokens:ebMaxTok(),
+          model: subApi.model, temperature: 0.3, max_tokens:ebMaxTok(),
           messages:[
             {role:'system', content:'请把下面几条三人同场共同事件记录，浓缩成1到2句极简回忆摘要（总字数不超过70字），保留重要事件与互动，直接输出摘要不要解释。'},
             {role:'user', content: lines}
@@ -987,13 +1166,14 @@ async function maybeSummarizeDaily(ci){
   const keep = d.dailyEvents.filter(x=>toPack.indexOf(x) < 0);
   const lines = toPack.map(x=>'['+x.date+'] '+x.text).join('\n');
   if(!Array.isArray(d.dailySummary)) d.dailySummary = [];
-  if(CFG.base && CFG.key){
+  const subApi = getSubApi();
+  if(subApi.enabled){
     try{
-      const res = await fetch(ebApiEndpoint(CFG.base), {
+      const res = await fetch(subApi.base, {
         method:'POST',
-        headers:{'Content-Type':'application/json','Authorization':'Bearer '+CFG.key},
+        headers:{'Content-Type':'application/json','Authorization':'Bearer '+subApi.key},
         body: JSON.stringify({
-          model: CFG.model, temperature: 0.3, max_tokens:ebMaxTok(),
+          model: subApi.model, temperature: 0.3, max_tokens:ebMaxTok(),
           messages:[
             {role:'system', content:'请把下面几条日常事件记录，按日期浓缩成1到2句极简的回忆摘要（总字数不超过70字），保留重要地点、约定和情绪，直接输出摘要不要解释。'},
             {role:'user', content: lines}
@@ -1738,12 +1918,13 @@ if($('profSave')) $('profSave').onclick = ()=>{
 };
 $('sTemp').oninput = e=>$('sTv').textContent = e.target.value;
 $('setCancel').onclick = ()=>{ applyFigScale(CFG.figScale || 100); $('mSet').classList.remove('on'); };
-if($('resetAllBtn')) $('resetAllBtn').onclick = ()=>{
+if($('resetAllBtn')) $('resetAllBtn').onclick = async ()=>{
   if(!confirm('确定要清空所有聊天记录、好感、长期记忆与小手机数据并重新开屏吗？\n（已填写的 API 地址、模型与 Key 会为你保留）')) return;
   if(!confirm('再次确认：清空后无法撤销，立即刷新重开？')) return;
   try{
     localStorage.removeItem('eb_state');
     sessionStorage.removeItem('eb_splash_done');
+    await Promise.race([ebIdb.clearAll(), new Promise(r=>setTimeout(r, 350))]);
   }catch(e){}
   location.reload();
 };
@@ -1984,6 +2165,7 @@ function applyImportedJson(rawText){
   if(obj.type === 'emptybox_full' && obj.state && obj.state.data){
     S = obj.state;
     CHARS.forEach((c,i)=>{ if(!S.data[i]) S.data[i] = DEF(); });
+    ebIdb.hydrateState(S);
     save(); paintMemoModal(); applyTheme(); applyBg(); updHud(); render();
     grpToast('完整存档导入成功！');
     return true;
@@ -1992,6 +2174,7 @@ function applyImportedJson(rawText){
   if(obj.data && typeof obj.cur === 'number'){
     S = obj;
     CHARS.forEach((c,i)=>{ if(!S.data[i]) S.data[i] = DEF(); });
+    ebIdb.hydrateState(S);
     save(); paintMemoModal(); applyTheme(); applyBg(); updHud(); render();
     grpToast('存档导入成功！');
     return true;
@@ -4410,9 +4593,12 @@ const AVATAR_PRESETS = {
   ]
 };
 function phAvatarOf(k){
-  if(k === 'me') return (S.phone && S.phone.meAvatar) || DEF_ME_AV_URI;
+  if(k === 'me'){
+    const ma = S.phone && S.phone.meAvatar;
+    return (ma && ma.indexOf('idb://') !== 0) ? ma : DEF_ME_AV_URI;
+  }
   const custom = S.phone && S.phone.avatars && S.phone.avatars[k];
-  if(custom) return custom;
+  if(custom && custom.indexOf('idb://') !== 0) return custom;
   if(k==='c') return 'avatars/l_1.webp';
   if(k==='a') return 'avatars/a_1.webp';
   if(k==='b') return 'avatars/b_1.webp';
@@ -10639,8 +10825,8 @@ async function duoSend(){
   if($('sFetchModels')) $('sFetchModels').onclick = ()=>fetchModelListTo($('sBase'), $('sKey'), 'eb_models_main', $('sModel'), '选择主模型');
   if($('sOpenModelPick')) $('sOpenModelPick').onclick = ()=>openOrFetchModels($('sBase'), $('sKey'), 'eb_models_main', $('sModel'), '选择主模型');
   if($('sTestConn')) $('sTestConn').onclick = ()=>testApiConn($('sBase'), $('sKey'), $('sModel'));
-  if($('phFetchModels')) $('phFetchModels').onclick = ()=>fetchModelListTo($('phApiBase'), $('phApiKey'), 'eb_models_ph', $('phApiModel'), '选择小手机模型');
-  if($('phOpenModelPick')) $('phOpenModelPick').onclick = ()=>openOrFetchModels($('phApiBase'), $('phApiKey'), 'eb_models_ph', $('phApiModel'), '选择小手机模型');
+  if($('phFetchModels')) $('phFetchModels').onclick = ()=>fetchModelListTo($('phApiBase'), $('phApiKey'), 'eb_models_ph', $('phApiModel'), '选择副 API 模型');
+  if($('phOpenModelPick')) $('phOpenModelPick').onclick = ()=>openOrFetchModels($('phApiBase'), $('phApiKey'), 'eb_models_ph', $('phApiModel'), '选择副 API 模型');
   if($('phTestConn')) $('phTestConn').onclick = ()=>testApiConn($('phApiBase'), $('phApiKey'), $('phApiModel'));
 
   function syncPhApiUI(){
@@ -10853,8 +11039,8 @@ async function duoSend(){
       else grpToast('返回异常：' + String(js?.error?.message || '').slice(0,50));
     }catch(e){ grpToast('连接失败：请检查地址或跨域设置'); }
   }
-  if($('phFetchModels')) $('phFetchModels').onclick = e=>{ e.stopPropagation(); v25FetchModels($('phApiBase'), $('phApiKey'), 'eb_models_ph', $('phApiModel'), '选择小手机模型'); };
-  if($('phOpenModelPick')) $('phOpenModelPick').onclick = e=>{ e.stopPropagation(); v25FetchModels($('phApiBase'), $('phApiKey'), 'eb_models_ph', $('phApiModel'), '选择小手机模型'); };
+  if($('phFetchModels')) $('phFetchModels').onclick = e=>{ e.stopPropagation(); v25FetchModels($('phApiBase'), $('phApiKey'), 'eb_models_ph', $('phApiModel'), '选择副 API 模型'); };
+  if($('phOpenModelPick')) $('phOpenModelPick').onclick = e=>{ e.stopPropagation(); v25FetchModels($('phApiBase'), $('phApiKey'), 'eb_models_ph', $('phApiModel'), '选择副 API 模型'); };
   if($('phTestConn')) $('phTestConn').onclick = e=>{ e.stopPropagation(); v25TestConn($('phApiBase'), $('phApiKey'), $('phApiModel')); };
   if($('gmFetchModels')) $('gmFetchModels').onclick = e=>{ e.stopPropagation(); v25FetchModels($('gmApiBase'), $('gmApiKey'), 'eb_models_gm', $('gmApiModel'), '选择小游戏模型'); };
   if($('gmOpenModelPick')) $('gmOpenModelPick').onclick = e=>{ e.stopPropagation(); v25FetchModels($('gmApiBase'), $('gmApiKey'), 'eb_models_gm', $('gmApiModel'), '选择小游戏模型'); };
@@ -11557,10 +11743,7 @@ async function duoSend(){
 
   // ---------- 八、后台总结优先走便宜副 API + 通话摘要入记忆 + 永久档案 AI 一键整理去重 ----------
   function getSummaryApi(){
-    const ph = getPhoneApi();
-    if(ph && ph.enabled && CFG.phApiMode === 'custom') return ph;
-    if(CFG.base && CFG.key) return { enabled:true, base:ebApiEndpoint(CFG.base), key:CFG.key, model:CFG.model };
-    return { enabled:false };
+    return getSubApi();
   }
 
   // 语音通话挂断后自动写入简短摘要到每日记忆
@@ -12198,4 +12381,187 @@ async function duoSend(){
       grpToast('生成格式异常，请重试');
     }catch(e){ grpToast('生成失败：请检查 API 设置'); }
   };
+})();
+
+/* ================= Batch 1: IndexedDB 启动水合 + 主对话框快捷回看浮层 + 小手机左边缘右滑返回 ================= */
+(function initBatch1(){
+  // 1. 启动异步水合 IndexedDB 图片并定时清理无引用的孤儿图片
+  ebIdb.hydrateState(S).then(()=>{
+    setTimeout(()=>ebIdb.pruneOrphans(S), 4000);
+  });
+
+  // 2. 主界面对话框「快捷回看最近 4 句」浮层与上滑/下滑手势
+  const qhPop = $('quickHistPop'), qhList = $('qhList'), qhBtn = $('quickHistBtn'), ghBtn = $('grpHistBtn');
+  const qhClose = $('qhClose'), qhOpenLog = $('qhOpenLog'), boxEl = $('box');
+
+  function getRecentDialogItems(){
+    if(typeof grpOn !== 'undefined' && grpOn){
+      const arr = (S.grp && Array.isArray(S.grp.msgs)) ? S.grp.msgs : [];
+      return arr.slice(-4).map(m=>{
+        if(m.r === 'user') return { me:true, who:'你', color:'#e2e8f0', text:stripMeta(m.c) };
+        const ci = grpIdx(m.k);
+        const ch = ci >= 0 ? CHARS[ci] : CHARS[0];
+        return { me:false, who:(ch.disp||ch.name), color:(ch.color||'#b68eff'), text:stripMeta(m.c) };
+      });
+    }
+    if(typeof duoOn !== 'undefined' && duoOn && Array.isArray(duoHist) && duoHist.length){
+      return duoHist.slice(-4).map(m=>{
+        const rawC = String(m.c != null ? m.c : (m.content || ''));
+        if(m.r === 'user') return { me:true, who:'你', color:'#e2e8f0', text:stripMeta(rawC) };
+        const mt = rawC.match(/^\[([cab])\]([\s\S]*)$/);
+        const k = mt ? mt[1] : ((CHARS[S.cur] && CHARS[S.cur].key) || 'c');
+        const body = mt ? mt[2] : rawC;
+        const ci = grpIdx(k);
+        const ch = ci >= 0 ? CHARS[ci] : CHARS[S.cur];
+        return { me:false, who:(ch.disp||ch.name), color:(ch.color||'#b68eff'), text:stripMeta(body) };
+      });
+    }
+    const d = S.data[S.cur], ch = CHARS[S.cur] || CHARS[0];
+    const arr = (d && Array.isArray(d.msgs)) ? d.msgs.filter(m=>!m.g && !m.wx) : [];
+    return arr.slice(-4).map(m=>{
+      if(m.r === 'user') return { me:true, who:'你', color:'#e2e8f0', text:stripMeta(m.c) };
+      return { me:false, who:(ch.disp||ch.name), color:(ch.color||'#b68eff'), text:stripMeta(m.c) };
+    });
+  }
+
+  function renderQuickHist(){
+    if(!qhList) return;
+    const items = getRecentDialogItems();
+    if(!items.length){
+      qhList.innerHTML = '<div class="qhEmpty">暂无最近对话</div>';
+      return;
+    }
+    qhList.innerHTML = items.map(it=>{
+      const bodyHtml = fmt(it.me ? it.text : quoteLine(it.text));
+      return '<div class="qhItem'+(it.me?' me':'')+'"><span class="qhWho" style="color:'+it.color+'">'+it.who+'</span>'+bodyHtml+'</div>';
+    }).join('');
+    qhList.scrollTop = qhList.scrollHeight;
+  }
+
+  function setQuickHist(open){
+    if(!qhPop) return;
+    const next = !!open;
+    if(next) renderQuickHist();
+    qhPop.classList.toggle('on', next);
+    qhPop.setAttribute('aria-hidden', next ? 'false' : 'true');
+    if(qhBtn) qhBtn.classList.toggle('on', next);
+    if(ghBtn) ghBtn.classList.toggle('on', next);
+  }
+  window.closeQuickHist = ()=>setQuickHist(false);
+  window.refreshQuickHist = ()=>{ if(qhPop && qhPop.classList.contains('on')) renderQuickHist(); };
+
+  if(qhBtn) qhBtn.onclick = e=>{ e.stopPropagation(); setQuickHist(!qhPop.classList.contains('on')); };
+  if(ghBtn) ghBtn.onclick = e=>{ e.stopPropagation(); setQuickHist(!qhPop.classList.contains('on')); };
+  if(qhClose) qhClose.onclick = e=>{ e.stopPropagation(); setQuickHist(false); };
+  if(qhOpenLog) qhOpenLog.onclick = e=>{
+    e.stopPropagation();
+    setQuickHist(false);
+    const lb = $('logBtn');
+    if(lb && typeof lb.onclick === 'function') lb.onclick();
+  };
+
+  document.addEventListener('pointerdown', e=>{
+    if(!qhPop || !qhPop.classList.contains('on')) return;
+    if(e.target.closest('#quickHistPop,#quickHistBtn,#grpHistBtn')) return;
+    setQuickHist(false);
+  });
+  const _b1Send = send;
+  send = function(optsArg){ setQuickHist(false); return _b1Send(optsArg); };
+  const sb = $('send'); if(sb) sb.onclick = function(){ send(); };
+
+  if(boxEl){
+    let bx0 = 0, by0 = 0, bt0 = 0, bValid = false;
+    boxEl.addEventListener('touchstart', e=>{
+      if(e.touches.length !== 1) return;
+      if(e.target.closest('#wxDrawer,#quickHistPop,textarea,input')) { bValid = false; return; }
+      const t = e.touches[0];
+      bx0 = t.clientX; by0 = t.clientY; bt0 = Date.now(); bValid = true;
+    }, {passive:true});
+    boxEl.addEventListener('touchend', e=>{
+      if(!bValid || !e.changedTouches.length) return;
+      bValid = false;
+      const dt = Date.now() - bt0;
+      if(dt > 650) return;
+      const t = e.changedTouches[0];
+      const dx = t.clientX - bx0, dy = t.clientY - by0;
+      if(Math.abs(dy) < 34 || Math.abs(dx) > Math.abs(dy) * 0.8) return;
+      if(dy < 0){
+        if(e.target.closest('#text') && textEl && (textEl.scrollHeight > textEl.clientHeight + 4)){
+          if(textEl.scrollTop + textEl.clientHeight < textEl.scrollHeight - 6) return;
+        }
+        setQuickHist(true);
+      }else if(dy > 0 && qhPop && qhPop.classList.contains('on')){
+        setQuickHist(false);
+      }
+    }, {passive:true});
+  }
+  if(qhPop){
+    let qy0 = 0, qAtTop = false;
+    qhPop.addEventListener('touchstart', e=>{
+      if(e.touches.length !== 1) return;
+      qy0 = e.touches[0].clientY;
+      qAtTop = !qhList || qhList.scrollTop <= 2;
+    }, {passive:true});
+    qhPop.addEventListener('touchend', e=>{
+      if(!qAtTop || !e.changedTouches.length) return;
+      const dy = e.changedTouches[0].clientY - qy0;
+      if(dy > 38) setQuickHist(false);
+    }, {passive:true});
+  }
+
+  // 3. 小手机屏幕左边缘（28px 内）向右滑动返回手势
+  const phFrame = $('phFrame'), phInd = $('phEdgeBackInd'), phBackBtn = $('phBack');
+  if(phFrame && phBackBtn){
+    let sx = 0, sy = 0, st = 0, tracking = false, lockedHoriz = false;
+    function canEdgeBack(){
+      if(phView === 'lock' || phView === 'home') return false;
+      if(phFrame.querySelector('.phPinOverlay')) return false;
+      return true;
+    }
+    function resetInd(){
+      tracking = false; lockedHoriz = false;
+      if(phInd){ phInd.style.opacity = '0'; phInd.style.transform = 'translateX(-100%)'; phInd.classList.remove('ready'); }
+    }
+    phFrame.addEventListener('touchstart', e=>{
+      if(e.touches.length !== 1 || !canEdgeBack()){ tracking = false; return; }
+      const t = e.touches[0];
+      const rect = phFrame.getBoundingClientRect();
+      const relX = t.clientX - rect.left;
+      if(relX >= -4 && relX <= 28){
+        sx = t.clientX; sy = t.clientY; st = Date.now();
+        tracking = true; lockedHoriz = false;
+      }else{
+        tracking = false;
+      }
+    }, {passive:true});
+    phFrame.addEventListener('touchmove', e=>{
+      if(!tracking || e.touches.length !== 1) return;
+      const t = e.touches[0];
+      const dx = t.clientX - sx, dy = t.clientY - sy;
+      if(!lockedHoriz){
+        if(dx < -8 || (Math.abs(dy) > 22 && Math.abs(dy) > dx)){ resetInd(); return; }
+        if(dx > 12 && Math.abs(dy) < dx * 0.8) lockedHoriz = true;
+      }
+      if(lockedHoriz){
+        if(e.cancelable) e.preventDefault();
+        if(phInd){
+          const pull = Math.min(1, Math.max(0, (dx - 8) / 52));
+          phInd.style.opacity = String(Math.min(1, pull * 1.15));
+          phInd.style.transform = 'translateX(' + ((-1 + pull) * 100).toFixed(1) + '%)';
+          phInd.classList.toggle('ready', dx >= 54);
+        }
+      }
+    }, {passive:false});
+    phFrame.addEventListener('touchend', e=>{
+      if(!tracking) return;
+      const dt = Date.now() - st;
+      const t = e.changedTouches && e.changedTouches[0];
+      const dx = t ? (t.clientX - sx) : 0;
+      const dy = t ? (t.clientY - sy) : 999;
+      const ok = lockedHoriz && dx >= 54 && Math.abs(dy) < dx * 0.85 && dt < 750 && canEdgeBack();
+      resetInd();
+      if(ok) phBackBtn.click();
+    }, {passive:true});
+    phFrame.addEventListener('touchcancel', resetInd, {passive:true});
+  }
 })();
