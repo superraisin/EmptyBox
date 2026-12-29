@@ -89,7 +89,7 @@
 @keyframes spRgbSnap{0%{filter:drop-shadow(-5px 0 0 rgba(255,30,72,.82)) drop-shadow(5px 0 0 rgba(138,76,255,.85)) contrast(1.28)}50%{filter:drop-shadow(6px -2px 0 rgba(255,30,72,.75)) drop-shadow(-6px 2px 0 rgba(138,76,255,.8)) saturate(1.4)}100%{filter:none}}
 
 .spGlitchTxt{position:absolute;font-family:ui-monospace,"SF Mono",Menlo,monospace;color:rgba(176,124,255,.78);text-shadow:-2px 0 rgba(110,40,255,.85), 2px 0 rgba(255,60,120,.45);white-space:nowrap;letter-spacing:.08em;user-select:none;animation:spFlick 2.2s steps(2,end) infinite}
-#ebSplash.r2.r2RedMode .spGlitchTxt.redTok{color:rgba(255,56,88,.88);text-shadow:-2px 0 rgba(230,12,48,.92), 2px 0 rgba(128,44,255,.78), 0 0 12px rgba(255,32,68,.55)}
+#ebSplash.r2.r2RedMode .spGlitchTxt.redTok{color:rgba(255,56,88,.88);text-shadow:-2px 0 rgba(230,12,48,.92), 2px 0 rgba(140,8,28,.75), 0 0 12px rgba(255,32,68,.55)}
 #ebSplash.r2.r2RedMode .spGlitchTxt.purTok{color:rgba(182,126,255,.86);text-shadow:-2px 0 rgba(255,40,86,.78), 2px 0 rgba(116,46,255,.92)}
 @keyframes spFlick{0%,100%{opacity:.22;transform:translateX(0)}30%{opacity:.88;transform:translateX(-3px)}34%{opacity:.15;transform:translateX(3px)}70%{opacity:.76;transform:translateX(0)}}
 
@@ -127,7 +127,7 @@
 .spWarnBox.endCrushCard{pointer-events:none;animation:spGhostPopFlat .16s cubic-bezier(.22,1,.36,1) both, spCardJitterVar var(--jdur,.85s) steps(2,end) var(--jdel,0s) infinite}
 @keyframes spCardJitterVar{0%,68%,100%{transform:translate(0,0);opacity:.95}72%{transform:translate(var(--jx1,-3px),var(--jy1,2px));opacity:.76}76%{transform:translate(var(--jx2,3px),var(--jy2,-2px));opacity:.96}}
 
-#ebSplash.r2.r2RedMode .spWarnBox.spMainModal{background:rgba(12,2,6,.93);border-color:rgba(172,22,46,.82)}
+#ebSplash.r2.r2RedMode .spWarnBox.spMainModal{background:rgba(12,2,6,.93);border-color:rgba(172,22,46,.82);box-shadow:0 14px 36px rgba(0,0,0,.92), 0 0 18px -4px rgba(158,14,36,.58)}
 #ebSplash.r2.r2RedMode .spWarnBox.spMainModal .spWinBar{background:rgba(150,14,36,.26);border-bottom-color:rgba(182,24,48,.46)}
 #ebSplash.r2.r2RedMode .spWarnBox.spMainModal .spWinBar .wt{color:#e0405a}
 #ebSplash.r2.r2RedMode .spWarnBox.spMainModal button.pri{background:linear-gradient(135deg, rgba(146,16,38,.56), rgba(54,6,16,.84));border-color:rgba(202,42,68,.72);color:#ffe6ea}
