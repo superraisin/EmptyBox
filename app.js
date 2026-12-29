@@ -1680,6 +1680,8 @@ if($('scOk')) $('scOk').onclick = ()=>{
 function grpToast(txt){
   let el = document.getElementById('grpToast');
   if(!el){ el = document.createElement('div'); el.id = 'grpToast'; document.body.appendChild(el); }
+  const inPhone = !!(document.getElementById('mPhone') && document.getElementById('mPhone').classList.contains('on'));
+  el.classList.toggle('phLight', inPhone);
   el.textContent = txt; el.classList.add('on');
   clearTimeout(el._t); el._t = setTimeout(()=>el.classList.remove('on'), 1800);
 }

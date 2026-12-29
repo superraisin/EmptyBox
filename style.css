@@ -4776,3 +4776,16 @@ html[data-theme="rinso"] #quickHistPop{
 }
 .phEdgeBackInd.ready{background:linear-gradient(135deg,#6eb2f7,#8ec5fc);color:#fff;border-color:#fff}
 .phEdgeBackInd svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+/* Batch 2-3: 修复轻提示边缘毛刺 & 小手机内亮色水蓝奶白胶囊 */
+#grpToast{
+  background-clip:padding-box;
+  box-shadow:0 12px 30px rgba(0,0,0,.42)!important;
+}
+#grpToast.phLight{
+  background:rgba(240,248,255,.94)!important;
+  border:1px solid rgba(138,186,238,.65)!important;
+  color:#1b3656!important;
+  font-weight:600;
+  box-shadow:0 8px 24px rgba(72,126,188,.22)!important;
+  text-shadow:none!important;
+}
