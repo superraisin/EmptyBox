@@ -404,34 +404,34 @@
 .phSheetBtn.pri{background:#4a8ee2;border-color:#4a8ee2;color:#fff}
 .phSheetBtn.danger{background:#e03e52;border-color:#e03e52;color:#fff}
 
-/* 语音通话 (#mCall) & 顶部消息横幅 (#metaBanner) */
-#mCall{position:fixed;inset:0;z-index:125;display:none;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top,0px) + 46px) 22px calc(env(safe-area-inset-bottom,0px) + 34px);background:radial-gradient(circle at 50% 28%, rgba(62,24,96,.92) 0%, rgba(10,6,18,.97) 70%);backdrop-filter:blur(26px)}
+/* 语音通话 (#mCall) & 顶部消息横幅 (#metaBanner) —— 跟随主界面 6 套全局主题变量 */
+#mCall{position:fixed;inset:0;z-index:125;display:none;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top,0px) + 46px) 22px calc(env(safe-area-inset-bottom,0px) + 34px);background:var(--g-card);backdrop-filter:blur(28px) saturate(135%);-webkit-backdrop-filter:blur(28px) saturate(135%)}
 #mCall.on{display:flex}
 .callTop{text-align:center}
 .callAvWrap{position:relative;width:96px;height:96px;margin:0 auto 14px}
-.callAv{width:96px;height:96px;border-radius:26px;overflow:hidden;border:2px solid rgba(185,155,255,.45)}
+.callAv{width:96px;height:96px;border-radius:26px;overflow:hidden;border:2px solid var(--g-bd);box-shadow:0 12px 32px rgba(0,0,0,.38)}
 .callAv img{width:100%;height:100%;object-fit:cover}
 .callName{font-size:22px;color:#fff;letter-spacing:.1em}
-.callStat{font-size:12.5px;color:#c5b4dc;margin-top:6px}
+.callStat{font-size:12.5px;color:var(--txt-accent);margin-top:6px;opacity:.9}
 .callMid{width:min(90vw,360px);flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px;margin:16px 0}
-.callLog{max-height:28vh;overflow-y:auto;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);font-size:13.5px;line-height:1.7;color:#f3ebf9}
+.callLog{max-height:28vh;overflow-y:auto;padding:12px 14px;border-radius:16px;background:var(--btn-bg);border:1px solid var(--btn-bd);font-size:13.5px;line-height:1.7;color:#f3eef9}
 .callLineOther{margin-bottom:9px;color:#f5effb}
-.callLineMe{margin-bottom:8px;color:#bfb0d8;text-align:right;font-size:12.5px}
+.callLineMe{margin-bottom:8px;color:var(--txt-accent);text-align:right;font-size:12.5px;opacity:.88}
 .callVoiceRow,.callInRow{display:flex;gap:8px;width:100%;align-items:center}
-.callMicBtn{flex:1;height:42px;border-radius:999px;border:1px solid rgba(185,155,255,.35);background:linear-gradient(135deg, rgba(139,92,255,.28), rgba(28,16,52,.72));color:#f6f0ff;font-size:13.5px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;font-family:inherit}
+.callMicBtn{flex:1;height:42px;border-radius:999px;border:1px solid var(--btn-pri-bd);background:var(--btn-pri-bg);color:#f6f0ff;font-size:13.5px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;font-family:inherit}
 .callMicBtn svg,.callKbToggle svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8}
-.callKbToggle{width:42px;height:42px;flex:0 0 42px;border-radius:50%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:#e4daf0;display:grid;place-items:center;cursor:pointer}
-.callInRow input{flex:1;height:40px;padding:0 14px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:#fff;font-size:13.5px;outline:none;font-family:inherit}
-.callInRow button{height:40px;padding:0 16px;border-radius:999px;background:var(--acc);border:none;color:#fff;cursor:pointer}
+.callKbToggle{width:42px;height:42px;flex:0 0 42px;border-radius:50%;background:var(--btn-bg);border:1px solid var(--btn-bd);color:#eef4fc;display:grid;place-items:center;cursor:pointer}
+.callInRow input{flex:1;height:40px;padding:0 14px;border-radius:999px;background:var(--btn-bg);border:1px solid var(--btn-bd);color:#fff;font-size:13.5px;outline:none;font-family:inherit}
+.callInRow button{height:40px;padding:0 16px;border-radius:999px;background:var(--btn-pri-bg);border:1px solid var(--btn-pri-bd);color:#fff;cursor:pointer}
 .callActs{display:flex;gap:42px;align-items:center}
 .callBtn{width:64px;height:64px;border-radius:50%;border:none;color:#fff;font-size:13px;cursor:pointer;font-family:inherit}
 .callBtn.hang{background:linear-gradient(135deg,#ff445a,#d62839)}
 .callBtn.ans{background:linear-gradient(135deg,#2dd47a,#18a558)}
 
-#metaBanner{position:fixed;left:50%;top:-170px;opacity:0;visibility:hidden;pointer-events:none;z-index:130;width:min(90vw,360px);display:flex;align-items:center;gap:11px;padding:10px 14px;border-radius:20px;background:rgba(18,14,28,.72);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(24px);transform:translateX(-50%) scale(.96);transition:top .4s ease, opacity .3s ease, transform .36s ease;cursor:pointer}
+#metaBanner{position:fixed;left:50%;top:-170px;opacity:0;visibility:hidden;pointer-events:none;z-index:130;width:min(90vw,360px);display:flex;align-items:center;gap:11px;padding:10px 14px;border-radius:20px;background:var(--g-card);border:1px solid var(--g-bd);box-shadow:0 16px 38px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.22);backdrop-filter:blur(26px) saturate(135%);-webkit-backdrop-filter:blur(26px) saturate(135%);transform:translateX(-50%) scale(.96);transition:top .4s ease, opacity .3s ease, transform .36s ease;cursor:pointer}
 #metaBanner.on{top:calc(env(safe-area-inset-top,0px) + 12px);opacity:1;visibility:visible;pointer-events:auto;transform:translateX(-50%) scale(1)}
-.mbAv{width:38px;height:38px;border-radius:12px;overflow:hidden;flex:0 0 38px}
+.mbAv{width:38px;height:38px;border-radius:12px;overflow:hidden;flex:0 0 38px;border:1px solid var(--g-bd)}
 .mbAv img{width:100%;height:100%;object-fit:cover}
 .mbBody{flex:1;min-width:0}
-#metaBanner b{display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:#e8def8;margin-bottom:2px}
+#metaBanner b{display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:var(--txt-accent);margin-bottom:2px}
 #metaBanner span{display:block;font-size:12.5px;color:#f4eefc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

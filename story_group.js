@@ -1,4 +1,4 @@
-/* ================= 模块 4A：音频、剧情 CG、多人同场与双人拉人模式 (story_group.js) ================= */
+/* ================= 模块 4A：音频、剧情 CG、多人同场与拉人修罗场模式 (story_group.js) ================= */
 (function(){
   /* ---------- 1. BGM、音效与音量控制 ---------- */
   let BGM_VOL = Math.max(0, Math.min(1, parseFloat(localStorage.getItem('eb_bgm_vol') || '0.30')));
@@ -138,6 +138,23 @@
     if(!bgmOn) return;
     const a = $('ui'); if(!a) return;
     try{ a.pause(); a.src = 'audio/ui_send_01.mp3'; a.currentTime = 0; a.volume = 0.12; const p = a.play(); if(p && p.catch) p.catch(()=>{}); }catch(e){}
+  }
+  let _snapAudio = null;
+  function playSnapSfx(){
+    try{
+      const b = bgmEl();
+      if(b && !b.paused && bgmOn){
+        const prevV = b.volume;
+        ebSetAudioVol(b, Math.max(0.04, prevV * 0.25));
+        setTimeout(()=>{ if(b && !b.paused && bgmOn) ebSetAudioVol(b, BGM_VOL); }, 480);
+      }
+      if(!_snapAudio) _snapAudio = new Audio('audio/sfx_snap.mp3');
+      _snapAudio.muted = false;
+      _snapAudio.volume = 0.92;
+      _snapAudio.currentTime = 0;
+      const p = _snapAudio.play();
+      if(p && p.catch) p.catch(()=>{});
+    }catch(e){}
   }
 
   /* BGM 弹窗绑定 */
@@ -396,12 +413,12 @@
     {lab:'C2B'}, {who:'L', zh:'谢谢你。', ja:'ありがとう。', clip:'v_p20', emo:'blush'},
     {lab:'AFTER'}, {who:'nar', zh:'他轻轻为你戴上戒指，然后吻了吻你的手背。'}, {act:'end'}
   ];
-  let propOn = 0, propIdx = 0, propTimer = null, propTyping = 0, propChoosing = 0, propFull = '', propAfter = null;
+  let propOn = 0, propIdx = 0, propTimer = null, propTyping = 0, propChoosing = 0, propFull = '';
   function propIdxOf(lab){ for(let i=0;i<PROP_STEPS.length;i++) if(PROP_STEPS[i].lab===lab) return i; return PROP_STEPS.length; }
   function propReady(d){
     if(d && d.prop && !propOn) d.prop = 0;
     if(!d || d.prop || d.propAuto || d.breakOn || d.hold || d.loveCg || S.cur !== L_INDEX()) return false;
-    return (d.iLoveAll || 0) > 100 && (d.love || 0) >= 100 && (d.mood || 0) >= 100 && (d.anger || 0) <= 0;
+    return (d.iLoveAll || 0) > 100 && (d.love || 0) >= 100 && (d.anger || 0) <= 0;
   }
   function propWanted(raw){ return String(raw||'').replace(/\s+/g,'').replace(/[。．.!！?？~～]+$/,'') === '再向我求一次婚吧'; }
   function propFigSet(emo){
@@ -622,7 +639,7 @@
     if(!d.breakOn && (a >= 100 || d.love <= 0)) enterBreak();
   }
 
-  /* ---------- 4. 三人同场（群像模式，支持竖屏/横屏） ---------- */
+  /* ---------- 4. 「修罗场来喽」（校园随机偶遇 + 选跟谁走 + 先行离开/同行 + 错峰微信联动） ---------- */
   const FIGT = {
     '640x1197':{face:292,topR:0.0000}, '640x1241':{face:277,topR:0.0000},
     '640x1360':{face:353,topR:0.0010}, '640x1375':{face:338,topR:0.0022},
@@ -633,14 +650,19 @@
   const GIMG = { c:$('fig'), a:$('figA'), b:$('figB') };
   const GRP_NC = { c:'#ab8de6', a:'#cc4b4b', b:'#a2c9f4' };
   const GRP_K2 = {'c':'c','l':'c','load':'c','saken':'a','a':'a','左见':'a','rinso':'b','b':'b','林创':'b'};
-  const GRP_GREET = [
-    {r:'assistant', k:'a', c:'（把吉他往肩后一甩，先看见你）哟，三个人凑一块儿？这算什么阵仗。'},
-    {r:'assistant', k:'c', c:'（视线从左见身上移开，落到你这里，语气一下就软了）你叫的。我就来了。'},
-    {r:'assistant', k:'b', c:'（站在稍后一点，看了看他们两个）……我本来以为，会只有我。'}
+  const CAMPUS_SCENES = [
+    { key:'sch_corridor', name:'学校走廊' },
+    { key:'sch_roof',     name:'学校天台' },
+    { key:'sch_road',     name:'林荫道' },
+    { key:'sch_gate',     name:'校门口' },
+    { key:'sch_music',    name:'音乐教室' },
+    { key:'sch_artroom',  name:'画室' }
   ];
+  const CHAR_DEFAULT_SCENE = { c:'lib_1', a:'bg_street', b:'sch_artroom' };
 
   let grpOn = false, grpBusy = false, grpAtmos = 'normal', grpSoloTalk = '', grpInteract = false, grpAutoT = null, grpCur = null, grpPending = null, grpKicking = false;
-  let grpQ = [], grpQI = 0, grpTypeT = null, grpHoldT = null, grpWaitRes = null, grpPaused = false, grpTypingFull = null;
+  let grpQ = [], grpQI = 0, grpTypeT = null, grpHoldT = null, grpWaitRes = null, grpTypingFull = null;
+  let grpCurScene = 'sch_corridor', grpLastScene = '';
   if(!S.grp || typeof S.grp !== 'object') S.grp = {};
   if(!Array.isArray(S.grp.msgs)) S.grp.msgs = [];
 
@@ -649,9 +671,128 @@
   function grpHint(on){ const n = $('grpNext'); if(n) n.classList.toggle('on', !!on); }
   function grpClearLine(){ if($('grpWho')) $('grpWho').innerHTML = ''; if($('grpTx')) $('grpTx').innerHTML = ''; grpHint(false); }
   function grpFlush(){ grpQ = []; grpQI = 0; clearInterval(grpTypeT); grpTypeT = null; clearTimeout(grpHoldT); grpHoldT = null; }
+  function playFigEnter(el, delayMs, durMs){
+    if(!el) return;
+    const dur = durMs || 560;
+    const run = ()=>{
+      el.style.setProperty('--enter-dur', (dur/1000).toFixed(2) + 's');
+      el.classList.remove('ebFigEnter');
+      void el.offsetWidth;
+      el.classList.add('ebFigEnter');
+      clearTimeout(el._enterT);
+      el._enterT = setTimeout(()=>{ el.classList.remove('ebFigEnter'); el.style.removeProperty('--enter-dur'); }, dur + 90);
+    };
+    if(delayMs > 0) setTimeout(run, delayMs);
+    else run();
+  }
+  function grpSceneName(){ return SCENE_NAMES[grpCurScene] || '学校走廊'; }
 
-  function grpLayout(){
-    if(!grpOn) return;
+  function setTopExitBtn(label, handler){
+    const btn = $('duoExitBtn'); if(!btn) return;
+    const svg = btn.querySelector('svg');
+    btn.innerHTML = (svg ? svg.outerHTML : '') + label;
+    btn.onclick = handler;
+  }
+
+  function applyGrpSceneBg(scKey){
+    grpCurScene = scKey || 'sch_corridor';
+    const src = SRC[grpCurScene] || '', bi = $('bgimg'), sh = $('bgshade');
+    if(src && bi){ bi.style.backgroundImage = 'url("'+src+'")'; bi.classList.add('on'); if(sh) sh.classList.add('on'); if($('glow')) $('glow').style.opacity = '.22'; }
+    const tx = $('locPillTx');
+    if(tx) tx.textContent = grpSceneName() + ' · 修罗场来喽';
+  }
+
+  function pickCampusScene(){
+    const pool = CAMPUS_SCENES.filter(s => s.key !== grpLastScene);
+    const pick = pool[Math.floor(Math.random() * pool.length)] || CAMPUS_SCENES[0];
+    grpLastScene = pick.key;
+    return pick;
+  }
+
+  function matchSceneByReason(reason, chKey){
+    const r = String(reason || '');
+    if(/咖啡|奶茶|甜品|下午茶/.test(r)) return 'mall_cafe';
+    if(/图书馆|看书|自习|写作业|学习/.test(r)) return 'lib_1';
+    if(/逛街|商场|买东西|购物/.test(r)) return 'mall_2';
+    if(/吃饭|餐厅|晚饭|午饭|宵夜|饿/.test(r)) return 'rest_2';
+    if(/游戏|电玩|游乐场/.test(r)) return 'arcade';
+    if(/雪山|滑雪/.test(r)) return 'snow_mtn';
+    if(/酒吧|喝酒|演出|乐队/.test(r)) return 'bg_bar_room';
+    if(/画画|画室|美术/.test(r)) return 'sch_artroom';
+    if(/钢琴|音乐/.test(r)) return 'sch_music_piano';
+    if(/樱花|散步|走走/.test(r)) return 'sak_1';
+    if(/天台|吹风/.test(r)) return 'sch_roof';
+    if(/快递|驿站/.test(r)) return 'cainiao';
+    return CHAR_DEFAULT_SCENE[chKey] || 'sch_road';
+  }
+
+  /* 错峰发送微信消息（被拒绝或被留下的角色不会同时轰炸，错开 3.5s ~ 11s） */
+  function sendStaggeredWx(charKeys, scenarioDesc, fallbackMap){
+    const list = (charKeys || []).filter(k => k && !(S.phone && S.phone.deleted && S.phone.deleted[k]) && !(S.phone && S.phone.blocked && S.phone.blocked[k]));
+    if(!list.length) return;
+    let delay = 3400 + Math.floor(Math.random() * 1800);
+    list.forEach((k, idx)=>{
+      const waitMs = idx === 0 ? delay : (delay += 5200 + Math.floor(Math.random() * 3200));
+      setTimeout(async ()=>{
+        const ci = grpIdx(k), d = S.data[ci]; if(!d) return;
+        let txt = (fallbackMap && fallbackMap[k]) || '……刚才就这么走了？回我一下消息。';
+        const api = (typeof getPhoneApi === 'function') ? getPhoneApi() : { enabled: !!(CFG.base && CFG.key), base: ebApiEndpoint(CFG.base), key: CFG.key, model: CFG.model };
+        if(api.enabled && CFG.autoApiMode !== 'off'){
+          try{
+            const res = await fetch(api.base, {
+              method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+api.key},
+              body: JSON.stringify({
+                model: api.model, temperature: 0.88, max_tokens: 180,
+                messages: [
+                  {role:'system', content: CHARS[ci].persona + '\n【情境】' + scenarioDesc + '\n请发一条简短的微信消息给她（32字以内，贴合人设，不要加动作括号）。'},
+                  {role:'user', content:'（给她发一条微信消息）'}
+                ]
+              })
+            });
+            const out = (await res.json())?.choices?.[0]?.message?.content?.trim();
+            if(out) txt = stripMeta(out).replace(/[“”"]/g, '').slice(0, 72);
+          }catch(e){}
+        }
+        const mid = (typeof makeMsgId === 'function') ? makeMsgId() : ('m_' + Date.now() + '_' + k);
+        const tm = (typeof bjTimeHM === 'function') ? bjTimeHM() : '';
+        d.msgs.push({ r:'assistant', c:txt, wx:1, mid, tm, t:Date.now() });
+        if(S.phone && S.phone.unread && !(S.phone.mute && S.phone.mute[k])){
+          S.phone.unread[k] = (S.phone.unread[k] || 0) + 1;
+        }
+        save();
+        if(typeof syncPhoneBadges === 'function') syncPhoneBadges();
+        if($('mPhone') && $('mPhone').classList.contains('on')){
+          if(typeof paintPhone === 'function') paintPhone();
+        }else if(typeof showMetaBanner === 'function'){
+          if(!(S.phone && S.phone.mute && S.phone.mute[k])) showMetaBanner(txt, k);
+        }
+      }, waitMs);
+    });
+  }
+
+  /* 多套校园偶遇开场预设（无语无奈 + 各自想带你走） */
+  function campusOpenPreset(scName){
+    const SETS = [
+      [
+        {k:'a', emo:'cold', t:'（左见停住脚步，看见另外俩人直接无语地啧了一声，顺手朝你伸手）……怎么在'+scName+'都能撞见他俩？走，跟本主唱去吹风，别在这儿挤着了。'},
+        {k:'b', emo:'worry', t:'（林创无奈地轻叹了口气，却还是温和地看向你）……本来想在'+scName+'等你一起去画室的。人这么多你会不会累？要不……先跟我走吧。'},
+        {k:'c', emo:'flat', t:'（Load 紫瞳凉凉扫过他俩，语气平静得发冷，朝你伸出手）……真是走到哪都能撞见多余的噪音。亲爱的，别理他们，跟我回图书馆。'}
+      ],
+      [
+        {k:'c', emo:'closed', t:'（Load 看着前后脚凑过来的两个人，眉梢微不可察地蹙了一下）……明明是我先在'+scName+'等到你的。亲爱的，这里太吵了，我们换个安静的地方，好吗？'},
+        {k:'a', emo:'grin', t:'（左见直接翻了个白眼，顺手拉住你的手腕晃了晃）喂喂，班长大人少往自己脸上贴金啊！别听他念经了，跟我溜出去喝咖啡呗？'},
+        {k:'b', emo:'smile', t:'（林创站在半步之外，轻轻弯起眼睛，声音很软）……你们两个每次一见面就要吵起来。……如果你觉得烦，我可以带你去安静一点的地方。'}
+      ],
+      [
+        {k:'b', emo:'think', t:'（林创停下脚步，看着同样出现在'+scName+'的另外两人，轻轻叹气）……还以为今天只有我来接你。……既然撞上了，你想先去哪里？我陪你。'},
+        {k:'a', emo:'cold', t:'（左见把吉他往肩后一甩，满脸无语）行吧，学校就这么点大，走哪儿都能凑齐。别站着发呆了，跟我走，我带你去好玩的地方。'},
+        {k:'c', emo:'flat', t:'（Load 走近半步把你往自己这边带了带，紫瞳安静落在你脸上）……他们只会耽误你的时间，亲爱的。跟我走，好不好？'}
+      ]
+    ];
+    return SETS[Math.floor(Math.random() * SETS.length)];
+  }
+
+  function layoutThreeSprites(){
     const W = window.innerWidth, H = window.innerHeight, baseTop = Math.round(H*0.175);
     let figH = 0;
     ['c','a','b'].forEach(k=>{
@@ -671,6 +812,7 @@
       else { cl.style.height=''; cl.style.top=''; }
     }
   }
+  function grpLayout(){ if(grpOn) layoutThreeSprites(); }
 
   function grpSpot(k){
     const userS = (typeof figScaleFactor === 'function') ? figScaleFactor() : 1;
@@ -702,7 +844,8 @@
     if(src && im.getAttribute('src') !== src) im.src = src;
     im.classList.add('on');
     if(k === 'c') applyCloth(ci);
-    grpLayout();
+    if(grpOn) grpLayout();
+    else if(duoOn && duoMembers.length >= 3) duoLayout();
   }
 
   function grpCleanMeta(t){
@@ -785,7 +928,7 @@
     const up = CFG.userPersona ? ('\n【她的人设档案】' + CFG.userPersona + '\n') : '';
     const soloRec = ['c','a','b'].map(k=>{
       const ci = grpIdx(k), ms = (ci>=0 && S.data[ci] && S.data[ci].msgs) || [];
-      const rec = ms.filter(m=>!m.g).slice(-4);
+      const rec = ms.filter(m=>!m.g && !m.wx).slice(-4);
       return rec.length ? ('【'+CHARS[ci].name+'单独跟她聊过】'+rec.map(m=>(m.r==='user'?'她：':'他：')+String(m.c||'').slice(0,55)).join(' / ')) : '';
     }).filter(Boolean).join('\n');
     const outfits = ['c','a','b'].map(k=>{
@@ -794,16 +937,16 @@
       const op = ch.outfits.find(x=>x[0]===co);
       return ch.name + '穿「' + (op?op[1]:co) + '」' + (d.justChangedOutfit?'(刚换上)':'');
     }).join('；');
-    return '你们三个站在同一个地方。'+her+gn+'也在'+up+'\n'
+    return '你们三个在学校的「'+grpSceneName()+'」撞见了。'+her+gn+'也在'+up+'\n'
       +'【谁是谁（绝不串味）】\n'
       +'- c = L(Load)：灰发紫瞳学生会长、世界管理员，完美温柔但缺乏同理/偏执/双标，只在意'+her+'一人。\n'
       +'- a = 左见(Saken)：红发乐队主唱，186cm，表面张扬主动、内里敏感焦虑细心，爱滑雪咖啡钢琴、讨厌蓝莓甜腻。\n'
       +'- b = 林创(Rinso)：白衬衫画室少年，177cm，温和慢语多省略号、暗藏白月光小心机，爱蛋糕马卡龙、讨厌剁肉声雷声辣椒。\n'
-      +'【修罗场与互动】L与左见明着争宠互怼；林创趁机低声把话头拨给'+her+'。三人都深爱'+her+'，绝不对她甩脸色。\n'
+      +'【修罗场与互动】三人在校园撞见都很无语无奈、都想单独带'+her+'走；L与左见明着争宠互怼，林创趁机低声把话头拨给'+her+'。\n'
       +'【格式·严格】一行一个人，行首只允许 [c] / [a] / [b]，每句不超过45字，行尾可加 [emo:表情] [love:±数] [anger:±数] [mood:数]。\n'
       +'c:'+CHARS[0].emos.join('/')+' | a:'+CHARS[1].emos.join('/')+' | b:'+CHARS[2].emos.join('/')+'\n'
       +soloRec+'\n'+timePromptOf(S.grp._prevAt != null ? S.grp._prevAt : S.grp.lastAt)+'\n'
-      +'【当前场景与穿着】场景：'+((S.data[S.cur]&&S.data[S.cur].scene&&SCENE_NAMES[S.data[S.cur].scene])||'未指定')+'；'+outfits+'\n'
+      +'【当前场景与穿着】校园场景「'+grpSceneName()+'」；'+outfits+'\n'
       +(typeof grpMemoryPrompt === 'function' ? grpMemoryPrompt() : '')
       +(typeof getCalLightPrompt === 'function' ? getCalLightPrompt() : '')
       +(grpAtmos==='shura' ? '\n【氛围·修罗场拉满】三人争宠吃醋情绪全面升级！\n' : (grpAtmos==='pamper' ? '\n【氛围·轮流哄你】三人休战专心温柔哄她。\n' : ''))
@@ -829,23 +972,41 @@
     return out;
   }
 
+  async function grpAskEvent(eventPrompt, fallbackList){
+    if(!CFG.base || !CFG.key || CFG.autoApiMode === 'off') return fallbackList;
+    if($('grpWho')) $('grpWho').innerHTML = '';
+    if($('grpTx')) $('grpTx').innerHTML = '<span style="color:#8f8296;font-size:13px">……</span>';
+    try{
+      const rawOut = await grpAsk('（系统事件：' + eventPrompt + ' 请三个人按 [a]/[b]/[c] 每人说 1 句反应，绝不 OOC。）');
+      const parsed = parseGrp(rawOut);
+      const seen = {}, uniq = parsed.filter(it => seen[it.k] ? false : (seen[it.k] = 1, true));
+      if(uniq.length >= 2) return uniq;
+    }catch(e){}
+    return fallbackList;
+  }
+
   function grpCheckKick(){
     if(!grpOn || grpKicking) return false;
-    const d = S.data[grpIdx('c')]; if(!d) return false;
-    if((d.love|0)<=0 || (d.mood|0)<=0 || (d.anger|0)>=100){
+    const li = L_INDEX(), d = S.data[li]; if(!d) return false;
+    if((d.love|0)<=0 || (d.anger|0)>=100){
       grpKicking = true;
+      playSnapSfx();
       ['a','b'].forEach(k=>{ const im = GIMG[k]; if(im){ im.style.transition='opacity .65s'; im.style.opacity='0'; im.classList.remove('on'); } });
       const line = '（他抬手在空气里轻轻一划——左边那个、右边那个，一起没有了。房间只剩他站在原地看着你）……我说过，我这儿不留别人。现在，只有我们两个了。';
       S.grp.msgs.push({r:'assistant', k:'c', c:line});
       d.anger = 0; if((d.mood|0)<=0) d.mood = 55; if((d.love|0)<=0) d.love = 1;
       updHud(); grpRender(); grpFlush(); grpShowLine('c', line); save();
-      setTimeout(()=>{ grpKicking = false; if(grpOn) grpExit(); }, 2100);
+      setTimeout(()=>{
+        grpKicking = false;
+        if(grpOn) grpExit({ targetIdx: li });
+      }, 2100);
       return true;
     }
     return false;
   }
 
-  async function grpPlay(list){
+  async function grpPlay(list, opts){
+    const autoEnd = !!(opts && opts.autoEnd);
     grpQ = (list || []).slice(); grpQI = 0;
     while(grpQI < grpQ.length && grpOn){
       const it = grpQ[grpQI], ci = grpIdx(it.k), ch = CHARS[ci] || CHARS[0];
@@ -872,7 +1033,11 @@
         }, 28);
       });
       if(!grpOn) break;
-      await new Promise(res=>{ grpWaitRes = res; grpHint(true); });
+      if(autoEnd && grpQI === grpQ.length - 1){
+        await new Promise(res=>setTimeout(res, 480));
+      }else{
+        await new Promise(res=>{ grpWaitRes = res; grpHint(true); });
+      }
       grpQI++;
     }
     grpQ = []; grpQI = 0; grpHint(false);
@@ -889,7 +1054,10 @@
     if(grpBusy) return;
     grpBusy = true;
     try{
-      if(!CFG.base || !CFG.key){ S.grp.msgs.push({r:'assistant', k:'a', c:'（还没填 API Key，三个人只能干站着。）'}); grpRender(); grpBusy = false; save(); return; }
+      if(!CFG.base || !CFG.key){
+        const msg = '（还没填 API Key，三个人只能在'+grpSceneName()+'干站着看你。）';
+        S.grp.msgs.push({r:'assistant', k:'a', c:msg}); grpRender(); grpShowLine('a', msg); grpBusy = false; save(); return;
+      }
       let rawOut = await grpAsk(playerText, imgDataUrl);
       rawOut = String(rawOut||'').replace(/\[memo_grp:\s*([^\]]+)\]/gi, (_, txt)=>{ if(typeof addGrpDailyMemo==='function') addGrpDailyMemo(txt); return ''; });
       let list = parseGrp(rawOut);
@@ -898,9 +1066,10 @@
       if(grpSoloTalk){ const only = list.filter(it=>it.k === grpSoloTalk); if(only.length) list = only; }
       await grpPlay(list);
     }catch(e){
-      S.grp.msgs.push({r:'assistant', k:'b', c:'（……刚才那一下断掉了，没接上。）'});
+      const errMsg = '（……刚才那一下断掉了，没接上。）';
+      S.grp.msgs.push({r:'assistant', k:'b', c:errMsg});
       grpToast('接口：' + String(e && e.message || e).slice(0,60));
-      grpRender();
+      grpRender(); grpShowLine('b', errMsg);
     }
     grpBusy = false; save();
     if(grpPending){ const p = grpPending; grpPending = null; setTimeout(()=>grpRound(p), 260); }
@@ -914,24 +1083,258 @@
     if(grpInteract && grpOn) grpAutoT = setTimeout(grpAutoRun, 350);
   }
 
+  /* 退出「修罗场来喽」并切换到单人承接 / 或回到独处房间 */
+  async function leaveGrpToSolo(targetKey, sceneKey, reasonTxt, rejectedKeys){
+    const ci = grpIdx(targetKey), ch = CHARS[ci];
+    const scName = SCENE_NAMES[sceneKey] || grpSceneName();
+    const memoStr = reasonTxt
+      ? ('在学校「'+grpSceneName()+'」撞见三人，我说要去「'+reasonTxt+'」，最后和'+(ch.disp||ch.name)+'一起去了'+scName)
+      : ('在学校「'+grpSceneName()+'」撞见三人，最后选择和'+(ch.disp||ch.name)+'一起离开');
+    if(typeof addGrpDailyMemo === 'function') addGrpDailyMemo(memoStr);
+    if(typeof addDailyMemo === 'function') [0,1,2].forEach(i => addDailyMemo(i, memoStr));
+    save();
+
+    grpExit({ targetIdx: ci, sceneKey, skipRender: true });
+    const fbMap = {
+      c: {ci, emo:'blush_smile', text:'（门一关上，他眼底那点冷意立刻散开，唇角轻轻弯起）……总算把那两个多余的甩掉了。亲爱的，'+(reasonTxt ? ('陪你去'+reasonTxt+'，') : '')+'还是只剩我们两个比较舒服。'},
+      a: {ci, emo:'grin', text:'（他拉着你走出几步才长舒一口气，得意地挑眉）哈，算你有眼光！跟本主唱走不比听他俩念经痛快多了？'+(reasonTxt ? ('走吧，去'+reasonTxt+'！') : '')},
+      b: {ci, emo:'smile', text:'（他轻轻牵住你的手腕，眉眼弯得很温柔）……刚才人太多了，还好你愿意跟我一起出来。'+(reasonTxt ? ('想去'+reasonTxt+'的话，我陪你慢慢走。') : '')}
+    };
+    const fb = [fbMap[targetKey] || fbMap.c];
+    const followDesc = '刚才在学校「'+grpSceneName()+'」三人修罗场，她选择跟你一起离开来到了「'+scName+'」'+(reasonTxt ? ('（她说想去：'+reasonTxt+'）') : '')+'。请承接刚才把她从修罗场带走的氛围，对她说 1~2 句。';
+    const lines = await duoAskEvent(followDesc, [ci], fb, [ci]);
+    const fl = lines[0] || fb[0];
+    if(fl){
+      S.data[ci].msgs.push({r:'assistant', c:'[emo:'+(fl.emo||ch.base)+']'+fl.text});
+      save();
+      showFig(fl.emo || ch.base, false);
+      if(typeof skipTyping === 'function') skipTyping();
+      typeOut(quoteLine(fl.text), ()=>{ if(ttsOn) ttsSpeak(fl.text, ch, null); });
+    }else render();
+    grpToast('和 ' + (ch.disp||ch.name) + ' 一起去了「' + scName + '」');
+
+    // 被拒绝的角色错峰发微信
+    if(rejectedKeys && rejectedKeys.length){
+      const rejFb = {
+        c: '亲爱的，你跟着'+(ch.disp||ch.name)+'走了？……没关系，我记得路，别聊太久。',
+        a: '喂，说走就跟'+(ch.disp||ch.name)+'跑了啊？行，待会儿回来记得理我。',
+        b: '……看到你和'+(ch.disp||ch.name)+'一起走了。没关系的，玩得开心，记得给我发消息。'
+      };
+      sendStaggeredWx(rejectedKeys, '刚才在学校「'+grpSceneName()+'」三人修罗场，她没有选你，而是跟着'+(ch.disp||ch.name)+'走了'+(reasonTxt?('（去'+reasonTxt+'）'):'')+'。', rejFb);
+    }
+  }
+
+  function leaveGrpToHome(reasonTxt, rejectedKeys){
+    const memoStr = reasonTxt
+      ? ('在学校「'+grpSceneName()+'」修罗场，我说「'+reasonTxt+'」后独自离开了')
+      : ('在学校「'+grpSceneName()+'」修罗场，我没说理由直接溜回家了');
+    if(typeof addGrpDailyMemo === 'function') addGrpDailyMemo(memoStr);
+    if(typeof addDailyMemo === 'function') [0,1,2].forEach(i => addDailyMemo(i, memoStr));
+    save();
+    grpExit({ toHome: true });
+    grpToast('已回到自己的房间');
+    if(rejectedKeys && rejectedKeys.length){
+      const rejFb = {
+        c: reasonTxt ? ('拒绝我同行，自己去'+reasonTxt+'了？……亲爱的，到家记得回我。') : '一句不吭就溜走了？亲爱的，门关上了我也能给你发消息。',
+        a: reasonTxt ? ('喂，不带本主唱一起去'+reasonTxt+'是吧？行，回去记得回消息！') : '喂！怎么突然就跑了？刚才在学校话还没说完呢！',
+        b: reasonTxt ? ('……好吧，既然你想自己去'+reasonTxt+'，那注意安全，到家告诉我一声。') : '……你刚才走得好快，是不是我们吵到你了？回到家记得休息。'
+      };
+      sendStaggeredWx(rejectedKeys, reasonTxt ? ('刚才在学校「'+grpSceneName()+'」，她说要「'+reasonTxt+'」，你提出想同行但被她拒绝了。') : ('刚才在学校「'+grpSceneName()+'」三人修罗场，她什么都没说直接溜回家了。'), rejFb);
+    }
+  }
+
+  /* 开场播完后的「跟谁走 / 留下来」弹窗 */
+  function openGrpWalkModal(){
+    if(!grpOn) return;
+    const old = document.querySelector('.ebPopMask'); if(old) old.remove();
+    const mask = document.createElement('div');
+    mask.className = 'ebPopMask';
+    mask.innerHTML = '<div class="ebPopCard">'
+      + '<div class="ebPopTitle">修罗场来喽 · 怎么选？</div>'
+      + '<div class="ebPopMsg">三个人在「'+escHtml(grpSceneName())+'」都想带你走，你要跟谁离开，还是留下来继续聊？</div>'
+      + '<div class="duoLeaveGrid">'
+      + '<button type="button" class="duoLeaveCard" data-go="c"><b>跟 Load 走</b><small>去图书馆</small></button>'
+      + '<button type="button" class="duoLeaveCard" data-go="a"><b>跟左见走</b><small>去老街</small></button>'
+      + '<button type="button" class="duoLeaveCard" data-go="b"><b>跟林创走</b><small>去画室</small></button>'
+      + '</div>'
+      + '<div class="ebPopBtns"><button type="button" class="ebPopBtn pri" data-stay="1">都不走，就待在这儿</button></div>'
+      + '</div>';
+    document.body.appendChild(mask);
+    mask.querySelectorAll('[data-go]').forEach(btn=>{
+      btn.onclick = ()=>{
+        const k = btn.dataset.go;
+        mask.remove();
+        const others = ['c','a','b'].filter(x => x !== k);
+        leaveGrpToSolo(k, CHAR_DEFAULT_SCENE[k], '', others);
+      };
+    });
+    mask.querySelector('[data-stay]').onclick = async ()=>{
+      mask.remove();
+      const stayFb = [
+        {k:'a', emo:'laugh', t:'（左见耸耸肩乐了）行啊，你哪儿也不去，那本主唱就陪你在这儿待着呗。'},
+        {k:'b', emo:'smile', t:'（林创轻轻弯起眼睛）……只要你也在这里，待在'+grpSceneName()+'也很好。'},
+        {k:'c', emo:'closed', t:'（Load 紫瞳柔和了一分）既然是你的决定，亲爱的，我留下陪你。'}
+      ];
+      grpBusy = true;
+      const lines = await grpAskEvent('她决定谁也不跟，就留在「'+grpSceneName()+'」继续和你们三个待在一起。', stayFb);
+      await grpPlay(lines);
+      grpBusy = false; save();
+    };
+  }
+
+  /* 填写理由离开后的「有人想同行」弹窗 */
+  function openGrpCompanionModal(reasonTxt){
+    if(!grpOn) return;
+    const old = document.querySelector('.ebPopMask'); if(old) old.remove();
+    const mask = document.createElement('div');
+    mask.className = 'ebPopMask';
+    mask.innerHTML = '<div class="ebPopCard">'
+      + '<div class="ebPopTitle">有人想和你同行</div>'
+      + '<div class="ebPopMsg">听说你要「'+escHtml(reasonTxt)+'」，三个人都表示顺路想陪你一起去：</div>'
+      + '<div class="duoLeaveGrid">'
+      + '<button type="button" class="duoLeaveCard" data-go="c"><b>和 Load 去</b><small>我陪你</small></button>'
+      + '<button type="button" class="duoLeaveCard" data-go="a"><b>和左见去</b><small>正好顺路</small></button>'
+      + '<button type="button" class="duoLeaveCard" data-go="b"><b>和林创去</b><small>我也想去</small></button>'
+      + '</div>'
+      + '<div class="ebPopBtns"><button type="button" class="ebPopBtn" data-no="1">不用了，我自己去</button></div>'
+      + '</div>';
+    document.body.appendChild(mask);
+    mask.querySelectorAll('[data-go]').forEach(btn=>{
+      btn.onclick = ()=>{
+        const k = btn.dataset.go;
+        mask.remove();
+        const others = ['c','a','b'].filter(x => x !== k);
+        leaveGrpToSolo(k, matchSceneByReason(reasonTxt, k), reasonTxt, others);
+      };
+    });
+    mask.querySelector('[data-no]').onclick = ()=>{
+      mask.remove();
+      // 随机 1~2 位被拒绝的角色错峰发微信
+      const pool = ['c','a','b'].sort(()=>Math.random()-0.5).slice(0, 2);
+      leaveGrpToHome(reasonTxt, pool);
+    };
+  }
+
+  /* 右上角「先行离开」弹窗 */
+  function openGrpLeaveModal(){
+    if(!grpOn) return;
+    const old = document.querySelector('.ebPopMask'); if(old) old.remove();
+    const mask = document.createElement('div');
+    mask.className = 'ebPopMask';
+    mask.innerHTML = '<div class="ebPopCard">'
+      + '<div class="ebPopTitle">先行离开</div>'
+      + '<div class="ebPopMsg">填了理由可能会有人想和你同行；如果想直接退出，点「直接退出」即可（不记入记忆）：</div>'
+      + '<div class="ebPopFld"><label>离开理由（选填）</label><input id="grpLeaveInp" type="text" placeholder="例如：去喝咖啡、去图书馆、逛街（留空直接溜走）"></div>'
+      + '<div class="ebPopBtns">'
+      + '<button type="button" class="ebPopBtn" data-c="1">取消</button>'
+      + '<button type="button" class="ebPopBtn" data-direct="1">直接退出</button>'
+      + '<button type="button" class="ebPopBtn pri" data-ok="1">离开</button>'
+      + '</div></div>';
+    document.body.appendChild(mask);
+    const close = ()=>mask.remove();
+    mask.onclick = e=>{ if(e.target === mask) close(); };
+    mask.querySelector('[data-c]').onclick = close;
+    mask.querySelector('[data-direct]').onclick = ()=>{
+      close();
+      grpBusy = false;
+      if(typeof grpWaitRes === 'function'){ const r = grpWaitRes; grpWaitRes = null; r(); }
+      grpExit();
+      grpToast('已直接退出修罗场（未记入记忆）');
+    };
+
+    const doLeave = async (isHomeBtn)=>{
+      const rawReason = ($('grpLeaveInp') && $('grpLeaveInp').value.trim()) || '';
+      close();
+      if(grpBusy){
+        grpBusy = false;
+        if(typeof grpWaitRes === 'function'){ const r = grpWaitRes; grpWaitRes = null; r(); }
+      }
+      grpAutoStop(); grpBusy = true;
+      const isGoingHome = isHomeBtn || /回家|睡觉|回房间|困了|休息/.test(rawReason);
+      const userLine = isGoingHome
+        ? (rawReason ? ('（表示「'+rawReason+'」，准备先回家了）') : '（表示想先回家休息了）')
+        : (rawReason ? ('（表示要「'+rawReason+'」，准备先行离开）') : '（什么也没说，转身准备悄悄溜走）');
+      S.grp.msgs.push({r:'user', c:userLine}); grpRender(); save();
+
+      let fb = [], evPrompt = '';
+      if(isGoingHome){
+        evPrompt = '她说'+(rawReason?('要「'+rawReason+'」'):'想先回家休息')+'，准备离开三人修罗场回家。';
+        fb = [
+          {k:'a', emo:'soft', t:'（左见挠了挠头）回家休息啊？行吧，那路上小心点，到家给我发个消息。'},
+          {k:'b', emo:'smile', t:'（林创轻轻点头）……早点回去休息也好。晚安，别太累了。'},
+          {k:'c', emo:'closed', t:'（Load 紫瞳安静看着你）……好，回去好好休息，亲爱的。我会在手机上等你。'}
+        ];
+      }else if(rawReason){
+        evPrompt = '她说要去「'+rawReason+'」，准备离开你们三个。三个人都有点想跟着一起去。';
+        fb = [
+          {k:'a', emo:'grin', t:'（左见眼睛一亮）去'+rawReason+'？正好本主唱也没事干，带上我呗！'},
+          {k:'b', emo:'blush', t:'（林创轻声开口）……去'+rawReason+'的话，我也正好顺路，可以一起吗？'},
+          {k:'c', emo:'smile', t:'（Load 微微弯唇）亲爱的要去'+rawReason+'，怎么能让你一个人去？我陪你。'}
+        ];
+      }else{
+        evPrompt = '她什么理由都没说，突然转身就想从三人修罗场悄悄溜走！';
+        fb = [
+          {k:'a', emo:'cold', t:'（左见愣了一秒直接喊出来）喂喂！怎么一句话不说就溜了啊？！'},
+          {k:'b', emo:'worry', t:'（林创望着你的背影轻声呢喃）……怎么突然走了，是我们太吵了吗……'},
+          {k:'c', emo:'flat', t:'（Load 紫瞳微微沉下，唇角却勾着）……想就这么跑掉？亲爱的，你躲不掉的。'}
+        ];
+      }
+
+      const lines = await grpAskEvent(evPrompt, fb);
+      await grpPlay(lines, { autoEnd: true });
+      grpBusy = false; save();
+      if(!grpOn) return;
+
+      if(isGoingHome){
+        leaveGrpToHome(rawReason || '回家休息', []);
+      }else if(rawReason){
+        openGrpCompanionModal(rawReason);
+      }else{
+        const pool = ['c','a','b'].sort(()=>Math.random()-0.5).slice(0, 2);
+        leaveGrpToHome('', pool);
+      }
+    };
+    
+    mask.querySelector('[data-ok]').onclick = ()=>doLeave(false);
+  }
+
   async function grpEnter(){
     if(grpOn) return;
-    if(duoOn) exitDuoMode();
+    if(duoOn) forceResetDuo();
+    document.body.classList.remove('soloHome');
     grpOn = true; document.body.classList.add('grp');
     if($('figwrap')) $('figwrap').classList.add('grp');
+    setTopExitBtn('先行离开', openGrpLeaveModal);
+
+    const sc = pickCampusScene();
+    applyGrpSceneBg(sc.key);
+
     ['a','b'].forEach(k=>{ const im = GIMG[k]; if(im){ im.style.opacity=''; im.style.filter=''; im.style.transition=''; } });
     ['c','a','b'].forEach(k=>{ const ci = grpIdx(k); grpPaint(k, (S.data[ci] && S.data[ci].lastEmo) || 'normal'); });
     grpLayout(); setTimeout(grpLayout, 260);
+    playFigEnter(GIMG.a, 0, 580);
+    playFigEnter(GIMG.c, 180, 740);
+    if($('figCloth') && $('figCloth').classList.contains('on')) playFigEnter($('figCloth'), 180, 740);
+    playFigEnter(GIMG.b, 360, 880);
     grpAutoStop(); grpFlush(); grpClearLine();
-    if(!S.grp.msgs.length) S.grp.msgs = GRP_GREET.slice();
-    grpRender();
-    const last = S.grp.msgs.slice().reverse().find(m=>m.r!=='user');
-    if(last) grpShowLine(last.k, last.c);
-    updHud(); save();
+    updHud();
+
+    // 方案 2：保留历史记录与长期记忆，每次新进场插入校园偶遇分隔条，再播开场反应 + 弹选人弹窗
+    if(S.grp.msgs.length) S.grp.msgs.push({r:'user', c:'— 在「'+sc.name+'」再次撞见了他们三个 —'});
+    grpRender(); save();
+
+    grpBusy = true;
+    const openFb = campusOpenPreset(sc.name);
+    const openPrompt = '你们三个在学校的「'+sc.name+'」意外撞见了她和彼此！三个人第一反应都有点无语无奈，而且都想把她单独带走。';
+    const lines = await grpAskEvent(openPrompt, openFb);
+    await grpPlay(lines, { autoEnd: true });
+    grpBusy = false; save();
+    if(grpOn) openGrpWalkModal();
   }
 
-  function grpExit(){
+  function grpExit(opts){
     if(!grpOn) return;
+    const o = opts || {};
     grpOn = false; document.body.classList.remove('grp');
     if($('figwrap')) $('figwrap').classList.remove('grp');
     grpAutoStop(); grpFlush(); grpClearLine(); grpSpotOff();
@@ -941,7 +1344,17 @@
     if(GIMG.a) GIMG.a.removeAttribute('src');
     if(GIMG.b) GIMG.b.removeAttribute('src');
     if(GIMG.c) GIMG.c.classList.remove('on');
-    render(); updHud();
+    if(o.toHome){
+      S.data[S.cur].scene = 'p_room_night';
+      document.body.classList.add('soloHome');
+      applyTheme(); applyBg(); updHud();
+      if(typeof updateLocPill === 'function') updateLocPill();
+      return;
+    }
+    if(typeof o.targetIdx === 'number' && o.targetIdx >= 0) S.cur = o.targetIdx;
+    if(o.sceneKey && S.data[S.cur]) S.data[S.cur].scene = o.sceneKey;
+    applyTheme(); applyBg(); updHud();
+    if(!o.skipRender) render();
   }
 
   async function grpSend(){
@@ -964,8 +1377,11 @@
     await grpRound(raw, imgObj && imgObj.full);
   }
 
-  /* ---------- 5. 耍贱拉人模式（双人同框修罗场 + 头身比校准 + 记忆留存） ---------- */
-  let duoOn = false, duoOtherIdx = -1, duoQ = [], duoBusy = false, duoHist = [];
+  /* ---------- 5. 拉人修罗场模式（2/3人独立 + Load响指彩蛋 + Load两次请离+微信联动 + 回归单人承接 + 统一逐字打字） ---------- */
+  let duoOn = false, duoMembers = [], duoQ = [], duoBusy = false, duoHist = [], duoAfterQ = null;
+  let loadLeaveWarned = false, loadSnapBlocked = false, loadLastSnapNames = '';
+
+  function setDuoBtnLabel(){ setTopExitBtn('请人离开', openDuoLeaveModal); }
 
   function calcDuoBox(imgEl, roleKey){
     if(!imgEl || !imgEl.getAttribute('src')) return null;
@@ -981,129 +1397,673 @@
 
   function duoLayout(){
     if(!duoOn) return;
+    if(duoMembers.length >= 3){ layoutThreeSprites(); return; }
     const f1 = $('fig'), f1c = $('figCloth'), f2 = $('figDuo');
-    const b1 = calcDuoBox(f1, (CHARS[S.cur] && CHARS[S.cur].key) || 'c');
+    const b1 = calcDuoBox(f1, (CHARS[duoMembers[0]] && CHARS[duoMembers[0]].key) || 'c');
     if(b1 && f1){
       f1.style.width = b1.w+'px'; f1.style.height = b1.h+'px'; f1.style.top = b1.top+'px';
       if(f1c && f1c.classList.contains('on')){ f1c.style.width='auto'; f1c.style.height=b1.h+'px'; f1c.style.top=b1.top+'px'; }
     }
-    const b2 = calcDuoBox(f2, (CHARS[duoOtherIdx] && CHARS[duoOtherIdx].key) || 'a');
+    const b2 = calcDuoBox(f2, (CHARS[duoMembers[1]] && CHARS[duoMembers[1]].key) || 'a');
     if(b2 && f2){ f2.style.width = b2.w+'px'; f2.style.height = b2.h+'px'; f2.style.top = b2.top+'px'; }
   }
 
-  function duoSpot(which){
-    const f1 = $('fig'), f1c = $('figCloth'), f2 = $('figDuo'); if(!f1 || !f2) return;
+  function duoSpot(activeCi){
     const userS = (typeof figScaleFactor === 'function') ? figScaleFactor() : 1;
-    const s1 = (userS * (which === 'main' ? 1.06 : 0.96)).toFixed(3);
-    const s2 = (userS * (which === 'other' ? 1.06 : 0.96)).toFixed(3);
-    f1.classList.toggle('duoLit', which==='main'); f1.classList.toggle('duoDim', which==='other'); f1.style.transform = 'translateX(-50%) scale('+s1+')';
-    if(f1c){ f1c.classList.toggle('duoLit', which==='main'); f1c.classList.toggle('duoDim', which==='other'); f1c.style.transform = 'translateX(-50%) scale('+s1+')'; }
-    f2.classList.toggle('duoLit', which==='other'); f2.classList.toggle('duoDim', which==='main'); f2.style.transform = 'translateX(-50%) scale('+s2+')';
+    if(duoMembers.length >= 3){
+      const ak = (CHARS[activeCi] && CHARS[activeCi].key) || 'c';
+      ['c','a','b'].forEach(kk=>{
+        const im = GIMG[kk]; if(!im) return;
+        const on = (kk === ak);
+        im.classList.toggle('duoLit', on); im.classList.toggle('duoDim', !on);
+        im.style.transform = 'translateX(-50%) scale(' + (userS * (on ? 1.15 : 0.98)).toFixed(3) + ')';
+        im.style.zIndex = on ? 7 : (kk==='c' ? 3 : (kk==='a' ? 2 : 1));
+      });
+      const cl = $('figCloth');
+      if(cl && cl.classList.contains('on')){
+        const on = (ak === 'c');
+        cl.classList.toggle('duoLit', on); cl.classList.toggle('duoDim', !on);
+        cl.style.transform = 'translateX(-50%) scale(' + (userS * (on ? 1.15 : 0.98)).toFixed(3) + ')';
+      }
+      return;
+    }
+    const f1 = $('fig'), f1c = $('figCloth'), f2 = $('figDuo'); if(!f1 || !f2) return;
+    const isMain = (activeCi === duoMembers[0]);
+    const s1 = (userS * (isMain ? 1.06 : 0.96)).toFixed(3);
+    const s2 = (userS * (!isMain ? 1.06 : 0.96)).toFixed(3);
+    f1.classList.toggle('duoLit', isMain); f1.classList.toggle('duoDim', !isMain); f1.style.transform = 'translateX(-50%) scale('+s1+')';
+    if(f1c){ f1c.classList.toggle('duoLit', isMain); f1c.classList.toggle('duoDim', !isMain); f1c.style.transform = 'translateX(-50%) scale('+s1+')'; }
+    f2.classList.toggle('duoLit', !isMain); f2.classList.toggle('duoDim', isMain); f2.style.transform = 'translateX(-50%) scale('+s2+')';
+  }
+
+  function duoPaintChar(ci, emo){
+    const ch = CHARS[ci]; if(!ch) return;
+    if(duoMembers.length >= 3){ grpPaint(ch.key, emo || ch.base); return; }
+    if(ci === duoMembers[0]){
+      S.cur = ci; showFig(emo || ch.base, false);
+    }else if($('figDuo')){
+      const src = pickSrc(ci, emo || ch.base);
+      if(src) $('figDuo').src = src;
+    }
   }
 
   function duoShowNext(){
     const hint = $('duoNextHint');
-    if(!duoQ.length){ if(hint) hint.classList.remove('on'); return false; }
-    const item = duoQ.shift(), isMain = (item.ci === S.cur), ch = CHARS[item.ci];
+    if(!duoQ.length){
+      if(hint) hint.classList.remove('on');
+      if(typeof duoAfterQ === 'function'){ const fn = duoAfterQ; duoAfterQ = null; fn(); }
+      return false;
+    }
+    const item = duoQ.shift(), ch = CHARS[item.ci];
     if(!ch) return false;
-    duoSpot(isMain ? 'main' : 'other');
-    const src = pickSrc(item.ci, item.emo || ch.base);
-    if(isMain) showFig(item.emo || ch.base, false);
-    else if($('figDuo') && src) $('figDuo').src = src;
+    if(typeof item.onBefore === 'function') item.onBefore();
+    if(duoOn){ duoPaintChar(item.ci, item.emo || ch.base); duoSpot(item.ci); }
+    else showFig(item.emo || ch.base, false);
     document.documentElement.style.setProperty('--acc', ch.color);
     $('nameTx').textContent = ch.disp || ch.name;
-    typeOut(quoteLine(item.text), ()=>{ if(hint) hint.classList.toggle('on', duoQ.length > 0); });
-    setTimeout(duoLayout, 60);
+    if(typeof skipTyping === 'function') skipTyping();
+    typeOut(quoteLine(item.text), ()=>{
+      if(ttsOn) ttsSpeak(item.text, ch, null);
+      if(hint) hint.classList.toggle('on', duoQ.length > 0 || typeof duoAfterQ === 'function');
+    });
+    if(duoOn) setTimeout(duoLayout, 60);
     return true;
   }
 
-  function enterDuoMode(otherIdx){
+  function duoCurSceneName(){
+    const host = duoMembers.length ? duoMembers[0] : S.cur;
+    const sc = (S.data[host] && S.data[host].scene) || (S.data[S.cur] && S.data[S.cur].scene) || '';
+    return (sc && SCENE_NAMES[sc]) || '当前房间';
+  }
+  function duoOutfitOnly(ci){
+    const ch = CHARS[ci], d = S.data[ci] || {}; if(!ch) return '';
+    const curO = d.outfit || ch.outfit || ch.outfits[0][0];
+    const oPair = ch.outfits.find(x=>x[0]===curO), oName = oPair ? oPair[1] : curO;
+    return '穿着「'+oName+'」';
+  }
+  function duoPersonaBlock(idxs){
+    return idxs.map(ci=>{
+      const ch = CHARS[ci], d = S.data[ci] || {};
+      return '【['+ch.key+'] '+(ch.disp||ch.name)+'】好感'+d.love+'，'+duoOutfitOnly(ci)+'，'+ch.persona.slice(0,210)+'…';
+    }).join('\n');
+  }
+
+  async function duoAskEvent(eventDesc, orderIdxs, fallbackList, extraIdxs){
+    if(!CFG.base || !CFG.key || CFG.autoApiMode === 'off') return fallbackList;
+    const wait = document.createElement('p'); wait.style.cssText = 'color:#8f8296;font-size:13px'; wait.textContent = '……';
+    textEl.innerHTML = ''; textEl.appendChild(wait);
+    try{
+      const pool = Array.from(new Set([].concat(duoMembers, orderIdxs, extraIdxs || [])));
+      const keysOrder = orderIdxs.map(ci => '['+CHARS[ci].key+']').join(' → ');
+      const sys = '当前是《EmptyBox 空盒子》的「突发拉人修罗场」事件（独立于日常群聊）。\n'
+        + '【当前共同所在地点】你们此刻全都在「' + duoCurSceneName() + '」，请务必结合这个地点自然反应（如在谁的房间、酒吧、画室、图书馆等）。\n'
+        + '【当前事件】' + eventDesc + '\n'
+        + duoPersonaBlock(pool) + '\n'
+        + '【严格输出格式】请严格按照以下顺序一人一行输出各自当场反应（每人1~2句，符合人设绝不OOC，动作放圆括号，行尾可加 [emo:表情]）：\n'
+        + orderIdxs.map(ci => '['+CHARS[ci].key+']台词').join('\n')
+        + '\n（顺序必须为：' + keysOrder + '）';
+      const msgs = [{role:'system', content:sys}].concat(duoHist.slice(-6).map(m=>({role:m.r, content:m.c||m.content||''}))).concat([{role:'user', content:'（触发事件：'+eventDesc+'）'}]);
+      const res = await fetch(ebApiEndpoint(CFG.base), {
+        method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+CFG.key},
+        body: JSON.stringify({model:CFG.model, temperature:+CFG.temp||0.85, max_tokens:ebMaxTok(800), messages:msgs})
+      });
+      const js = await res.json(), out = js?.choices?.[0]?.message?.content || '';
+      wait.remove();
+      const parsed = parseGrp(out);
+      if(parsed.length){
+        const ordered = [];
+        orderIdxs.forEach(ci=>{
+          const k = CHARS[ci].key;
+          const hit = parsed.find(x=>x.k === k);
+          if(hit) ordered.push({ ci, emo:hit.emo || CHARS[ci].base, text:hit.t });
+        });
+        if(ordered.length) return ordered;
+      }
+    }catch(e){ wait.remove(); }
+    return fallbackList;
+  }
+
+  /* 彩蛋：Load 单人模式下第一轮拉人 → 刚露面就被 Load 打响指清场消失 */
+  function fallbackLoadSnap(pulledIdxs){
+    const li = L_INDEX();
+    if(pulledIdxs.length === 2){
+      return [
+        {ci:pulledIdxs[0], emo:'grin', text:'（门刚推开，左见刚抬眼）哟，这儿怎么连林创也——'},
+        {ci:pulledIdxs[1], emo:'smile', text:'（林创刚迈进半步，目光落在你身上）……你叫我——'},
+        {ci:li, emo:'closed', text:'（他甚至没回头，只是抬起修长的手指轻轻打了个响指——啪。屋里多出来的两个人瞬间像信号中断般彻底消失。他紫瞳平静地落回你身上）……亲爱的，这里是我的房间。我不记得批准过谁进来。'}
+      ];
+    }
+    const pi = pulledIdxs[0], pk = CHARS[pi].key;
+    const FIRST = pk === 'a'
+      ? {ci:pi, emo:'grin', text:'（左见一把推开门，刚扬起个笑）哟，叫我过来干嘛——喂，你手抬起来干嘛？！'}
+      : {ci:pi, emo:'smile', text:'（林创刚安静走进来，轻轻弯起眼睛）……你叫我过来，我就——'};
+    const SNAP = pk === 'a'
+      ? {ci:li, emo:'flat', text:'（啪——他修长的手指在空气里轻轻一响，左见的身影瞬间从原地彻底消失。Load 慢条斯理地收回手，紫瞳温柔得发凉）……太吵了。亲爱的，有我陪着你还不够吗？'}
+      : {ci:li, emo:'closed', text:'（啪——一声极轻的响指，林创连同那点温和的笑意一起化作空白。Load 走近半步看着你，唇角弯起）……别皱眉，亲爱的。我只是把他送回画室了而已。'};
+    return [FIRST, SNAP];
+  }
+
+  async function runLoadSnapEasterEgg(pulledIdxs){
+    const li = L_INDEX();
+    loadSnapBlocked = true;
+    duoOn = true; duoMembers = [li].concat(pulledIdxs); duoQ = []; duoAfterQ = null;
+    applyDuoSpritesForMembers();
+    duoSpot(pulledIdxs[0]);
+    const pulledNames = pulledIdxs.map(i => CHARS[i].disp||CHARS[i].name).join('和');
+    loadLastSnapNames = pulledNames;
+    const desc = '她原本在和 Load 独处，第一次试图把 '+pulledNames+' 拉进来。'+pulledNames+' 刚露面说了半句话，Load 就面不改色地打了个响指，直接把'+pulledNames+'从房间里清掉消失！先写被拉进来的人刚露面的半句反应，最后写 Load 打响指清场后的占有欲台词。';
+    const fb = fallbackLoadSnap(pulledIdxs);
+    const lines = await duoAskEvent(desc, pulledIdxs.concat([li]), fb, [li].concat(pulledIdxs));
+    // 在 Load 开口那一句触发打响指音效 + 淡出消失动画
+    const lastLine = lines[lines.length - 1];
+    if(lastLine && lastLine.ci === li){
+      lastLine.onBefore = ()=>{
+        playSnapSfx();
+        ['figDuo','figA','figB'].forEach(id=>{
+          const el = $(id);
+          if(el && el.getAttribute('src')){
+            el.style.transition = 'opacity .45s ease, filter .45s ease';
+            el.style.opacity = '0';
+            el.style.filter = 'brightness(2) blur(6px)';
+          }
+        });
+        grpToast('啪——Load 打了个响指，把人直接清出了房间');
+      };
+    }
+    duoQ = lines;
+    duoAfterQ = ()=>{
+      duoOn = false; duoMembers = []; duoQ = []; duoAfterQ = null;
+      document.body.classList.remove('duo', 'duo3');
+      if($('duoNextHint')) $('duoNextHint').classList.remove('on');
+      [$('fig'), $('figCloth'), $('figDuo'), $('figA'), $('figB')].forEach(el=>{
+        if(el){ el.classList.remove('duoLit','duoDim'); el.removeAttribute('style'); }
+      });
+      if($('figDuo')) $('figDuo').removeAttribute('src');
+      if($('figA')) $('figA').removeAttribute('src');
+      if($('figB')) $('figB').removeAttribute('src');
+      S.cur = li;
+      S.data[li].msgs.push({r:'user', c:'（试图把'+pulledNames+'拉进房间）'});
+      if(lastLine) S.data[li].msgs.push({r:'assistant', c:'[emo:'+(lastLine.emo||'closed')+']'+lastLine.text});
+      if(typeof addDailyMemo === 'function') addDailyMemo(li, '她试图把'+pulledNames+'拉进房间，我打了个响指直接把人清了出去');
+      save();
+      applyTheme(); applyBg(); updHud();
+      showFig((lastLine && lastLine.emo) || 'closed', false);
+      grpToast('再拉一次，Load 才会勉强同意他们进来哦');
+    };
+    duoShowNext();
+  }
+
+  /* 彩蛋：Load 第二次被请离开后，不甘心地发来一条微信消息 */
+  async function sendLoadPostLeaveWx(remainNames){
+    const li = L_INDEX(), d = S.data[li]; if(!d) return;
+    let txt = '门关上了，但我能听见你们说话。别让我等太久，亲爱的，我数到十。';
+    const api = (typeof getPhoneApi === 'function') ? getPhoneApi() : { enabled: !!(CFG.base && CFG.key), base: ebApiEndpoint(CFG.base), key: CFG.key, model: CFG.model };
+    if(api.enabled && CFG.autoApiMode !== 'off'){
+      try{
+        const res = await fetch(api.base, {
+          method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+api.key},
+          body: JSON.stringify({
+            model: api.model, temperature: 0.85, max_tokens: 180,
+            messages: [
+              {role:'system', content: CHARS[li].persona + '\n【情境】她刚才连续两次请你离开房间，把你赶出去，自己留下来和'+remainNames+'独处。你非常不甘心，离开后立刻给她发一条简短的微信消息（35字以内，语气温柔偏执、带着隐隐的威胁和占有欲，不要加动作括号）。'},
+              {role:'user', content:'（发一条微信消息给她）'}
+            ]
+          })
+        });
+        const out = (await res.json())?.choices?.[0]?.message?.content?.trim();
+        if(out) txt = stripMeta(out).replace(/[“”"]/g, '').slice(0, 80);
+      }catch(e){}
+    }
+    const mid = (typeof makeMsgId === 'function') ? makeMsgId() : ('m_' + Date.now());
+    const tm = (typeof bjTimeHM === 'function') ? bjTimeHM() : '';
+    d.msgs.push({ r:'assistant', c:txt, wx:1, mid, tm, t:Date.now() });
+    if(S.phone && S.phone.unread && !(S.phone.mute && S.phone.mute.c)){
+      S.phone.unread.c = (S.phone.unread.c || 0) + 1;
+    }
+    save();
+    if(typeof syncPhoneBadges === 'function') syncPhoneBadges();
+    if($('mPhone') && $('mPhone').classList.contains('on')){
+      if(typeof paintPhone === 'function') paintPhone();
+    }else if(typeof showMetaBanner === 'function'){
+      if(!(S.phone && S.phone.mute && S.phone.mute.c)) showMetaBanner(txt, 'c');
+    }else{
+      const dot = $('wxDot'); if(dot) dot.classList.add('on');
+      grpToast('微信 · Load：' + txt.slice(0, 24) + (txt.length > 24 ? '…' : ''));
+    }
+  }
+
+  /* 回归单人模式时，留下的角色承接刚才拉人模式的对话 */
+  function fallbackAfterLeaveSolo(remainIdx, leaveNames){
+    const rk = CHARS[remainIdx].key;
+    const MAP = {
+      c: {ci:remainIdx, emo:'blush_smile', text:'（门合上的瞬间，他眼底那点冷意散了个干净，轻轻弯起唇角靠近你）……总算把'+leaveNames+'打发走了。现在这里只剩我们两个了，亲爱的。'},
+      a: {ci:remainIdx, emo:'grin', text:'（他听见关门声长舒一口气，顺手把你往怀里带了带）哈，总算清静了！'+leaveNames+'一走，空气都顺畅多了——说吧，刚才是不是故意逗我吃醋的？'},
+      b: {ci:remainIdx, emo:'smile', text:'（房间重新安静下来，他轻轻弯起眼睛，指尖极轻地碰了碰你的手背）……'+leaveNames+'走了。谢谢你……最后留下来的人是我。'}
+    };
+    return [MAP[rk] || MAP.c];
+  }
+
+  /* 人设预设兜底：单人拉 1 人（区分是否刚被 Load 打响指清走过） */
+  function fallbackPullOne(hostIdx, pulledIdx, hadSnapped){
+    const hk = CHARS[hostIdx].key, pk = CHARS[pulledIdx].key;
+    if(hadSnapped && hk === 'c'){
+      if(pk === 'a') return [
+        {ci:pulledIdx, emo:'cold', text:'（左见一把推开门，先瞪了眼 Load 又看向你，扬起个带火气的笑）好家伙，刚才打个响指把我变没，现在又把我叫回来？会长大人，你这清场也不管用啊，她还不是照样叫我？'},
+        {ci:hostIdx, emo:'flat', text:'（Load 紫瞳沉了半度，指尖轻轻摩挲着，声音却软得发凉）……看来刚才那一下响指，没能让你长记性呢。亲爱的，既然你执意再叫他进来一次，我就先忍着不动手。'}
+      ];
+      return [
+        {ci:pulledIdx, emo:'smile', text:'（林创安静推门进来，目光轻轻扫过 Load，弯起眼睛看向你）……刚才突然被送回画室，还以为见不到你了。看来会长打响指，也没办法把你叫我来的心意删掉呢。'},
+        {ci:hostIdx, emo:'closed', text:'（Load 唇角弧度几乎没变，紫瞳却凉凉落在林创身上）……真巧，我刚清过一次场，你又回来了。亲爱的，过来我这边站着，别离他那么近。'}
+      ];
+    }
+    const MAP = {
+      'c<-a': [
+        {ci:pulledIdx, emo:'grin', text:'（门一推开，他看见屋里的 Load 直接挑眉哼笑）哟，会长大人也在啊？怎么，她叫我进来，你不欢迎？'},
+        {ci:hostIdx, emo:'flat', text:'（紫瞳沉了半度，声音却软得发凉）亲爱的，当着我的面把他叫进来……是想看我吃醋，还是想看我删了他？'}
+      ],
+      'c<-b': [
+        {ci:pulledIdx, emo:'smile', text:'（看见 Load 时他脚步微顿，弯起眼睛看向你）……既然是你叫我来的，我就不走了。'},
+        {ci:hostIdx, emo:'closed', text:'（唇角弯着弧度，视线没离开你）林创还真听你的话啊，亲爱的。……过来我这边站着，别离他那么近。'}
+      ],
+      'a<-c': [
+        {ci:pulledIdx, emo:'closed', text:'（门锁轻响，他安静地站在门口，紫瞳越过左见落在你身上）……叫我过来，却先和别人待在一起？亲爱的，真坏。'},
+        {ci:hostIdx, emo:'cold', text:'（他啧了一声，顺手把你往自己这边一揽）喂，班长大人，先来后到懂不懂？现在可是我陪着她。'}
+      ],
+      'a<-b': [
+        {ci:pulledIdx, emo:'blush', text:'（他停在门边看了眼左见，轻声开口）……你叫我过来，我就来了。没打扰到你们吧……？'},
+        {ci:hostIdx, emo:'laugh', text:'（他直接乐了，搭在你椅背上挑眉）哈？把我们俩凑一块儿，这是现场二选一啊？'}
+      ],
+      'b<-c': [
+        {ci:pulledIdx, emo:'flat', text:'（他推门进来，目光扫过画室，最后只停在你身上）……亲爱的，你叫我的时候，我以为这里只有你一个人。'},
+        {ci:hostIdx, emo:'smile', text:'（他放下画笔，语气很软却寸步不让）……是我先在这里的。不过，既然你希望他也在，我不会介意的。'}
+      ],
+      'b<-a': [
+        {ci:pulledIdx, emo:'grin', text:'（一把推开门，看见林创后挑了挑眉）哟，画室这么安静呢？叫我过来，是嫌这儿太闷了吧？'},
+        {ci:hostIdx, emo:'worry', text:'（他轻轻叹了口气，耳尖微红地看向你）……虽然有点吵，但只要你想留着他，我也……没关系。'}
+      ]
+    };
+    return MAP[hk + '<-' + pk] || MAP['c<-a'];
+  }
+
+  /* 人设预设兜底：双人再拉第 3 人（顺序：第3人 → 原主角 → 原第2人） */
+  function fallbackPullThird(hostIdx, secondIdx, thirdIdx){
+    const tk = CHARS[thirdIdx].key, hk = CHARS[hostIdx].key, sk = CHARS[secondIdx].key;
+    const THIRD_LINE = {
+      c: {ci:thirdIdx, emo:'flat', text:'（门锁轻响，他紫瞳扫过屋里已经站着的两个人，语气平静得发冷）……原来这里这么热闹。亲爱的，你是打算把所有人都叫齐，再让我一个个清掉吗？'},
+      a: {ci:thirdIdx, emo:'laugh', text:'（推开门愣了一秒，随即扬起个张扬的笑）好家伙，屋里已经凑了一对了，还把本主唱也叫进来？你这是嫌不够热闹啊？'},
+      b: {ci:thirdIdx, emo:'smile', text:'（站在门口安静看了眼屋里对峙的两人，轻轻弯起眼看向你）……看来我来得最晚。不过，既然是你最后叫的我……是不是说明，你还是想见我？'}
+    };
+    const REACT_EXISTING = {
+      c: {ci:grpIdx('c'), emo:'closed', text:'（他微微侧头看你，指尖轻敲桌面）一个还不够，现在连第三个也叫进来了……亲爱的，你今天真的很想试探我的底线呢。'},
+      a: {ci:grpIdx('a'), emo:'grin', text:'（他吹了声口哨，顺势往你旁边靠了半步）行啊，人齐了。那就别怪我不客气了——你先说，今天到底看谁？'},
+      b: {ci:grpIdx('b'), emo:'gaze', text:'（他垂下眼又很快抬起，声音轻却清晰）……人越来越多的话，你会不会累？如果觉得吵，可以只听我说话。'}
+    };
+    return [
+      THIRD_LINE[tk],
+      Object.assign({}, REACT_EXISTING[hk], {ci:hostIdx}),
+      Object.assign({}, REACT_EXISTING[sk], {ci:secondIdx})
+    ];
+  }
+
+  /* 人设预设兜底：单人直接把另外 2 人全拉进来（区分是否刚被 Load 打响指清走过） */
+  function fallbackPullAll(hostIdx, o1, o2, hadSnapped){
+    const hk = CHARS[hostIdx].key;
+    if(hadSnapped && hk === 'c'){
+      return [
+        {ci:o1, emo:'cold', text:'（左见推开门直接乐了，挑眉看向 Load）哟，刚打个响指把我们俩一块儿变没，转头她又把我们全叫回来了？班长大人，脸疼不疼啊？'},
+        {ci:o2, emo:'smile', text:'（林创跟在后面，语气温和却暗戳戳补刀）……刚才眼前一黑就被送出去了，没想到这么快又见面了。会长，这次应该不会再打响指了吧？'},
+        {ci:hostIdx, emo:'flat', text:'（Load 紫瞳安静地落在你脸上，指尖轻敲桌面）……刚清过一次场，亲爱的又把他们俩全叫了回来。好吧，既然你这么想看他们待在这里，我这次就不动手了。'}
+      ];
+    }
+    const MAP = {
+      c: [
+        {ci:o1, emo:'grin', text:'（门一开，左见看着身旁的林创先乐了）哟，连画画的也被一块儿叫来了？今天阵仗不小啊。'},
+        {ci:o2, emo:'smile', text:'（林创看了眼屋里的 Load，语气温和却带着点小心机）……我们是一起被叫过来的。会长，不介意多两把椅子吧？'},
+        {ci:hostIdx, emo:'flat', text:'（Load 紫瞳安静地落在你脸上，唇角弧度几乎没变）亲爱的，一次性把他们俩全叫进我的房间……你是真的很笃定，我舍不得对你发火呢。'}
+      ],
+      a: [
+        {ci:o1, emo:'flat', text:'（Load 站在门边，紫瞳凉凉扫过屋里）……同时把我和林创都叫过来，亲爱的，你是在给左见撑场子，还是想看我们吵起来？'},
+        {ci:o2, emo:'blush', text:'（林创轻声接话，目光始终停在你身上）……不管为什么，能被你叫过来，我就已经很开心了。'},
+        {ci:hostIdx, emo:'laugh', text:'（左见啧了一声，直接伸手搭上你的肩）喂喂，你们俩当着我的面抢人呢？一次性把两个人都叫过来，你可真行啊。'}
+      ],
+      b: [
+        {ci:o1, emo:'closed', text:'（Load 推门而入，目光在林创身上停了一瞬又柔柔落向你）……亲爱的，画室这么小，你把我和左见一块儿叫进来，是想让我帮你清场吗？'},
+        {ci:o2, emo:'grin', text:'（左见跟着晃进来，挑眉笑道）哈，这下可热闹了。怎么，在画室待闷了，一口气把我们全叫过来解闷？'},
+        {ci:hostIdx, emo:'worry', text:'（林创停下画笔，无奈又温柔地弯起眼睛）……一下子来了这么多人，画室好像变窄了。……没关系，你喜欢热闹的话，我陪你。'}
+      ]
+    };
+    return MAP[hk] || MAP.c;
+  }
+
+  /* 人设预设兜底：请人离开时的告别反应（含 Load 第一次赖着不走 & 第二次似笑非笑带威胁） */
+  function fallbackLeaveLines(leaveIdxs, remainIdxs, loadRefuse){
+    const remainNames = remainIdxs.map(i => CHARS[i].disp || CHARS[i].name).join('和');
+    const LINE = {
+      c: loadRefuse
+        ? {emo:'closed', text:'（他纹丝不动地站在原地，紫瞳微微弯起，声音软得像在哄你）……让我先出去，好让你和'+remainNames+'单独待着？亲爱的，这个玩笑可不好笑。我哪儿也不去。'}
+        : {emo:'smile', text:'（他停了两秒，忽然似笑非笑地弯起唇角，语气温柔得让人脊背发凉）……既然亲爱的连着赶我两次，那我就听话先出去吧。不过门没锁——别让我等太久，也别和'+remainNames+'靠得太近，好吗？'},
+      a: {emo:'cold', text:'（他啧了一声，抓了抓红发，临走前还是忍不住回头看你）行吧行吧，赶本主唱走是吧？……待会儿记得来找我，别真被'+remainNames+'拐跑了啊。'},
+      b: {emo:'worry', text:'（他轻轻垂下眼，把情绪藏得很乖，声音软软的）……嗯，那我先回去了。你和'+remainNames+'聊完之后……如果还想见我，随时叫我就好。'}
+    };
+    return leaveIdxs.map(ci => Object.assign({ci}, LINE[CHARS[ci].key] || LINE.c));
+  }
+
+  function applyDuoSpritesForMembers(){
+    if(duoMembers.length >= 3){
+      document.body.classList.add('duo', 'duo3');
+      ['a','b'].forEach(k=>{ const im = GIMG[k]; if(im){ im.style.opacity=''; im.style.filter=''; im.style.transition=''; } });
+      ['c','a','b'].forEach(k=>{ const ci = grpIdx(k); grpPaint(k, (S.data[ci] && S.data[ci].lastEmo) || CHARS[ci].base); });
+      setTimeout(duoLayout, 80);
+    }else if(duoMembers.length === 2){
+      document.body.classList.add('duo');
+      document.body.classList.remove('duo3');
+      ['a','b'].forEach(k=>{ const im = GIMG[k]; if(im){ im.removeAttribute('src'); im.removeAttribute('style'); im.classList.remove('on','duoLit','duoDim'); } });
+      const c1 = CHARS[duoMembers[0]], c2 = CHARS[duoMembers[1]], f2 = $('figDuo');
+      S.cur = duoMembers[0];
+      if(f2){ c2.outfit = (S.data[duoMembers[1]] && S.data[duoMembers[1]].outfit) || c2.outfits[0][0]; f2.src = pickSrc(duoMembers[1], c2.base); f2.style.opacity = ''; f2.style.filter = ''; f2.style.transition = ''; }
+      showFig(c1.base, true);
+      setTimeout(duoLayout, 80);
+    }
+  }
+
+  async function enterDuoMode(otherIdx){
     if(grpOn) grpExit();
     document.body.classList.remove('soloHome');
-    duoOn = true; duoOtherIdx = otherIdx; duoHist = []; duoQ = [];
-    document.body.classList.add('duo');
-    const ch1 = CHARS[S.cur], ch2 = CHARS[duoOtherIdx], f2 = $('figDuo');
-    if(f2){ ch2.outfit = (S.data[duoOtherIdx] && S.data[duoOtherIdx].outfit) || ch2.outfits[0][0]; f2.src = pickSrc(duoOtherIdx, ch2.base); }
-    showFig(ch1.base, true); duoSpot('other');
-    const OPENERS = {
-      'a_c': [{ci:grpIdx('a'), emo:'grin', text:'（门一推开他看见屋里的 Load 直接挑眉哼笑）哟，会长大人也在啊？怎么，不欢迎？'},{ci:grpIdx('c'), emo:'flat', text:'（他紫瞳沉了半度，声音软得发凉）亲爱的，当着我的面把他叫进来……是想看我吃醋，还是想看我删了他？'}],
-      'b_c': [{ci:grpIdx('b'), emo:'smile', text:'（看见 Load 时他脚步微顿，弯起眼睛看向你）……既然是你叫我来的，我就不走了。'},{ci:grpIdx('c'), emo:'closed', text:'（他唇角弯着弧度）林创还真听你的话啊，亲爱的。……过来我这边站着，别离他那么近。'}],
-      'a_b': [{ci:grpIdx('a'), emo:'laugh', text:'（他直接乐了，搭在你椅背上）哈？大小姐把我们俩凑一块儿，现场二选一啊？'},{ci:grpIdx('b'), emo:'blush', text:'（他耳尖泛红却没有退后）……只要你也在这里，多一个人也没什么不好……虽然，我还是想多看你一会儿。'}]
-    };
-    duoQ = (OPENERS[[ch1.key, ch2.key].sort().join('_')] || OPENERS['a_c']).slice();
-    if(duoQ[0] && duoQ[0].ci !== duoOtherIdx) duoQ.reverse();
-    duoShowNext(); updHud(); setTimeout(duoLayout, 80);
-    grpToast('已将 ' + (ch2.disp||ch2.name) + ' 拉进当前场景！');
-  }
-
-  function exitDuoMode(){
-    if(!duoOn) return;
-    if(duoHist.length >= 2 && duoOtherIdx >= 0){
-      const c1 = CHARS[S.cur], c2 = CHARS[duoOtherIdx];
-      if(c1 && c2 && typeof addDailyMemo === 'function'){
-        const sum = '和' + (c2.disp||c2.name) + '、' + (c1.disp||c1.name) + '同处一室修罗场对峙了一阵';
-        addDailyMemo(S.cur, sum); addDailyMemo(duoOtherIdx, sum); save();
-      }
-    }
-    duoOn = false; duoOtherIdx = -1; duoQ = [];
-    document.body.classList.remove('duo');
-    if($('duoNextHint')) $('duoNextHint').classList.remove('on');
-    [$('fig'), $('figCloth'), $('figDuo')].forEach(el=>{ if(el){ el.classList.remove('duoLit','duoDim'); el.style.width=''; el.style.height=''; el.style.top=''; el.style.transform=''; } });
-    if($('figDuo')) $('figDuo').removeAttribute('src');
-    applyTheme(); render(); updHud();
-    grpToast('已退出双人拉人模式');
-  }
-
-  async function openDuoPick(){
-    if(grpOn){ grpToast('当前已在三人同场模式中'); return; }
-    if(document.body.classList.contains('soloHome')){ grpToast('先出门找一个人，再把另一个人拉进来玩修罗场~'); return; }
-    if(duoOn){
-      const ok = (typeof ebModalConfirm === 'function')
-        ? await ebModalConfirm({ title:'升级三人同场', msg:'要把第三位也直接拉进来，升级成三人同场大修罗场吗？', okText:'全部拉进来' })
-        : confirm('升级成三人同场大修罗场？');
-      if(ok){ exitDuoMode(); grpEnter(); }
+    const hostIdx = S.cur;
+    // Load 单人模式第一轮拉人彩蛋：直接打响指清场
+    if(hostIdx === L_INDEX() && !loadSnapBlocked){
+      await runLoadSnapEasterEgg([otherIdx]);
       return;
     }
-    const curCh = CHARS[S.cur], grid = $('duoPickGrid'), m = $('mDuoPick');
-    if($('duoPickDesc')) $('duoPickDesc').textContent = '当前在场：' + (curCh.disp||curCh.name) + '。选一个拉进来，或直接拉满三人：';
-    if(grid){
-      grid.innerHTML = CHARS.map((c, idx)=> idx===S.cur ? '' : '<button type="button" class="gcard" data-di="'+idx+'" style="justify-content:center;flex-direction:column;text-align:center;gap:4px"><b>'+(c.disp||c.name)+'</b><span>'+(c.en||'')+'</span></button>').join('')
-        + '<button type="button" class="gcard" id="duoPullAll" style="grid-column:1/-1;justify-content:center;flex-direction:column;text-align:center;gap:3px"><b>把另外俩全拉进来</b><span>直接开启三人同场修罗场</span></button>';
-      grid.querySelectorAll('button[data-di]').forEach(b=>{ b.onclick = ()=>{ m.classList.remove('on'); enterDuoMode(+b.dataset.di); }; });
-      if($('duoPullAll')) $('duoPullAll').onclick = ()=>{ m.classList.remove('on'); grpEnter(); };
+    const hadSnapped = (hostIdx === L_INDEX() && loadSnapBlocked);
+    const snappedNames = loadLastSnapNames;
+    loadSnapBlocked = false; loadLastSnapNames = '';
+    loadLeaveWarned = false;
+    duoOn = true; duoMembers = [hostIdx, otherIdx]; duoHist = []; duoQ = []; duoAfterQ = null;
+    if(hadSnapped) duoHist.push({r:'assistant', c:'[c]（刚才她第一次拉'+snappedNames+'进来时，我已经打响指清出去过一次了）'});
+    setDuoBtnLabel();
+    applyDuoSpritesForMembers();
+    playFigEnter($('figDuo'), 20);
+    duoSpot(otherIdx);
+    updHud();
+    grpToast('已将 ' + (CHARS[otherIdx].disp||CHARS[otherIdx].name) + ' 拉进当前场景！');
+    const fb = fallbackPullOne(hostIdx, otherIdx, hadSnapped);
+    const snapHint = hadSnapped ? ('（注意：上一轮她试图拉'+snappedNames+'进来时，Load 刚打过一次响指把人直接清了出去！现在是第二次进来：被拉进来的 '+(CHARS[otherIdx].disp||CHARS[otherIdx].name)+' 明确知道自己刚才被 Load 打响指变没过一次，现在又被她叫回来；Load 也知道自己已经打过一次响指，这次忍着没再清场。）') : '';
+    const desc = '她正在和 '+(CHARS[hostIdx].disp||CHARS[hostIdx].name)+' 独处，突然把 '+(CHARS[otherIdx].disp||CHARS[otherIdx].name)+' 也拉进了同一个空间。'+snapHint+'先写被拉进来的 '+(CHARS[otherIdx].disp||CHARS[otherIdx].name)+' 的反应，再写原本在场的 '+(CHARS[hostIdx].disp||CHARS[hostIdx].name)+' 的反应。';
+    duoQ = await duoAskEvent(desc, [otherIdx, hostIdx], fb);
+    duoQ.forEach(it => duoHist.push({r:'assistant', c:'['+CHARS[it.ci].key+']'+it.text}));
+    duoShowNext();
+  }
+
+  async function upgradeDuoToThree(thirdIdx){
+    if(!duoOn || duoMembers.length !== 2) return;
+    const hostIdx = duoMembers[0], secondIdx = duoMembers[1];
+    duoMembers = [hostIdx, secondIdx, thirdIdx];
+    duoQ = []; duoAfterQ = null;
+    applyDuoSpritesForMembers();
+    playFigEnter(GIMG[CHARS[thirdIdx].key], 20);
+    if(CHARS[thirdIdx].key === 'c' && $('figCloth') && $('figCloth').classList.contains('on')) playFigEnter($('figCloth'), 20);
+    duoSpot(thirdIdx);
+    updHud();
+    grpToast('又把 ' + (CHARS[thirdIdx].disp||CHARS[thirdIdx].name) + ' 也拉进来了！');
+    const fb = fallbackPullThird(hostIdx, secondIdx, thirdIdx);
+    const desc = '原本 '+(CHARS[hostIdx].disp||CHARS[hostIdx].name)+' 和 '+(CHARS[secondIdx].disp||CHARS[secondIdx].name)+' 已经在场修罗场，她现在突然又把第三个人 '+(CHARS[thirdIdx].disp||CHARS[thirdIdx].name)+' 也拉了进来！必须先写最后被拉进来的 '+(CHARS[thirdIdx].disp||CHARS[thirdIdx].name)+' 的反应，再写 '+(CHARS[hostIdx].disp||CHARS[hostIdx].name)+' 和 '+(CHARS[secondIdx].disp||CHARS[secondIdx].name)+' 的反应。';
+    duoQ = await duoAskEvent(desc, [thirdIdx, hostIdx, secondIdx], fb);
+    duoQ.forEach(it => duoHist.push({r:'assistant', c:'['+CHARS[it.ci].key+']'+it.text}));
+    duoShowNext();
+  }
+
+  async function enterDuoAll(){
+    if(grpOn) grpExit();
+    document.body.classList.remove('soloHome');
+    const hostIdx = S.cur;
+    const others = [0,1,2].filter(i => i !== hostIdx);
+    // Load 单人模式第一轮直接拉两人彩蛋：一起打响指清场
+    if(hostIdx === L_INDEX() && !loadSnapBlocked){
+      await runLoadSnapEasterEgg(others);
+      return;
     }
-    if(m) m.classList.add('on');
+    const hadSnapped = (hostIdx === L_INDEX() && loadSnapBlocked);
+    const snappedNames = loadLastSnapNames;
+    loadSnapBlocked = false; loadLastSnapNames = '';
+    loadLeaveWarned = false;
+    duoOn = true; duoMembers = [hostIdx, others[0], others[1]]; duoHist = []; duoQ = []; duoAfterQ = null;
+    if(hadSnapped) duoHist.push({r:'assistant', c:'[c]（刚才她第一次拉'+snappedNames+'进来时，我已经打响指清出去过一次了）'});
+    setDuoBtnLabel();
+    applyDuoSpritesForMembers();
+    playFigEnter(GIMG[CHARS[others[0]].key], 20);
+    playFigEnter(GIMG[CHARS[others[1]].key], 110);
+    if((CHARS[others[0]].key==='c' || CHARS[others[1]].key==='c') && $('figCloth') && $('figCloth').classList.contains('on')) playFigEnter($('figCloth'), CHARS[others[0]].key==='c' ? 20 : 140, 660);
+    duoSpot(others[0]);
+    updHud();
+    grpToast('一口气把另外两个人都拉进来了！');
+    const fb = fallbackPullAll(hostIdx, others[0], others[1], hadSnapped);
+    const snapHint = hadSnapped ? ('（注意：上一轮她试图拉'+snappedNames+'进来时，Load 刚打过一次响指把人直接清了出去！现在是第二次进来：被同时拉进来的两个人都明确知道自己刚才被 Load 打响指变没过一次，现在又被她执意全叫回来了；Load 也知道自己已经打过一次响指，这次忍着没再清场。）') : '';
+    const desc = '她原本正在和 '+(CHARS[hostIdx].disp||CHARS[hostIdx].name)+' 独处，突然一口气把 '+(CHARS[others[0]].disp||CHARS[others[0]].name)+' 和 '+(CHARS[others[1]].disp||CHARS[others[1]].name)+' 两个人同时拉进了当前房间（这不是日常聚会，是突发修罗场）。'+snapHint+'请先写被同时拉进来的两个人的错愕/互怼反应，最后写原本在场的 '+(CHARS[hostIdx].disp||CHARS[hostIdx].name)+' 的反应。';
+    duoQ = await duoAskEvent(desc, [others[0], others[1], hostIdx], fb);
+    duoQ.forEach(it => duoHist.push({r:'assistant', c:'['+CHARS[it.ci].key+']'+it.text}));
+    duoShowNext();
+  }
+
+  function recordDuoMemory(allIdxs){
+    if(duoHist.length < 2 || allIdxs.length < 2 || typeof addDailyMemo !== 'function') return;
+    const names = allIdxs.map(i => CHARS[i] && (CHARS[i].disp||CHARS[i].name)).filter(Boolean);
+    const sum = '和' + names.join('、') + '在拉人修罗场同处一室对峙了一阵';
+    allIdxs.forEach(ci => addDailyMemo(ci, sum));
+    save();
+  }
+
+  function forceResetDuo(targetCurIdx, skipRender){
+    if(!duoOn) return;
+    recordDuoMemory(duoMembers.slice());
+    const finalCur = (typeof targetCurIdx === 'number' && targetCurIdx >= 0) ? targetCurIdx : S.cur;
+    duoOn = false; duoMembers = []; duoQ = []; duoAfterQ = null; loadLeaveWarned = false;
+    document.body.classList.remove('duo', 'duo3');
+    if($('duoNextHint')) $('duoNextHint').classList.remove('on');
+    [$('fig'), $('figCloth'), $('figDuo'), $('figA'), $('figB')].forEach(el=>{
+      if(el){ el.classList.remove('duoLit','duoDim'); el.removeAttribute('style'); }
+    });
+    if($('figDuo')) $('figDuo').removeAttribute('src');
+    if($('figA')) $('figA').removeAttribute('src');
+    if($('figB')) $('figB').removeAttribute('src');
+    S.cur = finalCur;
+    applyTheme(); applyBg(); updHud();
+    if(!skipRender) render();
+  }
+
+  function exitDuoMode(){ if(duoOn) openDuoLeaveModal(); }
+
+  function openDuoLeaveModal(){
+    if(!duoOn || !duoMembers.length) return;
+    const old = document.querySelector('.ebPopMask'); if(old) old.remove();
+    const selected = new Set();
+    const mask = document.createElement('div');
+    mask.className = 'ebPopMask';
+    mask.innerHTML = '<div class="ebPopCard">'
+      + '<div class="ebPopTitle">请人离开</div>'
+      + '<div class="ebPopMsg">选择想请离场的角色（可多选，至少留 1 人在场）：</div>'
+      + '<div class="duoLeaveGrid">'
+      + duoMembers.map(ci=>{
+          const ch = CHARS[ci];
+          return '<button type="button" class="duoLeaveCard" data-ci="'+ci+'"><b>'+(ch.disp||ch.name)+'</b><small>'+(ch.en||'')+'</small></button>';
+        }).join('')
+      + '</div>'
+      + '<div class="ebPopBtns"><button type="button" class="ebPopBtn" data-c="1">取消</button><button type="button" class="ebPopBtn pri" data-ok="1">请他们离开</button></div>'
+      + '</div>';
+    document.body.appendChild(mask);
+    const close = ()=>mask.remove();
+    mask.onclick = e=>{ if(e.target === mask) close(); };
+    mask.querySelector('[data-c]').onclick = close;
+    mask.querySelectorAll('.duoLeaveCard').forEach(btn=>{
+      btn.onclick = ()=>{
+        const ci = +btn.dataset.ci;
+        if(selected.has(ci)){ selected.delete(ci); btn.classList.remove('sel'); }
+        else{
+          if(selected.size >= duoMembers.length - 1){ grpToast('至少要留 1 个人在场哦'); return; }
+          selected.add(ci); btn.classList.add('sel');
+        }
+      };
+    });
+    mask.querySelector('[data-ok]').onclick = async ()=>{
+      if(!selected.size){ grpToast('请先选择至少 1 位要离开的角色'); return; }
+      const li = L_INDEX();
+      const pickedLeave = duoMembers.filter(ci => selected.has(ci));
+      const pickedRemain = duoMembers.filter(ci => !selected.has(ci));
+      const includesLoad = pickedLeave.includes(li);
+      const loadRefuse = includesLoad && !loadLeaveWarned;
+      const loadActuallyLeaving = includesLoad && loadLeaveWarned;
+      close();
+      if(duoBusy) return;
+      duoBusy = true; duoQ = []; duoAfterQ = null;
+
+      // 实际离开的人 vs 实际留下的人（若 Load 第一次被请走，他赖着不走）
+      const actualLeave = loadRefuse ? pickedLeave.filter(ci => ci !== li) : pickedLeave.slice();
+      const actualRemain = loadRefuse ? Array.from(new Set(pickedRemain.concat([li]))) : pickedRemain.slice();
+
+      const leaveNames = pickedLeave.map(i => CHARS[i].disp||CHARS[i].name).join('、');
+      const remainNames = pickedRemain.map(i => CHARS[i].disp||CHARS[i].name).join('、');
+      let desc = '';
+      if(loadRefuse){
+        loadLeaveWarned = true;
+        desc = '她请 '+leaveNames+' 离开，但这是第一次请 Load 离开——Load 拒绝离开、赖在原地不走（语气软却偏执），如果还有其他人被点名，其他人正常说完离开。';
+      }else if(loadActuallyLeaving){
+        desc = '这是第二次请 Load 离开，他终于不情不愿地准备走，但留下一句似笑非笑、语气温柔却带着点威胁和占有欲的话。请让即将离开的 '+leaveNames+' 每人留下一句临走反应。';
+      }else{
+        desc = '她决定请 '+leaveNames+' 离开当前房间，只留下 '+remainNames+'。请让即将离开的 '+leaveNames+' 每人留下一句符合人设的临走反应，说完后再离开。';
+      }
+
+      const fb = fallbackLeaveLines(pickedLeave, pickedRemain, loadRefuse);
+      duoQ = await duoAskEvent(desc, pickedLeave, fb);
+      duoQ.forEach(it => duoHist.push({r:'assistant', c:'['+CHARS[it.ci].key+']'+it.text}));
+      duoBusy = false;
+
+      duoAfterQ = async ()=>{
+        if(loadRefuse && actualLeave.length === 0){
+          grpToast('Load 拒绝离开，再请一次他才会走');
+          return;
+        }
+        const realLeaveNames = actualLeave.map(i => CHARS[i].disp||CHARS[i].name).join('、');
+        if(actualRemain.length === 1){
+          const remainIdx = actualRemain[0];
+          forceResetDuo(remainIdx, true);
+          // 回归单人模式，留下的角色承接刚才拉人模式说一句话
+          const followDesc = '刚才的拉人修罗场刚结束，'+realLeaveNames+' 已经被她请走了，现在房间里只剩下你和她两个人。请承接刚才的修罗场氛围，自然地对她说 1~2 句话（符合人设）。';
+          const followFb = fallbackAfterLeaveSolo(remainIdx, realLeaveNames);
+          const followLines = await duoAskEvent(followDesc, [remainIdx], followFb, [remainIdx]);
+          const fl = followLines[0] || followFb[0];
+          if(fl){
+            S.data[remainIdx].msgs.push({r:'assistant', c:fl.text});
+            save();
+            showFig(fl.emo || CHARS[remainIdx].base, false);
+            if(typeof skipTyping === 'function') skipTyping();
+            typeOut(quoteLine(fl.text), ()=>{ if(ttsOn) ttsSpeak(fl.text, CHARS[remainIdx], null); });
+          }else render();
+          grpToast(realLeaveNames + ' 已离开，回到 ' + (CHARS[remainIdx].disp||CHARS[remainIdx].name) + ' 单人模式');
+        }else{
+          recordDuoMemory(duoMembers.slice());
+          duoMembers = actualRemain.slice();
+          applyDuoSpritesForMembers();
+          duoSpot(duoMembers[0]);
+          applyTheme(); updHud();
+          grpToast(loadRefuse ? (realLeaveNames + ' 已离开，但 Load 赖着没走') : (realLeaveNames + ' 已离开，当前剩余 ' + actualRemain.map(i=>CHARS[i].disp||CHARS[i].name).join('、')));
+        }
+        if(loadActuallyLeaving){
+          setTimeout(()=>sendLoadPostLeaveWx(actualRemain.map(i=>CHARS[i].disp||CHARS[i].name).join('和')), 2600);
+        }
+      };
+      duoShowNext();
+    };
+  }
+
+  /* 统一排版与字号的「拉人进来」多选弹窗（与请人离开完全一致，不再上下堆叠） */
+  async function openDuoPick(){
+    if(grpOn){ grpToast('当前已在正常三人同场模式中'); return; }
+    if(document.body.classList.contains('soloHome')){ grpToast('先出门找一个人，再把其他人拉进来玩修罗场~'); return; }
+    if(duoOn){
+      if(duoMembers.length >= 3){
+        grpToast('三个人都已经拉进来了，点顶部「请人离开」可请人离场');
+        return;
+      }
+      const thirdIdx = [0,1,2].find(i => !duoMembers.includes(i));
+      if(thirdIdx == null) return;
+      const tName = CHARS[thirdIdx].disp || CHARS[thirdIdx].name;
+      const ok = (typeof ebModalConfirm === 'function')
+        ? await ebModalConfirm({ title:'再拉第三人进来', msg:'要把 ' + tName + ' 也突然拉进当前修罗场吗？', okText:'把 ' + tName + ' 拉进来' })
+        : confirm('要把 ' + tName + ' 也拉进来吗？');
+      if(ok) upgradeDuoToThree(thirdIdx);
+      return;
+    }
+    const old = document.querySelector('.ebPopMask'); if(old) old.remove();
+    const curCh = CHARS[S.cur];
+    const others = [0,1,2].filter(i => i !== S.cur);
+    const selected = new Set();
+    const mask = document.createElement('div');
+    mask.className = 'ebPopMask';
+    mask.innerHTML = '<div class="ebPopCard">'
+      + '<div class="ebPopTitle">拉人进来</div>'
+      + '<div class="ebPopMsg">当前在场：'+(curCh.disp||curCh.name)+'。选择要拉进来的角色（可多选，全选即拉满三人）：</div>'
+      + '<div class="duoLeaveGrid">'
+      + others.map(ci=>{
+          const ch = CHARS[ci];
+          return '<button type="button" class="duoLeaveCard" data-ci="'+ci+'"><b>'+(ch.disp||ch.name)+'</b><small>'+(ch.en||'')+'</small></button>';
+        }).join('')
+      + '</div>'
+      + '<div class="ebPopBtns"><button type="button" class="ebPopBtn" data-c="1">取消</button><button type="button" class="ebPopBtn pri" data-ok="1">拉进来</button></div>'
+      + '</div>';
+    document.body.appendChild(mask);
+    const close = ()=>mask.remove();
+    mask.onclick = e=>{ if(e.target === mask) close(); };
+    mask.querySelector('[data-c]').onclick = close;
+    mask.querySelectorAll('.duoLeaveCard').forEach(btn=>{
+      btn.onclick = ()=>{
+        const ci = +btn.dataset.ci;
+        if(selected.has(ci)){ selected.delete(ci); btn.classList.remove('sel'); }
+        else{ selected.add(ci); btn.classList.add('sel'); }
+      };
+    });
+    mask.querySelector('[data-ok]').onclick = ()=>{
+      if(!selected.size){ grpToast('请先选择至少 1 位要拉进来的角色'); return; }
+      const picked = others.filter(ci => selected.has(ci));
+      close();
+      if(picked.length >= 2) enterDuoAll();
+      else enterDuoMode(picked[0]);
+    };
   }
 
   async function duoSend(){
-    if(duoBusy) return;
+    if(duoBusy || !duoMembers.length) return;
     const raw = inp.value.trim(); if(!raw) return;
     playUi(); inp.value = ''; inp.style.height = 'auto';
-    duoBusy = true; duoQ = [];
+    duoBusy = true; duoQ = []; duoAfterQ = null;
     if($('duoNextHint')) $('duoNextHint').classList.remove('on');
     duoHist.push({r:'user', c:raw}); bubble('你', raw);
-    const ch1 = CHARS[S.cur], ch2 = CHARS[duoOtherIdx];
+    const activeKeys = duoMembers.map(ci => CHARS[ci].key);
     if(!CFG.base || !CFG.key){
-      const FALL = { c:'（他紫瞳安静落在你身上）亲爱的，当着他的面说这些，你是故意的对吧。', a:'（他挑眉把你拉近半步）喂，别光顾着看他啊，我人还在这儿呢。', b:'（他轻轻弯起眼睛）……如果他不高兴的话，你可以只看着我。' };
-      duoQ = [{ ci:S.cur, emo:ch1.base, text:FALL[ch1.key] }, { ci:duoOtherIdx, emo:ch2.base, text:FALL[ch2.key] }];
+      const FALL = {
+        c:'（他紫瞳安静落在你身上）亲爱的，当着他们的面说这些，你是故意的对吧。',
+        a:'（他挑眉把你拉近半步）喂，别光顾着看别人啊，本主唱人还在这儿呢。',
+        b:'（他轻轻弯起眼睛）……如果他们不高兴的话，你可以只看着我。'
+      };
+      duoQ = duoMembers.map(ci => ({ ci, emo:CHARS[ci].base, text:FALL[CHARS[ci].key] }));
       duoBusy = false; duoShowNext(); return;
     }
     try{
-      const d1 = S.data[S.cur]||{}, d2 = S.data[duoOtherIdx]||{};
-      const sys = '当前是「双人修罗场」：她把 ['+ch2.key+']'+(ch2.disp||ch2.name)+' 拉进了和 ['+ch1.key+']'+(ch1.disp||ch1.name)+' 独处的空间。\n'
-        + '【'+ch1.name+'】好感'+d1.love+'，'+ch1.persona.slice(0,220)+'…'+sceneOutfitPrompt(S.cur)+'\n'
-        + '【'+ch2.name+'】好感'+d2.love+'，'+ch2.persona.slice(0,220)+'…'+sceneOutfitPrompt(duoOtherIdx)+'\n'
-        + '严格按两行输出各自反应（每人1~2句，绝不OOC，行尾可加 [emo:表情]）：\n['+ch1.key+']台词\n['+ch2.key+']台词';
+      const countLbl = duoMembers.length >= 3 ? '三人突发拉人修罗场' : '双人突发拉人修罗场';
+      const sys = '当前是「' + countLbl + '」（独立于修罗场来喽）：在场角色为 ' + duoMembers.map(i => '['+CHARS[i].key+']'+(CHARS[i].disp||CHARS[i].name)).join('、') + '。\n'
+        + '【当前共同所在地点】你们此刻全都在「' + duoCurSceneName() + '」，请务必结合这个地点自然互动。\n'
+        + duoPersonaBlock(duoMembers) + '\n'
+        + '请严格按行输出每个人的反应（每人1~2句，绝不OOC，行尾可加 [emo:表情]）：\n'
+        + duoMembers.map(i => '['+CHARS[i].key+']台词').join('\n');
       const res = await fetch(ebApiEndpoint(CFG.base), {
         method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+CFG.key},
-        body: JSON.stringify({model:CFG.model, temperature:+CFG.temp||0.85, max_tokens:ebMaxTok(), messages:[{role:'system', content:sys}].concat(duoHist.slice(-10))})
+        body: JSON.stringify({model:CFG.model, temperature:+CFG.temp||0.85, max_tokens:ebMaxTok(), messages:[{role:'system', content:sys}].concat(duoHist.slice(-10).map(m=>({role:m.r, content:m.c||m.content||''})))})
       });
       const js = await res.json(), out = js?.choices?.[0]?.message?.content || '';
-      const parsed = parseGrp(out).filter(x=>x.k===ch1.key || x.k===ch2.key);
+      const parsed = parseGrp(out).filter(x => activeKeys.includes(x.k));
       if(parsed.length){
-        parsed.forEach(it=>{ const ci = grpIdx(it.k); duoHist.push({r:'assistant', content:'['+it.k+']'+it.t}); duoQ.push({ ci, emo:it.emo||CHARS[ci].base, text:it.t }); });
-      }else duoQ = [{ ci:S.cur, emo:ch1.base, text:stripMeta(out) || '……' }];
-    }catch(e){ duoQ = [{ ci:S.cur, emo:ch1.base, text:'（网络波动了一下，他皱起眉看着你）' }]; }
+        parsed.forEach(it=>{ const ci = grpIdx(it.k); duoHist.push({r:'assistant', c:'['+it.k+']'+it.t}); duoQ.push({ ci, emo:it.emo||CHARS[ci].base, text:it.t }); });
+      }else duoQ = [{ ci:duoMembers[0], emo:CHARS[duoMembers[0]].base, text:stripMeta(out) || '……' }];
+    }catch(e){ duoQ = [{ ci:duoMembers[0], emo:CHARS[duoMembers[0]].base, text:'（网络波动了一下，他皱起眉看着你）' }]; }
     duoBusy = false; duoShowNext();
   }
 
@@ -1143,15 +2103,23 @@
 
   /* ---------- 7. 事件绑定与全局导出 ---------- */
   function syncGrpCtrlUI(){
+    const h3 = document.querySelector('#mGrpCtrl h3');
+    if(h3) h3.textContent = '修罗场来喽 · 控制面板';
+    const modeB = document.querySelector('#mGrpCtrl .safeRow .srTxt b');
+    if(modeB) modeB.textContent = '修罗场来喽';
     if($('gcModeSw')) $('gcModeSw').classList.toggle('on', !!grpOn);
-    if($('gcModeHint')) $('gcModeHint').textContent = grpOn ? '当前已开启三人同场模式' : '当前为单人模式';
+    if($('gcModeHint')) $('gcModeHint').textContent = grpOn ? ('当前在「'+grpSceneName()+'」修罗场中') : '当前为单人模式';
     if($('gcAutoSw')) $('gcAutoSw').classList.toggle('on', !!grpInteract);
     document.querySelectorAll('#gcAtmosSeg .grpCtrlBtn').forEach(b=>b.classList.toggle('on', b.dataset.a===grpAtmos));
     document.querySelectorAll('#gcCallSeg .grpCtrlBtn').forEach(b=>b.classList.toggle('on', b.dataset.k===grpSoloTalk));
   }
   if($('grpBtn')) $('grpBtn').onclick = ()=>{ syncGrpCtrlUI(); if($('mGrpCtrl')) $('mGrpCtrl').classList.add('on'); };
   if($('gcClose')) $('gcClose').onclick = ()=>$('mGrpCtrl').classList.remove('on');
-  if($('gcModeSw')) $('gcModeSw').onclick = async ()=>{ if(grpOn){ grpExit(); syncGrpCtrlUI(); } else { if($('mGrpCtrl')) $('mGrpCtrl').classList.remove('on'); await grpEnter(); syncGrpCtrlUI(); } };
+  if($('gcModeSw')) $('gcModeSw').onclick = async ()=>{
+    if($('mGrpCtrl')) $('mGrpCtrl').classList.remove('on');
+    if(grpOn) openGrpLeaveModal();
+    else { await grpEnter(); syncGrpCtrlUI(); }
+  };
   if($('gcAutoSw')) $('gcAutoSw').onclick = ()=>{
     if(!grpOn){ grpToast('请先开启三人同场模式'); return; }
     grpInteract = !grpInteract; syncGrpCtrlUI();
@@ -1161,29 +2129,44 @@
   document.querySelectorAll('#gcAtmosSeg .grpCtrlBtn').forEach(b=>{ b.onclick = ()=>{ grpAtmos = b.dataset.a || 'normal'; syncGrpCtrlUI(); grpToast('已切换多人氛围：'+b.textContent); }; });
   document.querySelectorAll('#gcCallSeg .grpCtrlBtn').forEach(b=>{ b.onclick = ()=>{ grpSoloTalk = b.dataset.k || ''; syncGrpCtrlUI(); grpToast(grpSoloTalk ? ('已点名仅 '+b.textContent+' 发言') : '已恢复全员发言'); }; });
 
-  if($('duoExitBtn')) $('duoExitBtn').onclick = exitDuoMode;
+  setDuoBtnLabel();
+  if($('duoExitBtn')) $('duoExitBtn').onclick = openDuoLeaveModal;
   if($('duoPickClose')) $('duoPickClose').onclick = ()=>$('mDuoPick').classList.remove('on');
   if($('figDuo')) $('figDuo').onload = duoLayout;
   window.addEventListener('resize', ()=>{ if(duoOn) duoLayout(); if(grpOn) grpLayout(); });
   document.addEventListener('click', e=>{
-    if(grpOn && !e.target.closest('#inrow,#imgPrev,#opts,button,.modal,#pickWho,#gchat')) grpAdvance();
-    else if(duoOn && !typing && !e.target.closest('#inrow,#wxDrawer,#top,button,.modal,#mPhone,#mCall') && duoQ.length) duoShowNext();
+    if(grpOn && !e.target.closest('#inrow,#imgPrev,#opts,button,.modal,.ebPopMask,#pickWho,#gchat')) grpAdvance();
+    else if(duoOn && !e.target.closest('#inrow,#wxDrawer,#top,button,.modal,.ebPopMask,#mPhone,#mCall')){
+      if(typing){
+        e.stopPropagation();
+        if(typeof skipTyping === 'function') skipTyping();
+        const p = textEl && textEl.lastElementChild;
+        if(p && p.dataset.raw) p.innerHTML = fmt(p.dataset.raw);
+        const hint = $('duoNextHint');
+        if(hint) hint.classList.toggle('on', duoQ.length > 0 || typeof duoAfterQ === 'function');
+      }else if(duoQ.length || typeof duoAfterQ === 'function'){
+        e.stopPropagation();
+        duoShowNext();
+      }
+    }
   }, true);
 
   Object.defineProperties(window, {
-    BGM_VOL:  { get:()=>BGM_VOL, set:v=>{ BGM_VOL = v; }, configurable:true },
-    bgmOn:    { get:()=>bgmOn, set:v=>{ bgmOn = v; }, configurable:true },
-    bgmArmed: { get:()=>bgmArmed, set:v=>{ bgmArmed = v; }, configurable:true },
-    ttsOn:    { get:()=>ttsOn, set:v=>{ ttsOn = v; }, configurable:true },
-    ttsLang:  { get:()=>ttsLang, configurable:true },
-    propOn:   { get:()=>propOn, configurable:true },
-    grpOn:    { get:()=>grpOn, configurable:true },
-    grpCur:   { get:()=>grpCur, configurable:true },
-    duoOn:    { get:()=>duoOn, configurable:true },
-    duoOtherIdx: { get:()=>duoOtherIdx, configurable:true },
-    duoHist:  { get:()=>duoHist, configurable:true }
+    BGM_VOL:     { get:()=>BGM_VOL, set:v=>{ BGM_VOL = v; }, configurable:true },
+    bgmOn:       { get:()=>bgmOn, set:v=>{ bgmOn = v; }, configurable:true },
+    bgmArmed:    { get:()=>bgmArmed, set:v=>{ bgmArmed = v; }, configurable:true },
+    ttsOn:       { get:()=>ttsOn, set:v=>{ ttsOn = v; }, configurable:true },
+    ttsLang:     { get:()=>ttsLang, configurable:true },
+    propOn:      { get:()=>propOn, configurable:true },
+    grpOn:       { get:()=>grpOn, configurable:true },
+    grpCur:      { get:()=>grpCur, configurable:true },
+    duoOn:       { get:()=>duoOn, configurable:true },
+    duoMembers:  { get:()=>duoMembers, configurable:true },
+    duoOtherIdx: { get:()=>duoMembers.length >= 2 ? duoMembers[1] : -1, configurable:true },
+    duoHist:     { get:()=>duoHist, configurable:true }
   });
 
+  window.playFigEnter = playFigEnter;
   window.ebSetAudioVol = ebSetAudioVol;
   window.bgmEl = bgmEl;
   window.bgmKick = bgmKick;
@@ -1226,7 +2209,9 @@
   window.grpClearLine = grpClearLine;
   window.openDuoPick = openDuoPick;
   window.enterDuoMode = enterDuoMode;
+  window.enterDuoAll = enterDuoAll;
   window.exitDuoMode = exitDuoMode;
+  window.openDuoLeaveModal = openDuoLeaveModal;
   window.duoSend = duoSend;
   window.checkAutoReturnReact = checkAutoReturnReact;
 })();
