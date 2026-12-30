@@ -62,7 +62,7 @@ const AP_MAP = {normal:'c_ap_blush_smile',smile:'c_ap_smile',laugh:'c_ap_smile',
 const isDiy = k => typeof k === 'string' && k.indexOf('diy_') === 0;
 
 function pickSrc(ci, emo){
-  const ch = CHARS[ci], o = ch.outfit || 'suit', P = k => ch.key + '_' + k;
+  const ch = CHARS[ci], rawO = ch.outfit || 'suit', o = ((window.grpOn || window.duoOn) && ch.key === 'c' && rawO === 'bare') ? 'suit' : rawO, P = k => ch.key + '_' + k;
   if(o === 'bare' && ch.key === 'c'){
     for(const k of ['c_bare_'+emo, 'c_bare_'+(ALIAS[emo]||'smile'), 'c_bare']){ if(SRC[k]) return SRC[k]; }
     return 'sprites/c_bare.PNG';
@@ -383,7 +383,7 @@ function applyCloth(ci, emo){
   const _ci = (typeof ci === 'number') ? ci : (window.grpOn ? 0 : S.cur);
   const ch = CHARS[_ci] || {}, o = ch.outfit || '';
   const curEmo = emo || (S.data[_ci] && S.data[_ci].lastEmo) || ch.base || 'normal';
-  if(ch.key === 'c' && o === 'bare' && !SRC['c_bare_'+curEmo]){
+  if(ch.key === 'c' && o === 'bare' && !window.grpOn && !window.duoOn && !SRC['c_bare_'+curEmo]){
     let headSrc = '';
     for(const k of ['c_tee_nb_'+curEmo, 'c_tee_nb_'+(ALIAS[curEmo]||'smile'), 'c_'+curEmo, 'c_tee_nb']){
       if(SRC[k]){ headSrc = SRC[k]; break; }
@@ -799,18 +799,21 @@ let outfitTargetIdx = 0, outfitSelKey = '', outfitSelName = '';
 function openOutfitModal(ci){
   outfitTargetIdx = (typeof ci === 'number' && ci >= 0) ? ci : S.cur;
   const ch = CHARS[outfitTargetIdx], d = S.data[outfitTargetIdx] || {};
-  const cur = (d.outfit && ch.outfits.some(o=>o[0]===d.outfit)) ? d.outfit : ch.outfits[0][0];
-  ch.outfit = cur; outfitSelKey = cur; outfitSelName = (ch.outfits.find(o=>o[0]===cur)||[])[1] || cur;
+  const isMulti = !!(window.grpOn || window.duoOn);
+  const rawCur = (d.outfit && ch.outfits.some(o=>o[0]===d.outfit)) ? d.outfit : ch.outfits[0][0];
+  const cur = (isMulti && ch.key==='c' && rawCur==='bare') ? 'suit' : rawCur;
+  ch.outfit = rawCur; outfitSelKey = cur; outfitSelName = (ch.outfits.find(o=>o[0]===cur)||[])[1] || cur;
   $('outfitTitle').textContent = (ch.disp||ch.name) + ' 的衣柜（共 '+ch.outfits.length+' 套）';
   const nbBase = SRC['c_tee_nb'] || 'sprites/c_tee_nb.webp';
   $('ogrid').innerHTML = ch.outfits.map(([k,n])=>{
+    const locked = (isMulti && ch.key==='c' && k==='bare');
     let src = '', cls = ch.key==='c' ? (k==='ap'?'apImg':(k==='bare'?'bareImg':(isDiy(k)?'diyImg':'cStdImg'))) : (ch.key+'Img');
     if(ch.key==='c') src = k==='suit'?(SRC.c_smile||'sprites/c_normal.webp'):(k==='bare'?(SRC.c_bare||'sprites/c_bare.PNG'):(SRC['c_'+k]||('sprites/c_'+k+'.webp')));
     else src = SRC[ch.key+'_'+k] || SRC[ch.key+'_normal'] || ('sprites/'+ch.key+'_'+k+'.webp');
     const imgHtml = (ch.key==='c' && isDiy(k)) ? ('<img loading="lazy" class="diyBaseImg" src="'+nbBase+'" alt=""><img loading="lazy" class="diyImg" src="'+src+'" alt="">') : ('<img loading="lazy" class="'+cls+'" src="'+src+'" alt="">');
-    return '<button type="button" class="oc'+(k===cur?' sel':'')+'" data-o="'+k+'" data-n="'+n+'"><div class="ocThumb">'+imgHtml+'</div><span class="ocLbl">'+n+'</span></button>';
+    return '<button type="button" class="oc'+(k===cur?' sel':'')+(locked?' locked':'')+'" data-o="'+k+'" data-n="'+n+'"'+(locked?' data-lock="单人专属"':'')+'><div class="ocThumb">'+imgHtml+'</div><span class="ocLbl">'+n+'</span></button>';
   }).join('');
-  $('ogrid').querySelectorAll('.oc').forEach(b=>{ b.onclick = ()=>{ outfitSelKey = b.dataset.o; outfitSelName = b.dataset.n; $('ogrid').querySelectorAll('.oc').forEach(x=>x.classList.toggle('sel', x===b)); }; });
+  $('ogrid').querySelectorAll('.oc').forEach(b=>{ b.onclick = ()=>{ if(b.classList.contains('locked')){ grpToast('多人/拉人模式下不可穿裸上身'); return; } outfitSelKey = b.dataset.o; outfitSelName = b.dataset.n; $('ogrid').querySelectorAll('.oc').forEach(x=>x.classList.toggle('sel', x===b)); }; });
   $('mOutfit').classList.add('on');
 }
 

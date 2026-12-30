@@ -798,8 +798,7 @@
     ['c','a','b'].forEach(k=>{
       const im = GIMG[k]; if(!im || !im.getAttribute('src')) return;
       const nw = im.naturalWidth || 640, nh = im.naturalHeight || 1647;
-      const isBare = /c_bare/i.test(im.getAttribute('src') || '');
-      const m = isBare ? {face:Math.round(nw*0.35), topR:0.064} : (FIGT[nw+'x'+nh] || {face:Math.round(nw*0.55), topR:0});
+      const m = FIGT[nw+'x'+nh] || {face:Math.round(nw*0.55), topR:0};
       const iw = Math.round(W * 0.166 * nw / m.face), ih = Math.round(iw * nh / nw);
       im.style.width = iw+'px'; im.style.height = ih+'px';
       const drop = k==='c' ? Math.round(H*0.018) : (k==='b' ? Math.round(H*0.045) : 0);
@@ -828,11 +827,12 @@
       const on = (k === 'c');
       cl.style.transform = 'translateX(-50%) scale(' + (userS * (on ? 1.2 : 1)).toFixed(3) + ')';
       cl.style.filter = on ? 'brightness(1)' : (k == null ? 'brightness(.85)' : 'brightness(.55) grayscale(.45)');
+      cl.style.zIndex = on ? 7 : 4;
     }
   }
   function grpSpotOff(){
     ['c','a','b'].forEach(kk=>{ const im = GIMG[kk]; if(im){ im.style.transform=''; im.style.filter=''; im.style.zIndex=''; } });
-    if($('figCloth')){ $('figCloth').style.transform=''; $('figCloth').style.filter=''; }
+    if($('figCloth')){ $('figCloth').style.transform=''; $('figCloth').style.filter=''; $('figCloth').style.zIndex=''; }
   }
 
   function grpPaint(k, emo){
@@ -1340,6 +1340,7 @@
     grpAutoStop(); grpFlush(); grpClearLine(); grpSpotOff();
     if($('gchat')) $('gchat').innerHTML = '';
     ['c','a','b'].forEach(k=>{ const im = GIMG[k]; if(im) im.removeAttribute('style'); });
+    if($('figCloth')) $('figCloth').removeAttribute('style');
     try{ syncCloth(); }catch(e){}
     if(GIMG.a) GIMG.a.removeAttribute('src');
     if(GIMG.b) GIMG.b.removeAttribute('src');
@@ -1387,8 +1388,7 @@
     if(!imgEl || !imgEl.getAttribute('src')) return null;
     const W = window.innerWidth, H = window.innerHeight;
     const nw = imgEl.naturalWidth || 640, nh = imgEl.naturalHeight || 1647;
-    const isBare = /c_bare/i.test(imgEl.getAttribute('src') || '');
-    const m = isBare ? {face:Math.round(nw*0.35), topR:0.064} : (FIGT[nw+'x'+nh] || {face:Math.round(nw*0.55), topR:0});
+    const m = FIGT[nw+'x'+nh] || {face:Math.round(nw*0.55), topR:0};
     const baseFace = Math.min(W * 0.21, H * 0.145);
     const iw = Math.round(baseFace * nw / m.face), ih = Math.round(iw * nh / nw);
     const drop = roleKey==='c' ? Math.round(H*0.014) : (roleKey==='b' ? Math.round(H*0.036) : 0);
@@ -1424,6 +1424,7 @@
         const on = (ak === 'c');
         cl.classList.toggle('duoLit', on); cl.classList.toggle('duoDim', !on);
         cl.style.transform = 'translateX(-50%) scale(' + (userS * (on ? 1.15 : 0.98)).toFixed(3) + ')';
+        cl.style.zIndex = on ? 8 : 4;
       }
       return;
     }
