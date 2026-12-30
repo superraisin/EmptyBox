@@ -9,9 +9,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#08060a">
 <title>EmptyBox · 空盒子</title>
-<link rel="stylesheet" href="css_base.css?v=12300300">
-<link rel="stylesheet" href="css_splash.css?v=12300300">
-<link rel="stylesheet" href="css_phone.css?v=12300300">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<script>
+window.__EB_VER = Date.now();
+['css_base.css','css_splash.css','css_phone.css'].forEach(function(f){
+  document.write('<link rel="stylesheet" href="'+f+'?v='+window.__EB_VER+'">');
+});
+</script>
 </head>
 <body>
 <audio id="bgm" preload="auto" playsinline></audio>
@@ -875,10 +879,10 @@
   </div>
 </div>
 
-<script src="core.js?v=12300245"></script>
-<script src="story_group.js?v=12300245"></script>
-<script src="splash.js?v=12300245"></script>
-<script src="games.js?v=12300245"></script>
-<script src="phone_os.js?v=12300245"></script>
-<script src="phone_wx.js?v=12300245"></script>
-<script src="phone_apps.js?v=12300245"></script>
+<script>
+['core.js','story_group.js','splash.js','games.js','phone_os.js','phone_wx.js','phone_apps.js'].forEach(function(f){
+  document.write('<script src="'+f+'?v='+(window.__EB_VER||Date.now())+'"><\/script>');
+});
+</script>
+</body>
+</html>
