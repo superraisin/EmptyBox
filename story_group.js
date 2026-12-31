@@ -1450,17 +1450,48 @@
     return { w:iw, h:ih, top:Math.round(baseTop - m.topR*ih + drop) };
   }
 
+  function ensureDuoCloth(){
+    let el = $('figDuoCloth');
+    if(!el){
+      const f2 = $('figDuo');
+      if(f2 && f2.parentNode){
+        el = document.createElement('img');
+        el.id = 'figDuoCloth';
+        el.alt = '';
+        f2.parentNode.insertBefore(el, f2.nextSibling);
+      }
+    }
+    return el;
+  }
+  function applyDuoCloth(ci){
+    const el = ensureDuoCloth(); if(!el) return;
+    const ch = CHARS[ci] || {}, d = S.data[ci] || {};
+    const o = d.outfit || ch.outfit || '';
+    const src = (ch.key === 'c' && isDiy(o)) ? (SRC['c_'+o] || ('sprites/c_'+o+'.webp')) : '';
+    if(src){
+      if(el.getAttribute('src') !== src) el.src = src;
+      el.style.opacity = ''; el.style.filter = ''; el.style.transition = '';
+      el.classList.add('on');
+    }else{
+      el.classList.remove('on','duoLit','duoDim');
+      el.removeAttribute('src'); el.removeAttribute('style');
+    }
+  }
+
   function duoLayout(){
     if(!duoOn) return;
     if(duoMembers.length >= 3){ layoutThreeSprites(); return; }
-    const f1 = $('fig'), f1c = $('figCloth'), f2 = $('figDuo');
+    const f1 = $('fig'), f1c = $('figCloth'), f2 = $('figDuo'), f2c = $('figDuoCloth');
     const b1 = calcDuoBox(f1, (CHARS[duoMembers[0]] && CHARS[duoMembers[0]].key) || 'c');
     if(b1 && f1){
       f1.style.width = b1.w+'px'; f1.style.height = b1.h+'px'; f1.style.top = b1.top+'px';
       if(f1c && f1c.classList.contains('on')){ f1c.style.width='auto'; f1c.style.height=b1.h+'px'; f1c.style.top=b1.top+'px'; }
     }
     const b2 = calcDuoBox(f2, (CHARS[duoMembers[1]] && CHARS[duoMembers[1]].key) || 'a');
-    if(b2 && f2){ f2.style.width = b2.w+'px'; f2.style.height = b2.h+'px'; f2.style.top = b2.top+'px'; }
+    if(b2 && f2){
+      f2.style.width = b2.w+'px'; f2.style.height = b2.h+'px'; f2.style.top = b2.top+'px';
+      if(f2c && f2c.classList.contains('on')){ f2c.style.width='auto'; f2c.style.height=b2.h+'px'; f2c.style.top=b2.top+'px'; }
+    }
   }
 
   function duoSpot(activeCi){
@@ -1485,14 +1516,15 @@
       }
       return;
     }
-    const f1 = $('fig'), f1c = $('figCloth'), f2 = $('figDuo'); if(!f1 || !f2) return;
+    const f1 = $('fig'), f1c = $('figCloth'), f2 = $('figDuo'), f2c = $('figDuoCloth'); if(!f1 || !f2) return;
     const isMain = (activeCi === duoMembers[0]);
     const litS = (window.innerHeight >= window.innerWidth) ? 1.08 : 1.10;
     const s1 = (userS * (isMain ? litS : 0.98)).toFixed(3);
     const s2 = (userS * (!isMain ? litS : 0.98)).toFixed(3);
     f1.classList.toggle('duoLit', isMain); f1.classList.toggle('duoDim', !isMain); f1.style.transform = 'translateX(-50%) scale('+s1+')';
-    if(f1c){ f1c.classList.toggle('duoLit', isMain); f1c.classList.toggle('duoDim', !isMain); f1c.style.transform = 'translateX(-50%) scale('+s1+')'; }
+    if(f1c){ f1c.classList.toggle('duoLit', isMain); f1c.classList.toggle('duoDim', !isMain); f1c.style.transform = 'translateX(-50%) scale('+s1+')'; f1c.style.zIndex = isMain ? 8 : 5; }
     f2.classList.toggle('duoLit', !isMain); f2.classList.toggle('duoDim', isMain); f2.style.transform = 'translateX(-50%) scale('+s2+')';
+    if(f2c && f2c.classList.contains('on')){ f2c.classList.toggle('duoLit', !isMain); f2c.classList.toggle('duoDim', isMain); f2c.style.transform = 'translateX(-50%) scale('+s2+')'; f2c.style.zIndex = !isMain ? 8 : 5; }
   }
 
   function duoPaintChar(ci, emo){
@@ -1503,6 +1535,7 @@
     }else if($('figDuo')){
       const src = pickSrc(ci, emo || ch.base);
       if(src) $('figDuo').src = src;
+      applyDuoCloth(ci);
     }
   }
 
@@ -1625,10 +1658,11 @@
       duoOn = false; duoMembers = []; duoQ = []; duoAfterQ = null;
       document.body.classList.remove('duo', 'duo3');
       if($('duoNextHint')) $('duoNextHint').classList.remove('on');
-      [$('fig'), $('figCloth'), $('figDuo'), $('figA'), $('figB')].forEach(el=>{
+      [$('fig'), $('figCloth'), $('figDuo'), $('figDuoCloth'), $('figA'), $('figB')].forEach(el=>{
         if(el){ el.classList.remove('duoLit','duoDim'); el.removeAttribute('style'); }
       });
       if($('figDuo')) $('figDuo').removeAttribute('src');
+      if($('figDuoCloth')){ $('figDuoCloth').classList.remove('on','duoLit','duoDim'); $('figDuoCloth').removeAttribute('src'); }
       if($('figA')) $('figA').removeAttribute('src');
       if($('figB')) $('figB').removeAttribute('src');
       S.cur = li;
@@ -1644,7 +1678,7 @@
       lastLine.onAfter = ()=>{
         playSnapSfx();
         requestAnimationFrame(()=>{
-          ['figDuo','figA','figB'].forEach(id=>{
+          ['figDuo','figDuoCloth','figA','figB'].forEach(id=>{
             const el = $(id);
             if(el && el.getAttribute('src')){
               el.style.transition = 'opacity .5s ease, filter .5s ease';
@@ -1710,6 +1744,32 @@
       b: {ci:remainIdx, emo:'smile', text:'（房间重新安静下来，他轻轻弯起眼睛，指尖极轻地碰了碰你的手背）……'+leaveNames+'走了。谢谢你……最后留下来的人是我。'}
     };
     return [MAP[rk] || MAP.c];
+  }
+
+  /* 三人请走 1 人、还剩 2 人时，留下来的两个人的承接反应 */
+  function fallbackAfterLeaveDuo(remainIdxs, leaveNames, loadRefuse){
+    const lineFor = ci => {
+      const k = CHARS[ci].key;
+      if(k === 'c'){
+        return {
+          ci, emo: loadRefuse ? 'closed' : 'flat',
+          text: loadRefuse
+            ? ('（门刚合上，他紫瞳落回你身上，唇角微微弯起）'+leaveNames+'已经走了。至于我——亲爱的，我说过哪儿也不去。')
+            : ('（他听见关门声，紫瞳平静地扫过留下的另一个人，再落回你脸上）少了一个人，倒是安静了些。亲爱的，接下来是不是该轮到他走了？')
+        };
+      }
+      if(k === 'a'){
+        return {
+          ci, emo:'grin',
+          text:'（他挑眉目送'+leaveNames+'出门，转头冲你哼笑一声）行啊，先请走一个——不过屋里怎么还剩个碍眼的？'
+        };
+      }
+      return {
+        ci, emo:'smile',
+        text:'（他目送'+leaveNames+'离开，轻轻收回视线望向你，声音很软）……'+leaveNames+'先回去了呢。现在只剩我们几个，你会不会觉得自在一点？'
+      };
+    };
+    return remainIdxs.map(lineFor);
   }
 
   /* 人设预设兜底：单人拉 1 人（区分是否刚被 Load 打响指清走过） */
@@ -1820,6 +1880,7 @@
   function applyDuoSpritesForMembers(){
     if(duoMembers.length >= 3){
       document.body.classList.add('duo', 'duo3');
+      if($('figDuoCloth')){ $('figDuoCloth').classList.remove('on','duoLit','duoDim'); $('figDuoCloth').removeAttribute('src'); $('figDuoCloth').removeAttribute('style'); }
       ['a','b'].forEach(k=>{ const im = GIMG[k]; if(im){ im.style.opacity=''; im.style.filter=''; im.style.transition=''; } });
       ['c','a','b'].forEach(k=>{ const ci = grpIdx(k); grpPaint(k, (S.data[ci] && S.data[ci].lastEmo) || CHARS[ci].base); });
       setTimeout(duoLayout, 80);
@@ -1830,6 +1891,7 @@
       const c1 = CHARS[duoMembers[0]], c2 = CHARS[duoMembers[1]], f2 = $('figDuo');
       S.cur = duoMembers[0];
       if(f2){ c2.outfit = (S.data[duoMembers[1]] && S.data[duoMembers[1]].outfit) || c2.outfits[0][0]; f2.src = pickSrc(duoMembers[1], (S.data[duoMembers[1]] && S.data[duoMembers[1]].lastEmo) || c2.base); f2.style.opacity = ''; f2.style.filter = ''; f2.style.transition = ''; }
+      applyDuoCloth(duoMembers[1]);
       showFig((S.data[duoMembers[0]] && S.data[duoMembers[0]].lastEmo) || c1.base, true);
       setTimeout(duoLayout, 80);
     }
@@ -1862,6 +1924,7 @@
     setDuoBtnLabel();
     applyDuoSpritesForMembers();
     playFigEnter($('figDuo'), 20);
+    if($('figDuoCloth') && $('figDuoCloth').classList.contains('on')) playFigEnter($('figDuoCloth'), 20);
     duoSpot(otherIdx);
     updHud();
     grpToast('已将 ' + (CHARS[otherIdx].disp||CHARS[otherIdx].name) + ' 拉进当前场景！');
@@ -1948,10 +2011,11 @@
     duoOn = false; duoBusy = false; duoActiveCi = -1; duoMembers = []; duoQ = []; duoAfterQ = null; loadLeaveWarned = false;
     document.body.classList.remove('duo', 'duo3');
     if($('duoNextHint')) $('duoNextHint').classList.remove('on');
-    [$('fig'), $('figCloth'), $('figDuo'), $('figA'), $('figB')].forEach(el=>{
+    [$('fig'), $('figCloth'), $('figDuo'), $('figDuoCloth'), $('figA'), $('figB')].forEach(el=>{
       if(el){ el.classList.remove('duoLit','duoDim'); el.removeAttribute('style'); }
     });
     if($('figDuo')) $('figDuo').removeAttribute('src');
+      if($('figDuoCloth')){ $('figDuoCloth').classList.remove('on','duoLit','duoDim'); $('figDuoCloth').removeAttribute('src'); }
     if($('figA')) $('figA').removeAttribute('src');
     if($('figB')) $('figB').removeAttribute('src');
     S.cur = finalCur;
@@ -2056,6 +2120,16 @@
           duoSpot(duoMembers[0]);
           applyTheme(); updHud();
           grpToast(loadRefuse ? (realLeaveNames + ' 已离开，但 Load 赖着没走') : (realLeaveNames + ' 已离开，当前剩余 ' + actualRemain.map(i=>CHARS[i].disp||CHARS[i].name).join('、')));
+          // 走掉的人的告别话只留回放，对话框立刻切为留下来的两个人的承接反应
+          const followDesc = '刚才的拉人修罗场里，'+realLeaveNames+' 已经被她请走了'+(loadRefuse ? '（但 Load 赖着没走）' : '')+'，现在房间里还剩下 '+actualRemain.map(i=>CHARS[i].disp||CHARS[i].name).join('和')+' 两个人陪着她。请让留下来的两个人各说 1 句承接反应。';
+          const followFb = fallbackAfterLeaveDuo(actualRemain, realLeaveNames, loadRefuse);
+          duoBusy = true;
+          duoQ = await duoAskEvent(followDesc, actualRemain, followFb, actualRemain);
+          duoBusy = false;
+          if(duoOn){
+            duoQ.forEach(it => duoHist.push({r:'assistant', c:'['+CHARS[it.ci].key+']'+it.text}));
+            duoShowNext();
+          }
         }
         if(loadActuallyLeaving){
           setTimeout(()=>sendLoadPostLeaveWx(actualRemain.map(i=>CHARS[i].disp||CHARS[i].name).join('和')), 2600);

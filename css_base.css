@@ -150,11 +150,11 @@ body:not(.grp) #fig{pointer-events:auto;cursor:pointer}
 body:not(.grp) #fig.on, body:not(.grp) #figCloth.on{transform:translateX(-50%) scale(var(--fig-scale,1))}
 #figCloth{display:none;pointer-events:none;opacity:0}
 #figCloth.on{display:block;opacity:1}
-#figA,#figB,#figDuo{display:none;position:absolute;pointer-events:none;object-fit:contain;object-position:center top;transform-origin:50% 0%}
-body.duo #figDuo{display:block}
-body.duo.duo3 #figDuo{display:none!important}
-body.duo #fig.duoDim,body.duo #figCloth.duoDim,body.duo #figDuo.duoDim,body.duo.duo3 #figA.duoDim,body.duo.duo3 #figB.duoDim{filter:brightness(.56) saturate(.72)}
-body.duo #fig.duoLit,body.duo #figCloth.duoLit,body.duo #figDuo.duoLit,body.duo.duo3 #figA.duoLit,body.duo.duo3 #figB.duoLit{filter:brightness(1.04) drop-shadow(0 10px 26px rgba(0,0,0,.65));z-index:7}
+#figA,#figB,#figDuo,#figDuoCloth{display:none;position:absolute;pointer-events:none;object-fit:contain;object-position:center top;transform-origin:50% 0%}
+body.duo #figDuo,body.duo #figDuoCloth.on{display:block}
+body.duo.duo3 #figDuo,body.duo.duo3 #figDuoCloth{display:none!important}
+body.duo #fig.duoDim,body.duo #figCloth.duoDim,body.duo #figDuo.duoDim,body.duo #figDuoCloth.duoDim,body.duo.duo3 #figA.duoDim,body.duo.duo3 #figB.duoDim{filter:brightness(.56) saturate(.72)}
+body.duo #fig.duoLit,body.duo #figCloth.duoLit,body.duo #figDuo.duoLit,body.duo #figDuoCloth.duoLit,body.duo.duo3 #figA.duoLit,body.duo.duo3 #figB.duoLit{filter:brightness(1.04) drop-shadow(0 10px 26px rgba(0,0,0,.65));z-index:7}
 @media (orientation:portrait){
   #fig{top:20vh;height:88vh}
   #fig[src*="c_"],#fig[src*="c_tee"],#figCloth{top:17vh;height:97.3vh}
@@ -167,7 +167,7 @@ body.duo #fig.duoLit,body.duo #figCloth.duoLit,body.duo #figDuo.duoLit,body.duo.
   #fig[src*="sprites/b_"]{top:20.2vh;height:97vh;left:53%}
   #fig[src*="b_casual"]{top:20.2vh;height:88.5vh;left:47%}
   body.duo #fig,body.duo #figCloth{left:29%!important;top:21vh;height:78vh;z-index:4}
-  body.duo #figDuo{left:71%!important;top:21vh;height:78vh;z-index:4;transform:translateX(-50%)}
+  body.duo #figDuo,body.duo #figDuoCloth{left:71%!important;top:21vh;height:78vh;z-index:4;transform:translateX(-50%)}
   body.duo.duo3 #fig,body.duo.duo3 #figA,body.duo.duo3 #figB,body.duo.duo3 #figCloth.on,
   body.grp #figwrap.grp #fig,body.grp #figwrap.grp #figA,body.grp #figwrap.grp #figB,body.grp #figwrap.grp #figCloth.on{display:block!important;position:absolute;opacity:1}
   body.duo.duo3 #figA,body.grp #figwrap.grp #figA{left:20%!important;z-index:2}
@@ -186,7 +186,7 @@ body.duo #fig.duoLit,body.duo #figCloth.duoLit,body.duo #figDuo.duoLit,body.duo.
   #fig[src*="sprites/b_"]{top:9vh;height:128vh;left:53%}
   #fig[src*="b_casual"]{top:9vh;height:118vh;left:47%}
   body.duo #fig,body.duo #figCloth{left:33%!important;top:8vh;height:112vh;z-index:4}
-  body.duo #figDuo{left:67%!important;top:8vh;height:112vh;z-index:4;transform:translateX(-50%)}
+  body.duo #figDuo,body.duo #figDuoCloth{left:67%!important;top:8vh;height:112vh;z-index:4;transform:translateX(-50%)}
   body.duo.duo3 #fig,body.duo.duo3 #figA,body.duo.duo3 #figB,body.duo.duo3 #figCloth.on,
   #figwrap.grp #fig,#figwrap.grp #figA,#figwrap.grp #figB,#figwrap.grp #figCloth.on{display:block!important;position:absolute;opacity:1}
   body.duo.duo3 #fig,body.duo.duo3 #figCloth.on,#figwrap.grp #fig,#figwrap.grp #figCloth.on{left:50%!important;z-index:3}
