@@ -501,9 +501,9 @@
     const t = String(raw);
     const a = (t.match(/我爱你/g)||[]).length, b = (t.match(/我喜欢你/g)||[]).length;
     let dLove = 0, dMood = 0, dAnger = 0;
-    if(a){ dLove += 10*a; dMood += 8*a; dAnger += 10*a; }
-    if(b){ dLove += 5*b; dMood += 5*b; dAnger += 6*b; }
-    if(!a && !b && SWEET.test(t)){ dLove += 2; dMood += 4; dAnger += 4; }
+    if(a){ dLove += 10*a; dMood += 1*a; dAnger += 10*a; }
+    if(b){ dLove += 5*b; dMood += 1*b; dAnger += 6*b; }
+    if(!a && !b && SWEET.test(t)){ dLove += 2; dMood += 1; dAnger += 4; }
     if(!dLove && !dMood && !dAnger) return 0;
     if(!d.breakOn){
       d.love = Math.max(-100, Math.min(100, (d.love||0) + dLove));
@@ -661,7 +661,7 @@
   const CHAR_DEFAULT_SCENE = { c:'lib_1', a:'bg_street', b:'sch_artroom' };
 
   let grpOn = false, grpBusy = false, grpAtmos = 'normal', grpSoloTalk = '', grpInteract = false, grpAutoT = null, grpCur = null, grpPending = null, grpKicking = false;
-  let grpQ = [], grpQI = 0, grpTypeT = null, grpHoldT = null, grpWaitRes = null, grpTypingFull = null;
+  let grpQ = [], grpQI = 0, grpTypeT = null, grpTypeRes = null, grpHoldT = null, grpWaitRes = null, grpTypingFull = null;
   let grpCurScene = 'sch_corridor', grpLastScene = '';
   if(!S.grp || typeof S.grp !== 'object') S.grp = {};
   if(!Array.isArray(S.grp.msgs)) S.grp.msgs = [];
@@ -670,7 +670,13 @@
   function grpAutoStop(){ grpInteract = false; clearTimeout(grpAutoT); grpAutoT = null; }
   function grpHint(on){ const n = $('grpNext'); if(n) n.classList.toggle('on', !!on); }
   function grpClearLine(){ if($('grpWho')) $('grpWho').innerHTML = ''; if($('grpTx')) $('grpTx').innerHTML = ''; grpHint(false); }
-  function grpFlush(){ grpQ = []; grpQI = 0; clearInterval(grpTypeT); grpTypeT = null; clearTimeout(grpHoldT); grpHoldT = null; }
+  function grpFlush(){
+    grpQ = []; grpQI = 0;
+    clearInterval(grpTypeT); grpTypeT = null; grpTypingFull = null;
+    if(typeof grpTypeRes === 'function'){ const tr = grpTypeRes; grpTypeRes = null; tr(); }
+    clearTimeout(grpHoldT); grpHoldT = null;
+    if(typeof grpWaitRes === 'function'){ const wr = grpWaitRes; grpWaitRes = null; wr(); }
+  }
   function playFigEnter(el, delayMs, durMs){
     if(!el) return;
     const dur = durMs || 560;
@@ -792,41 +798,71 @@
     return SETS[Math.floor(Math.random() * SETS.length)];
   }
 
+  function fallbackDimFor(k, src){
+    const s = String(src || '');
+    if(k === 'a') return /a_jk/.test(s) ? [640, 1197] : [640, 1241];
+    if(k === 'b') return /b_casual/.test(s) ? [640, 1438] : [640, 1677];
+    if(/c_tee_nb/.test(s)) return [640, 1375];
+    if(/c_ap/.test(s)) return [875, 1650];
+    if(/c_think/.test(s)) return [640, 1810];
+    return [640, 1647];
+  }
+
+  const GRP_ROLE_SCALE = { a:1.09, c:0.94, b:1.00 };
+
   function layoutThreeSprites(){
-    const W = window.innerWidth, H = window.innerHeight, baseTop = Math.round(H*0.175);
+    const W = window.innerWidth, H = window.innerHeight;
+    const isPort = H >= W, isNarrow = isPort && (W / H) < 0.56;
+    const faceSize = isPort
+      ? Math.min(H * 0.146, W * (isNarrow ? 0.285 : 0.235))
+      : Math.min(W * 0.166, H * 0.250);
+    const baseTop = Math.round(H * (isPort ? (isNarrow ? 0.215 : 0.188) : 0.145));
     let figH = 0;
     ['c','a','b'].forEach(k=>{
       const im = GIMG[k]; if(!im || !im.getAttribute('src')) return;
-      const nw = im.naturalWidth || 640, nh = im.naturalHeight || 1647;
-      const m = FIGT[nw+'x'+nh] || {face:Math.round(nw*0.55), topR:0};
-      const iw = Math.round(W * 0.166 * nw / m.face), ih = Math.round(iw * nh / nw);
+      if(!im.complete || !im.naturalWidth){
+        im.onload = ()=>{ if(grpOn || (duoOn && duoMembers.length >= 3)) layoutThreeSprites(); };
+      }
+      const fb = fallbackDimFor(k, im.getAttribute('src'));
+      const nw = im.naturalWidth || fb[0], nh = im.naturalHeight || fb[1];
+      const m = FIGT[nw+'x'+nh] || {face:Math.round(nw*0.54), topR:0};
+      const roleS = GRP_ROLE_SCALE[k] || 1;
+      const iw = Math.round(faceSize * roleS * nw / m.face), ih = Math.round(iw * nh / nw);
       im.style.width = iw+'px'; im.style.height = ih+'px';
-      const drop = k==='c' ? Math.round(H*0.018) : (k==='b' ? Math.round(H*0.045) : 0);
+      const drop = k==='c' ? Math.round(H * 0.018) : (k==='b' ? Math.round(H * 0.030) : 0);
       im.style.top = Math.round(baseTop - m.topR*ih + drop) + 'px';
       if(k === 'c') figH = ih;
     });
     const cl = $('figCloth'), cf = GIMG.c;
     if(cl && cf){
-      if(cl.classList.contains('on') && cf.getAttribute('src')){ cl.style.width='auto'; cl.style.height=figH+'px'; cl.style.top=cf.style.top; }
-      else { cl.style.height=''; cl.style.top=''; }
+      if(cl.classList.contains('on') && cf.getAttribute('src') && figH){
+        cl.style.width = 'auto'; cl.style.height = figH + 'px'; cl.style.top = cf.style.top;
+      }else{
+        cl.style.width = ''; cl.style.height = ''; cl.style.top = '';
+      }
     }
   }
   function grpLayout(){ if(grpOn) layoutThreeSprites(); }
 
   function grpSpot(k){
     const userS = (typeof figScaleFactor === 'function') ? figScaleFactor() : 1;
+    const isPort = window.innerHeight >= window.innerWidth;
+    const litS = isPort ? 1.09 : 1.11;
+    const dimS = 0.98;
     ['c','a','b'].forEach(kk=>{
       const im = GIMG[kk]; if(!im) return;
       const on = (kk === k);
-      im.style.transform = 'translateX(-50%) scale(' + (userS * (on ? 1.2 : 1)).toFixed(3) + ')';
-      im.style.filter = on ? 'brightness(1)' : (k == null ? 'brightness(.85)' : 'brightness(.55) grayscale(.45)');
+      const sc = k == null ? 1 : (on ? litS : dimS);
+      im.style.transform = 'translateX(-50%) scale(' + (userS * sc).toFixed(3) + ')';
+      im.style.filter = on ? 'brightness(1.03) drop-shadow(0 10px 26px rgba(0,0,0,.62))' : (k == null ? 'brightness(.88)' : 'brightness(.56) grayscale(.38)');
       im.style.zIndex = on ? 6 : (kk==='c' ? 3 : (kk==='a' ? 2 : 1));
     });
     const cl = $('figCloth');
     if(cl && cl.classList.contains('on')){
       const on = (k === 'c');
-      cl.style.transform = 'translateX(-50%) scale(' + (userS * (on ? 1.2 : 1)).toFixed(3) + ')';
-      cl.style.filter = on ? 'brightness(1)' : (k == null ? 'brightness(.85)' : 'brightness(.55) grayscale(.45)');
+      const sc = k == null ? 1 : (on ? litS : dimS);
+      cl.style.transform = 'translateX(-50%) scale(' + (userS * sc).toFixed(3) + ')';
+      cl.style.filter = on ? 'brightness(1.03)' : (k == null ? 'brightness(.88)' : 'brightness(.56) grayscale(.38)');
       cl.style.zIndex = on ? 7 : 4;
     }
   }
@@ -994,7 +1030,7 @@
       ['a','b'].forEach(k=>{ const im = GIMG[k]; if(im){ im.style.transition='opacity .65s'; im.style.opacity='0'; im.classList.remove('on'); } });
       const line = '（他抬手在空气里轻轻一划——左边那个、右边那个，一起没有了。房间只剩他站在原地看着你）……我说过，我这儿不留别人。现在，只有我们两个了。';
       S.grp.msgs.push({r:'assistant', k:'c', c:line});
-      d.anger = 0; if((d.mood|0)<=0) d.mood = 55; if((d.love|0)<=0) d.love = 1;
+      d.anger = 0; if((d.love|0)<=0) d.love = 1;
       updHud(); grpRender(); grpFlush(); grpShowLine('c', line); save();
       setTimeout(()=>{
         grpKicking = false;
@@ -1026,10 +1062,13 @@
       if(grpCheckKick() || !grpOn) break;
       await new Promise(res=>{
         const full = grpCleanMeta(it.t), tx = $('grpTx');
-        let i = 0; grpTypingFull = full; if(tx) tx.innerHTML = '';
+        let i = 0; grpTypingFull = full; grpTypeRes = res; if(tx) tx.innerHTML = '';
         grpTypeT = setInterval(()=>{
           i++; if(tx) tx.innerHTML = grpRich(full, i);
-          if(i >= full.length){ clearInterval(grpTypeT); grpTypeT = null; grpTypingFull = null; res(); }
+          if(i >= full.length){
+            clearInterval(grpTypeT); grpTypeT = null; grpTypingFull = null;
+            const tr = grpTypeRes; grpTypeRes = null; if(typeof tr === 'function') tr();
+          }
         }, 28);
       });
       if(!grpOn) break;
@@ -1045,7 +1084,13 @@
 
   function grpAdvance(){
     if(!grpOn) return false;
-    if(grpTypeT){ clearInterval(grpTypeT); grpTypeT = null; if($('grpTx') && grpTypingFull != null) $('grpTx').innerHTML = grpRich(grpTypingFull, grpTypingFull.length); grpTypingFull = null; return true; }
+    if(grpTypeT){
+      clearInterval(grpTypeT); grpTypeT = null;
+      if($('grpTx') && grpTypingFull != null) $('grpTx').innerHTML = grpRich(grpTypingFull, grpTypingFull.length);
+      grpTypingFull = null;
+      const tr = grpTypeRes; grpTypeRes = null; if(typeof tr === 'function') tr();
+      return true;
+    }
     if(typeof grpWaitRes === 'function'){ const r = grpWaitRes; grpWaitRes = null; grpHint(false); r(); return true; }
     return false;
   }
@@ -1335,7 +1380,8 @@
   function grpExit(opts){
     if(!grpOn) return;
     const o = opts || {};
-    grpOn = false; document.body.classList.remove('grp');
+    grpOn = false; grpBusy = false; grpPending = null; grpCur = null; grpKicking = false;
+    document.body.classList.remove('grp');
     if($('figwrap')) $('figwrap').classList.remove('grp');
     grpAutoStop(); grpFlush(); grpClearLine(); grpSpotOff();
     if($('gchat')) $('gchat').innerHTML = '';
@@ -1379,7 +1425,7 @@
   }
 
   /* ---------- 5. 拉人修罗场模式（2/3人独立 + Load响指彩蛋 + Load两次请离+微信联动 + 回归单人承接 + 统一逐字打字） ---------- */
-  let duoOn = false, duoMembers = [], duoQ = [], duoBusy = false, duoHist = [], duoAfterQ = null;
+  let duoOn = false, duoMembers = [], duoQ = [], duoBusy = false, duoHist = [], duoAfterQ = null, duoActiveCi = -1;
   let loadLeaveWarned = false, loadSnapBlocked = false, loadLastSnapNames = '';
 
   function setDuoBtnLabel(){ setTopExitBtn('请人离开', openDuoLeaveModal); }
@@ -1387,12 +1433,21 @@
   function calcDuoBox(imgEl, roleKey){
     if(!imgEl || !imgEl.getAttribute('src')) return null;
     const W = window.innerWidth, H = window.innerHeight;
-    const nw = imgEl.naturalWidth || 640, nh = imgEl.naturalHeight || 1647;
-    const m = FIGT[nw+'x'+nh] || {face:Math.round(nw*0.55), topR:0};
-    const baseFace = Math.min(W * 0.21, H * 0.145);
-    const iw = Math.round(baseFace * nw / m.face), ih = Math.round(iw * nh / nw);
-    const drop = roleKey==='c' ? Math.round(H*0.014) : (roleKey==='b' ? Math.round(H*0.036) : 0);
-    return { w:iw, h:ih, top:Math.round(H*0.145 - m.topR*ih + drop) };
+    const isPort = H >= W, isNarrow = isPort && (W / H) < 0.56;
+    if(!imgEl.complete || !imgEl.naturalWidth){
+      imgEl.onload = ()=>{ if(duoOn && duoMembers.length === 2) duoLayout(); };
+    }
+    const fb = fallbackDimFor(roleKey, imgEl.getAttribute('src'));
+    const nw = imgEl.naturalWidth || fb[0], nh = imgEl.naturalHeight || fb[1];
+    const m = FIGT[nw+'x'+nh] || {face:Math.round(nw*0.54), topR:0};
+    const baseFace = isPort
+      ? Math.min(H * 0.156, W * (isNarrow ? 0.315 : 0.255))
+      : Math.min(W * 0.185, H * 0.258);
+    const roleS = GRP_ROLE_SCALE[roleKey] || 1;
+    const iw = Math.round(baseFace * roleS * nw / m.face), ih = Math.round(iw * nh / nw);
+    const baseTop = Math.round(H * (isPort ? (isNarrow ? 0.205 : 0.178) : 0.135));
+    const drop = roleKey==='c' ? Math.round(H*0.018) : (roleKey==='b' ? Math.round(H*0.030) : 0);
+    return { w:iw, h:ih, top:Math.round(baseTop - m.topR*ih + drop) };
   }
 
   function duoLayout(){
@@ -1409,29 +1464,32 @@
   }
 
   function duoSpot(activeCi){
+    if(typeof activeCi === 'number' && activeCi >= 0) duoActiveCi = activeCi;
     const userS = (typeof figScaleFactor === 'function') ? figScaleFactor() : 1;
     if(duoMembers.length >= 3){
       const ak = (CHARS[activeCi] && CHARS[activeCi].key) || 'c';
+      const litS = (window.innerHeight >= window.innerWidth) ? 1.09 : 1.11;
       ['c','a','b'].forEach(kk=>{
         const im = GIMG[kk]; if(!im) return;
         const on = (kk === ak);
         im.classList.toggle('duoLit', on); im.classList.toggle('duoDim', !on);
-        im.style.transform = 'translateX(-50%) scale(' + (userS * (on ? 1.15 : 0.98)).toFixed(3) + ')';
+        im.style.transform = 'translateX(-50%) scale(' + (userS * (on ? litS : 0.98)).toFixed(3) + ')';
         im.style.zIndex = on ? 7 : (kk==='c' ? 3 : (kk==='a' ? 2 : 1));
       });
       const cl = $('figCloth');
       if(cl && cl.classList.contains('on')){
         const on = (ak === 'c');
         cl.classList.toggle('duoLit', on); cl.classList.toggle('duoDim', !on);
-        cl.style.transform = 'translateX(-50%) scale(' + (userS * (on ? 1.15 : 0.98)).toFixed(3) + ')';
+        cl.style.transform = 'translateX(-50%) scale(' + (userS * (on ? litS : 0.98)).toFixed(3) + ')';
         cl.style.zIndex = on ? 8 : 4;
       }
       return;
     }
     const f1 = $('fig'), f1c = $('figCloth'), f2 = $('figDuo'); if(!f1 || !f2) return;
     const isMain = (activeCi === duoMembers[0]);
-    const s1 = (userS * (isMain ? 1.06 : 0.96)).toFixed(3);
-    const s2 = (userS * (!isMain ? 1.06 : 0.96)).toFixed(3);
+    const litS = (window.innerHeight >= window.innerWidth) ? 1.08 : 1.10;
+    const s1 = (userS * (isMain ? litS : 0.98)).toFixed(3);
+    const s2 = (userS * (!isMain ? litS : 0.98)).toFixed(3);
     f1.classList.toggle('duoLit', isMain); f1.classList.toggle('duoDim', !isMain); f1.style.transform = 'translateX(-50%) scale('+s1+')';
     if(f1c){ f1c.classList.toggle('duoLit', isMain); f1c.classList.toggle('duoDim', !isMain); f1c.style.transform = 'translateX(-50%) scale('+s1+')'; }
     f2.classList.toggle('duoLit', !isMain); f2.classList.toggle('duoDim', isMain); f2.style.transform = 'translateX(-50%) scale('+s2+')';
@@ -1460,6 +1518,7 @@
     if(typeof item.onBefore === 'function') item.onBefore();
     if(duoOn){ duoPaintChar(item.ci, item.emo || ch.base); duoSpot(item.ci); }
     else showFig(item.emo || ch.base, false);
+    if(typeof item.onAfter === 'function') item.onAfter();
     document.documentElement.style.setProperty('--acc', ch.color);
     $('nameTx').textContent = ch.disp || ch.name;
     if(typeof skipTyping === 'function') skipTyping();
@@ -1545,6 +1604,8 @@
   }
 
   async function runLoadSnapEasterEgg(pulledIdxs){
+    if(duoBusy) return;
+    duoBusy = true;
     const li = L_INDEX();
     loadSnapBlocked = true;
     duoOn = true; duoMembers = [li].concat(pulledIdxs); duoQ = []; duoAfterQ = null;
@@ -1555,24 +1616,12 @@
     const desc = '她原本在和 Load 独处，第一次试图把 '+pulledNames+' 拉进来。'+pulledNames+' 刚露面说了半句话，Load 就面不改色地打了个响指，直接把'+pulledNames+'从房间里清掉消失！先写被拉进来的人刚露面的半句反应，最后写 Load 打响指清场后的占有欲台词。';
     const fb = fallbackLoadSnap(pulledIdxs);
     const lines = await duoAskEvent(desc, pulledIdxs.concat([li]), fb, [li].concat(pulledIdxs));
-    // 在 Load 开口那一句触发打响指音效 + 淡出消失动画
+    duoBusy = false;
     const lastLine = lines[lines.length - 1];
-    if(lastLine && lastLine.ci === li){
-      lastLine.onBefore = ()=>{
-        playSnapSfx();
-        ['figDuo','figA','figB'].forEach(id=>{
-          const el = $(id);
-          if(el && el.getAttribute('src')){
-            el.style.transition = 'opacity .45s ease, filter .45s ease';
-            el.style.opacity = '0';
-            el.style.filter = 'brightness(2) blur(6px)';
-          }
-        });
-        grpToast('啪——Load 打了个响指，把人直接清出了房间');
-      };
-    }
-    duoQ = lines;
-    duoAfterQ = ()=>{
+    let snapDone = false;
+    const finishSnapToSolo = ()=>{
+      if(snapDone) return;
+      snapDone = true;
       duoOn = false; duoMembers = []; duoQ = []; duoAfterQ = null;
       document.body.classList.remove('duo', 'duo3');
       if($('duoNextHint')) $('duoNextHint').classList.remove('on');
@@ -1589,8 +1638,27 @@
       save();
       applyTheme(); applyBg(); updHud();
       showFig((lastLine && lastLine.emo) || 'closed', false);
-      grpToast('再拉一次，Load 才会勉强同意他们进来哦');
     };
+    // 在 Load 开口那一句触发打响指音效 + 淡出消失动画，动画播完自动退出拉人模式回到 Load 单人
+    if(lastLine && lastLine.ci === li){
+      lastLine.onAfter = ()=>{
+        playSnapSfx();
+        requestAnimationFrame(()=>{
+          ['figDuo','figA','figB'].forEach(id=>{
+            const el = $(id);
+            if(el && el.getAttribute('src')){
+              el.style.transition = 'opacity .5s ease, filter .5s ease';
+              el.style.opacity = '0';
+              el.style.filter = 'brightness(2) blur(6px)';
+            }
+          });
+        });
+        grpToast('啪——Load 打了个响指，把人直接清出了房间');
+        setTimeout(finishSnapToSolo, 540);
+      };
+    }
+    duoQ = lines;
+    duoAfterQ = (lastLine && lastLine.ci === li) ? null : finishSnapToSolo;
     duoShowNext();
   }
 
@@ -1761,13 +1829,21 @@
       ['a','b'].forEach(k=>{ const im = GIMG[k]; if(im){ im.removeAttribute('src'); im.removeAttribute('style'); im.classList.remove('on','duoLit','duoDim'); } });
       const c1 = CHARS[duoMembers[0]], c2 = CHARS[duoMembers[1]], f2 = $('figDuo');
       S.cur = duoMembers[0];
-      if(f2){ c2.outfit = (S.data[duoMembers[1]] && S.data[duoMembers[1]].outfit) || c2.outfits[0][0]; f2.src = pickSrc(duoMembers[1], c2.base); f2.style.opacity = ''; f2.style.filter = ''; f2.style.transition = ''; }
-      showFig(c1.base, true);
+      if(f2){ c2.outfit = (S.data[duoMembers[1]] && S.data[duoMembers[1]].outfit) || c2.outfits[0][0]; f2.src = pickSrc(duoMembers[1], (S.data[duoMembers[1]] && S.data[duoMembers[1]].lastEmo) || c2.base); f2.style.opacity = ''; f2.style.filter = ''; f2.style.transition = ''; }
+      showFig((S.data[duoMembers[0]] && S.data[duoMembers[0]].lastEmo) || c1.base, true);
       setTimeout(duoLayout, 80);
     }
   }
+  function duoRefreshSprites(){
+    if(!duoOn || !duoMembers.length) return;
+    applyDuoSpritesForMembers();
+    const spotTarget = duoMembers.includes(duoActiveCi) ? duoActiveCi : duoMembers[0];
+    duoSpot(spotTarget);
+    duoLayout();
+  }
 
   async function enterDuoMode(otherIdx){
+    if(duoBusy) return;
     if(grpOn) grpExit();
     document.body.classList.remove('soloHome');
     const hostIdx = S.cur;
@@ -1776,6 +1852,7 @@
       await runLoadSnapEasterEgg([otherIdx]);
       return;
     }
+    duoBusy = true;
     const hadSnapped = (hostIdx === L_INDEX() && loadSnapBlocked);
     const snappedNames = loadLastSnapNames;
     loadSnapBlocked = false; loadLastSnapNames = '';
@@ -1792,12 +1869,15 @@
     const snapHint = hadSnapped ? ('（注意：上一轮她试图拉'+snappedNames+'进来时，Load 刚打过一次响指把人直接清了出去！现在是第二次进来：被拉进来的 '+(CHARS[otherIdx].disp||CHARS[otherIdx].name)+' 明确知道自己刚才被 Load 打响指变没过一次，现在又被她叫回来；Load 也知道自己已经打过一次响指，这次忍着没再清场。）') : '';
     const desc = '她正在和 '+(CHARS[hostIdx].disp||CHARS[hostIdx].name)+' 独处，突然把 '+(CHARS[otherIdx].disp||CHARS[otherIdx].name)+' 也拉进了同一个空间。'+snapHint+'先写被拉进来的 '+(CHARS[otherIdx].disp||CHARS[otherIdx].name)+' 的反应，再写原本在场的 '+(CHARS[hostIdx].disp||CHARS[hostIdx].name)+' 的反应。';
     duoQ = await duoAskEvent(desc, [otherIdx, hostIdx], fb);
+    duoBusy = false;
+    if(!duoOn) return;
     duoQ.forEach(it => duoHist.push({r:'assistant', c:'['+CHARS[it.ci].key+']'+it.text}));
     duoShowNext();
   }
 
   async function upgradeDuoToThree(thirdIdx){
-    if(!duoOn || duoMembers.length !== 2) return;
+    if(duoBusy || !duoOn || duoMembers.length !== 2) return;
+    duoBusy = true;
     const hostIdx = duoMembers[0], secondIdx = duoMembers[1];
     duoMembers = [hostIdx, secondIdx, thirdIdx];
     duoQ = []; duoAfterQ = null;
@@ -1810,11 +1890,14 @@
     const fb = fallbackPullThird(hostIdx, secondIdx, thirdIdx);
     const desc = '原本 '+(CHARS[hostIdx].disp||CHARS[hostIdx].name)+' 和 '+(CHARS[secondIdx].disp||CHARS[secondIdx].name)+' 已经在场修罗场，她现在突然又把第三个人 '+(CHARS[thirdIdx].disp||CHARS[thirdIdx].name)+' 也拉了进来！必须先写最后被拉进来的 '+(CHARS[thirdIdx].disp||CHARS[thirdIdx].name)+' 的反应，再写 '+(CHARS[hostIdx].disp||CHARS[hostIdx].name)+' 和 '+(CHARS[secondIdx].disp||CHARS[secondIdx].name)+' 的反应。';
     duoQ = await duoAskEvent(desc, [thirdIdx, hostIdx, secondIdx], fb);
+    duoBusy = false;
+    if(!duoOn) return;
     duoQ.forEach(it => duoHist.push({r:'assistant', c:'['+CHARS[it.ci].key+']'+it.text}));
     duoShowNext();
   }
 
   async function enterDuoAll(){
+    if(duoBusy) return;
     if(grpOn) grpExit();
     document.body.classList.remove('soloHome');
     const hostIdx = S.cur;
@@ -1824,6 +1907,7 @@
       await runLoadSnapEasterEgg(others);
       return;
     }
+    duoBusy = true;
     const hadSnapped = (hostIdx === L_INDEX() && loadSnapBlocked);
     const snappedNames = loadLastSnapNames;
     loadSnapBlocked = false; loadLastSnapNames = '';
@@ -1842,6 +1926,8 @@
     const snapHint = hadSnapped ? ('（注意：上一轮她试图拉'+snappedNames+'进来时，Load 刚打过一次响指把人直接清了出去！现在是第二次进来：被同时拉进来的两个人都明确知道自己刚才被 Load 打响指变没过一次，现在又被她执意全叫回来了；Load 也知道自己已经打过一次响指，这次忍着没再清场。）') : '';
     const desc = '她原本正在和 '+(CHARS[hostIdx].disp||CHARS[hostIdx].name)+' 独处，突然一口气把 '+(CHARS[others[0]].disp||CHARS[others[0]].name)+' 和 '+(CHARS[others[1]].disp||CHARS[others[1]].name)+' 两个人同时拉进了当前房间（这不是日常聚会，是突发修罗场）。'+snapHint+'请先写被同时拉进来的两个人的错愕/互怼反应，最后写原本在场的 '+(CHARS[hostIdx].disp||CHARS[hostIdx].name)+' 的反应。';
     duoQ = await duoAskEvent(desc, [others[0], others[1], hostIdx], fb);
+    duoBusy = false;
+    if(!duoOn) return;
     duoQ.forEach(it => duoHist.push({r:'assistant', c:'['+CHARS[it.ci].key+']'+it.text}));
     duoShowNext();
   }
@@ -1855,10 +1941,11 @@
   }
 
   function forceResetDuo(targetCurIdx, skipRender){
+    loadSnapBlocked = false; loadLastSnapNames = '';
     if(!duoOn) return;
     recordDuoMemory(duoMembers.slice());
     const finalCur = (typeof targetCurIdx === 'number' && targetCurIdx >= 0) ? targetCurIdx : S.cur;
-    duoOn = false; duoMembers = []; duoQ = []; duoAfterQ = null; loadLeaveWarned = false;
+    duoOn = false; duoBusy = false; duoActiveCi = -1; duoMembers = []; duoQ = []; duoAfterQ = null; loadLeaveWarned = false;
     document.body.classList.remove('duo', 'duo3');
     if($('duoNextHint')) $('duoNextHint').classList.remove('on');
     [$('fig'), $('figCloth'), $('figDuo'), $('figA'), $('figB')].forEach(el=>{
@@ -1953,9 +2040,11 @@
           const followLines = await duoAskEvent(followDesc, [remainIdx], followFb, [remainIdx]);
           const fl = followLines[0] || followFb[0];
           if(fl){
-            S.data[remainIdx].msgs.push({r:'assistant', c:fl.text});
+            const femo = fl.emo || CHARS[remainIdx].base;
+            S.data[remainIdx].msgs.push({r:'assistant', c:'[emo:'+femo+']'+fl.text});
+            S.data[remainIdx].lastEmo = femo;
             save();
-            showFig(fl.emo || CHARS[remainIdx].base, false);
+            showFig(femo, false);
             if(typeof skipTyping === 'function') skipTyping();
             typeOut(quoteLine(fl.text), ()=>{ if(ttsOn) ttsSpeak(fl.text, CHARS[remainIdx], null); });
           }else render();
@@ -2119,7 +2208,11 @@
   if($('gcModeSw')) $('gcModeSw').onclick = async ()=>{
     if($('mGrpCtrl')) $('mGrpCtrl').classList.remove('on');
     if(grpOn) openGrpLeaveModal();
-    else { await grpEnter(); syncGrpCtrlUI(); }
+    else {
+      const goGrp = async ()=>{ await grpEnter(); syncGrpCtrlUI(); };
+      if(typeof window.guardIntimateLeave === 'function') window.guardIntimateLeave(goGrp);
+      else await goGrp();
+    }
   };
   if($('gcAutoSw')) $('gcAutoSw').onclick = ()=>{
     if(!grpOn){ grpToast('请先开启三人同场模式'); return; }
@@ -2136,8 +2229,13 @@
   if($('figDuo')) $('figDuo').onload = duoLayout;
   window.addEventListener('resize', ()=>{ if(duoOn) duoLayout(); if(grpOn) grpLayout(); });
   document.addEventListener('click', e=>{
-    if(grpOn && !e.target.closest('#inrow,#imgPrev,#opts,button,.modal,.ebPopMask,#pickWho,#gchat')) grpAdvance();
-    else if(duoOn && !e.target.closest('#inrow,#wxDrawer,#top,button,.modal,.ebPopMask,#mPhone,#mCall')){
+    const qh = $('quickHistPop');
+    if(qh && qh.classList.contains('on') && !e.target.closest('#quickHistPop,#quickHistBtn,#grpHistBtn')){
+      if(typeof window.closeQuickHist === 'function') window.closeQuickHist();
+      return;
+    }
+    if(grpOn && !e.target.closest('#inrow,#wxDrawer,#top,#imgPrev,#opts,#quickHistPop,button,.modal,.ebPopMask,#pickWho,#gchat,#mPhone,#mCall')) grpAdvance();
+    else if(duoOn && !e.target.closest('#inrow,#wxDrawer,#top,#quickHistPop,button,.modal,.ebPopMask,#mPhone,#mCall')){
       if(typing){
         e.stopPropagation();
         if(typeof skipTyping === 'function') skipTyping();
@@ -2197,6 +2295,7 @@
   window.propWanted = propWanted;
   window.propStart = propStart;
   window.grpIdx = grpIdx;
+  window.grpSceneName = grpSceneName;
   window.grpEnter = grpEnter;
   window.grpExit = grpExit;
   window.grpSend = grpSend;
@@ -2213,6 +2312,8 @@
   window.enterDuoAll = enterDuoAll;
   window.exitDuoMode = exitDuoMode;
   window.openDuoLeaveModal = openDuoLeaveModal;
+  window.forceResetDuo = forceResetDuo;
+  window.duoRefreshSprites = duoRefreshSprites;
   window.duoSend = duoSend;
   window.checkAutoReturnReact = checkAutoReturnReact;
 })();

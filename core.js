@@ -89,12 +89,15 @@ const CG_NAMES = {'cg_a_first':'第一次见面','cg_a_first2':'第一次见面�
 
 /* ---------- 3. 存档、配置、API 路由与 IndexedDB 防爆档 ---------- */
 const DEF = ()=>({love:100, mood:0, anger:0, outfit:'suit', zoom:1, msgs:[]});
-let S = { cur:0, data:{}, calendar:{} };
+let S = { cur:0, data:{}, calendar:{}, _desireV1:1 };
 try{ const raw = JSON.parse(localStorage.getItem('eb_state')||'null'); if(raw) S = raw; }catch(e){}
+const _needDesireReset = !S._desireV1;
 CHARS.forEach((c,i)=>{
   if(!S.data[i]) S.data[i] = DEF();
+  else if(_needDesireReset) S.data[i].mood = 0;
   if(S.data[i].scene === undefined) S.data[i].scene = ({a:'bg_street',b:'sak_1',c:'l_sofa'})[c.key] || '';
 });
+if(_needDesireReset){ S._desireV1 = 1; try{ localStorage.setItem('eb_state', JSON.stringify(S)); }catch(e){} }
 if(typeof S.cur !== 'number') S.cur = 0;
 if(!S.calendar || typeof S.calendar !== 'object') S.calendar = {};
 
@@ -353,6 +356,7 @@ function applyFigScale(val){
   const pct = Math.max(70, Math.min(135, parseInt(val != null ? val : (CFG.figScale || 100), 10) || 100));
   document.documentElement.style.setProperty('--fig-scale', (pct / 100).toFixed(3));
   if(window.grpOn && typeof grpSpot === 'function') grpSpot(window.grpCur);
+  else if(window.duoOn && typeof window.duoRefreshSprites === 'function') window.duoRefreshSprites();
 }
 function applyAppearance(){
   let thm = CFG.theme || 'ice';
@@ -402,6 +406,7 @@ function applyCloth(ci, emo){
     else { el.classList.remove('on'); el.removeAttribute('src'); }
   }
   if(window.grpOn && typeof grpLayout === 'function'){ grpLayout(); if(typeof grpSpot === 'function') grpSpot(window.grpCur); }
+  else if(window.duoOn && typeof window.duoRefreshSprites === 'function' && !window._inDuoRefresh){ window._inDuoRefresh = true; window.duoRefreshSprites(); window._inDuoRefresh = false; }
 }
 function showFig(emo, instant){
   const _ci = window.grpOn ? 0 : S.cur;
@@ -784,6 +789,10 @@ function renderSoloPkgs(){
 function updateLocPill(){
   const tx = $('locPillTx'); if(!tx) return;
   const hm = bjTimeHM();
+  if(window.grpOn && typeof window.grpSceneName === 'function'){
+    tx.textContent = window.grpSceneName() + ' · ' + hm;
+    return;
+  }
   tx.textContent = document.body.classList.contains('soloHome') ? ('我的房间（独处） · ' + hm) : (((S.data[S.cur] && SCENE_NAMES[S.data[S.cur].scene]) || '空盒子') + ' · ' + hm);
   renderSoloPkgs();
 }
@@ -920,7 +929,7 @@ function saveMemoAreaToData(k){
       else if(a==='item') openItems();
       else if(a==='memo') openMemoModal();
       else if(a==='scene') openScenes();
-      else if(a==='duo' && typeof openDuoPick==='function') openDuoPick();
+      else if(a==='duo' && typeof openDuoPick==='function'){ if(typeof window.guardIntimateLeave==='function') window.guardIntimateLeave(()=>openDuoPick()); else openDuoPick(); }
     };
   });
   if($('wxPages') && $('wxDots')){
@@ -1017,6 +1026,7 @@ function saveMemoAreaToData(k){
       const runMapGo = async ()=>{
       $('mMap').classList.remove('on');
       if(window.grpOn && typeof grpExit==='function') grpExit();
+      if(typeof window.forceResetDuo==='function') window.forceResetDuo(S.cur, true);
       if(loc.solo){ S.data[S.cur].scene = loc.scene; applyBg(); document.body.classList.add('soloHome'); updateLocPill(); grpToast('回到了自己的房间'); return; }
       document.body.classList.remove('soloHome');
       let r = Math.random(), acc = 0, picked = 'c';
@@ -1081,11 +1091,20 @@ function saveMemoAreaToData(k){
   document.querySelectorAll('#igrid .it').forEach(el=>{ el.onclick = ()=>{ itemSelKey = el.dataset.k||''; document.querySelectorAll('#igrid .it').forEach(x=>x.classList.toggle('sel', x===el)); }; });
   if($('itOk')) $('itOk').onclick = ()=>{ if(!itemSelKey) return; $('mItem').classList.remove('on'); showItem(itemSelKey); };
 
-  if($('outfitBtn')) $('outfitBtn').onclick = ()=>{ if(window.grpOn){ if($('pickWho')) $('pickWho').classList.add('on'); } else openOutfitModal(S.cur); };
+  if($('outfitBtn')) $('outfitBtn').onclick = ()=>{
+    if(window.grpOn || window.duoOn){
+      if($('pickWho')){
+        const activeKeys = window.grpOn ? ['c','a','b'] : (Array.isArray(window.duoMembers) && window.duoMembers.length ? window.duoMembers.map(i=>CHARS[i].key) : [CHARS[S.cur].key]);
+        $('pickWho').querySelectorAll('.pwBtn').forEach(b=>{ b.style.display = activeKeys.includes(b.dataset.k) ? '' : 'none'; });
+        $('pickWho').classList.add('on');
+      }
+    } else openOutfitModal(S.cur);
+  };
   if($('outfitClose')) $('outfitClose').onclick = ()=>$('mOutfit').classList.remove('on');
   if($('outfitOk')) $('outfitOk').onclick = ()=>{
     const ch = CHARS[outfitTargetIdx]; ch.outfit = outfitSelKey; S.data[outfitTargetIdx].outfit = outfitSelKey; S.data[outfitTargetIdx].justChangedOutfit = outfitSelName; save();
     if(window.grpOn && typeof grpPaint==='function') grpPaint(ch.key, S.data[outfitTargetIdx].lastEmo||ch.base);
+    else if(window.duoOn && typeof window.duoRefreshSprites==='function') window.duoRefreshSprites();
     else showFig(S.data[outfitTargetIdx].lastEmo||ch.base, true);
     $('mOutfit').classList.remove('on'); grpToast('换装：'+outfitSelName);
     if(!window.grpOn && !window.duoOn && outfitTargetIdx === S.cur && typeof window.triggerOutfitReact === 'function'){
@@ -1111,11 +1130,7 @@ function saveMemoAreaToData(k){
       save();
       return;
     }
-    if(window.duoOn){
-      document.body.classList.remove('duo', 'duo3');
-      if($('duoNextHint')) $('duoNextHint').classList.remove('on');
-      if(typeof exitDuoMode === 'function' && window.duoHist) window.duoHist.length = 0;
-    }
+    if(typeof window.forceResetDuo === 'function') window.forceResetDuo(targetIdx, true);
     document.body.classList.remove('soloHome');
     S.cur = targetIdx;
     applyTheme(); applyBg(); updHud(); render(); triggerSoloFigEnter(); save();
@@ -1398,7 +1413,7 @@ window.addEventListener('load', ()=>{
       save(); paintMemoModal(); grpToast('长期记忆导入成功！'); return;
     }
     const st = (obj && obj.type==='emptybox_full' && obj.state) ? obj.state : (obj && obj.data ? obj : null);
-    if(st){ S = st; ebIdb.hydrateState(S); save(); paintMemoModal(); applyTheme(); applyBg(); updHud(); render(); grpToast('完整存档导入成功！'); }
+    if(st){ S = st; if(!S._desireV1){ CHARS.forEach((_,i)=>{ if(S.data && S.data[i]) S.data[i].mood = 0; }); S._desireV1 = 1; } ebIdb.hydrateState(S); save(); paintMemoModal(); applyTheme(); applyBg(); updHud(); render(); grpToast('完整存档导入成功！'); }
     else grpToast('未识别的存档格式');
   }
   if($('expMemoBtn')) $('expMemoBtn').onclick = ()=>dlJson(buildMemoPack(), 'EmptyBox_长期记忆.json');
