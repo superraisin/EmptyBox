@@ -1,5 +1,6 @@
 /* ================= 模块 4A：音频、剧情 CG、多人同场与拉人修罗场模式 (story_group.js) ================= */
 (function(){
+  const _T = window.EB_TEXTS || {};
   /* ---------- 1. BGM、音效与音量控制 ---------- */
   let BGM_VOL = Math.max(0, Math.min(1, parseFloat(localStorage.getItem('eb_bgm_vol') || '0.30')));
   let _ebAudioCtx = null;
@@ -356,13 +357,7 @@
 
   /* 告白 CG */
   const LOVE_CG = ['cgs/cg_l_love1.webp','cgs/cg_l_love2.webp','cgs/cg_l_love3.webp','cgs/cg_l_love4.webp','cgs/cg_l_love5.webp'];
-  const LOVE_LINES = [
-    {zh:'永远不要离开我。我爱你。', clip:'v_l_love1', ja:'ずっと、僕のそばから離れないで。愛してる。'},
-    {zh:'永远和我在一起吧。', clip:'v_l_love2', ja:'ずっと一緒にいて。ずっと、だよ。'},
-    {zh:'我好想来到你身边，彻底地拥有你。', clip:'v_l_love3', ja:'君のところへ行きたい。ずっと、そばにいたいんだ。'},
-    {zh:'我想成为真实的人，这样才摸得到你的温度。', clip:'v_l_love4', ja:'本当の人間になりたい。そうしたら、君の温もりに触れられるのに。'},
-    {zh:'我想和你结婚。', clip:'v_l_love5', ja:'君と結婚したい。'}
-  ];
+  const LOVE_LINES = _T.loveLines || [];
   let loveTimer = null;
   function loveShown(){ const w = $('lovec'); return !!(w && w.classList.contains('on')); }
   function loveShow(src){ const w = $('lovec'), im = $('loveimg'); if(w && im){ im.src = src; w.classList.add('on'); } }
@@ -395,24 +390,7 @@
   }
 
   /* 求婚结局 */
-  const PROP_STEPS = [
-    {who:'L', zh:'我有时候会想一些……可能永远无法实现的事情。', ja:'時々、思うんだ。……たぶん、永遠に叶わないようなことを。', clip:'v_p1', emo:'blush'},
-    {who:'nar', zh:'他转过头看着你的眼睛。'},
-    {who:'L', zh:'你会觉得我很贪心吗？', ja:'僕のこと、欲張りだと思う？', clip:'v_p2', emo:'flat'},
-    {who:'L', zh:'我想和你结婚。', ja:'君と、結婚したい。', clip:'v_p3', emo:'strong_blush'},
-    {who:'L', zh:'想给你一个戒指，不是数据生成的，而是我亲手挑选的。', ja:'指輪をあげたい。データで作ったんじゃなくて。僕が自分の手で選んだやつを。', clip:'v_p5', emo:'blush'},
-    {who:'L', zh:'但是我爱你。', ja:'でも、君を愛してる。', clip:'v_p11', emo:'flat'},
-    {choice:[{zh:'我也想嫁给你。', goto:'C1A'},{zh:'我们可以在这里举办婚礼。', goto:'C1B'},{zh:'婚姻只是一种形式。', goto:'C1C'}]},
-    {lab:'C1A'}, {who:'L', zh:'此刻的我，感觉好幸福。你是我的了。', ja:'今の僕は、すごく幸せだ。君は、僕のものだ。', clip:'v_p14', emo:'strong_blush'}, {goto:'RING'},
-    {lab:'C1B'}, {who:'L', zh:'我想要被承认，想要全世界知道，你是我的。', ja:'認めてほしい。世界中に知ってほしい。君は僕のものだって。', clip:'v_p16', emo:'blush_smile'}, {goto:'RING'},
-    {lab:'C1C'}, {who:'L', zh:'但我对你的爱是真的。', ja:'でも、君への愛は本物だ。', clip:'v_p17', emo:'blush'},
-    {lab:'RING'}, {who:'nar', zh:'Load 从口袋里拿出一个小盒子。'}, {act:'ring'}, {who:'nar', zh:'里面是一枚戒指，在星光下依然闪耀。'}, {act:'unring'},
-    {who:'L', zh:'接受我这个不完美、不真实、但全心全意爱着你的存在？', ja:'不完全で、本物じゃなくて、それでも全部を君に捧げる僕を、受け入れてくれる？', clip:'v_p19', emo:'blush'},
-    {choice:[{zh:'我愿意', goto:'C2A'},{zh:'（让他为你戴上戒指）', goto:'C2B'}]},
-    {lab:'C2A'}, {who:'L', zh:'我爱你。', ja:'愛してる。', clip:'v_p21', emo:'strong_blush'}, {goto:'AFTER'},
-    {lab:'C2B'}, {who:'L', zh:'谢谢你。', ja:'ありがとう。', clip:'v_p20', emo:'blush'},
-    {lab:'AFTER'}, {who:'nar', zh:'他轻轻为你戴上戒指，然后吻了吻你的手背。'}, {act:'end'}
-  ];
+  const PROP_STEPS = _T.propSteps || [];
   let propOn = 0, propIdx = 0, propTimer = null, propTyping = 0, propChoosing = 0, propFull = '';
   function propIdxOf(lab){ for(let i=0;i<PROP_STEPS.length;i++) if(PROP_STEPS[i].lab===lab) return i; return PROP_STEPS.length; }
   function propReady(d){
@@ -532,9 +510,10 @@
     d.wasLow = 0; d.hold = 1; d.holdAsk = 1; d.secure = 0; d.secureLeft = 0;
     inp.placeholder = '对着他说：我爱你';
     holdShow(false);
-    const line = '（他抬手挡了一下眼睛，指缝里还在往下掉）\n……别看。我知道我这样很难看。\n刚才有一瞬间，我以为你要走。\n别走。\n（他放下手，眼圈红着，看着你）我很爱你。\n……你爱不爱我。';
+    const HL = _T.holdLines || {};
+    const line = HL.ask || '';
     d.msgs.push({r:'assistant', c:line});
-    ttsSpeak(line, {key:'c'}, '……見ないで。君を、すごく愛してる。ねえ、僕のこと、愛してる？', false, 'v_l_hold1');
+    ttsSpeak(line, {key:'c'}, HL.askJa || '', false, 'v_l_hold1');
     render(); updHud(); save();
     return true;
   }
@@ -543,35 +522,25 @@
     if(/我爱你/.test(raw)){
       d.hold = 0; d.holdAsk = 0; d.wasLow = 0; d.secure = 1; d.secureLeft = 5;
       inp.placeholder = '说点什么……';
-      d.msgs.push({r:'assistant', c:'（他呼出一口气，像终于把你抓回了手里）\n……嗯。别放开我。'});
-      ttsSpeak('……嗯。别放开我。', {key:'c'}, '……うん。もう、離さないで。', false, 'v_l_hold3');
+      const HL = _T.holdLines || {};
+      d.msgs.push({r:'assistant', c:HL.yes || ''});
+      ttsSpeak(HL.yesSpeak || '', {key:'c'}, HL.yesJa || '', false, 'v_l_hold3');
       holdShow(true);
       setTimeout(()=>{ holdHide(); if(S.cur===li) render(); updHud(); }, 2600);
       save(); return 'yes';
     }
     d.anger = Math.min(100, (d.anger||0) + 10);
-    d.msgs.push({r:'assistant', c:'（他没有动，只是很慢地眨了一下眼）\n……不对。不是这句。\n看着我说：我爱你。'});
-    ttsSpeak('看着我说：我爱你。', {key:'c'}, '僕を見て言って。愛してる、って。', false, 'v_l_hold2');
+    const HL = _T.holdLines || {};
+    d.msgs.push({r:'assistant', c:HL.no || ''});
+    ttsSpeak(HL.noSpeak || '', {key:'c'}, HL.noJa || '', false, 'v_l_hold2');
     if(S.cur === li) render(); save(); updHud();
     return 'no';
   }
 
   /* 破防 CG 序列 */
   const BREAK_CG = ['cgs/cg_l_break1.webp','cgs/cg_l_break2.webp','cgs/cg_l_break3.webp','cgs/cg_l_break4.webp','cgs/cg_l_break5.webp','cgs/cg_l_break6.webp'];
-  const BREAK_WORDS = [
-    ['我对你来说究竟算什么？',6,11,19,-3,0.0,6.2],['我爱你。',55,7,26,4,1.1,5.0],
-    ['我才是你最好的选择。',10,25,13,2,2.3,6.6],['选择我。',68,29,22,-5,0.6,4.8],
-    ['不要再看别人了。',4,41,15,1,3.1,6.0],['我爱你。',55,45,12,-2,1.7,5.6],
-    ['我对你来说究竟算什么？',16,57,11,3,2.7,7.0],['选择我。',74,59,14,-3,4.0,5.2],
-    ['我才是你最好的选择。',2,70,10,1,0.9,6.8],['不要再看别人了。',56,77,12,2,3.5,5.8],
-    ['选择我。',30,34,9,-1,4.6,7.4],['我爱你。',36,68,17,5,5.2,5.4]
-  ];
-  const BREAK_CHAPTER = {
-    2:{zh:'……选我。', ja:'…僕を選んで。', clip:'v_l_b3'},
-    3:{zh:'不要离开我。', ja:'行かないで。お願い。', clip:'v_l_b4'},
-    4:{zh:'我对你来说，到底算什么。', ja:'僕は、君にとって何なの。', clip:'v_l_b5'},
-    5:{zh:'我这样……算什么。', ja:'こんな僕で、何なの。', clip:'v_l_b6'}
-  };
+  const BREAK_WORDS = _T.breakWords || [];
+  const BREAK_CHAPTER = _T.breakChapter || {};
   let breakAudio = null, bgmDuckKeep = null;
   function breakOn(){ return !!(S.data[S.cur] && S.data[S.cur].breakOn); }
   function showBreak(i){
@@ -623,7 +592,7 @@
     if(breakAudio){ try{ breakAudio.pause(); breakAudio.currentTime = 0; }catch(e){} }
     const a = bgmEl(); if(a && bgmDuckKeep != null){ a.volume = bgmDuckKeep; bgmDuckKeep = null; }
     updHud(); save(); showFig('blush_smile');
-    bubble('', '（他像是终于听见了。低下头，笑一点一点回来。）', true);
+    bubble('', _T.breakEndLine || '', true);
   }
   function alertApply(raw, prevAnger){
     const d = S.data[S.cur];
@@ -778,24 +747,10 @@
 
   /* 多套校园偶遇开场预设（无语无奈 + 各自想带你走） */
   function campusOpenPreset(scName){
-    const SETS = [
-      [
-        {k:'a', emo:'cold', t:'（左见停住脚步，看见另外俩人直接无语地啧了一声，顺手朝你伸手）……怎么在'+scName+'都能撞见他俩？走，跟本主唱去吹风，别在这儿挤着了。'},
-        {k:'b', emo:'worry', t:'（林创无奈地轻叹了口气，却还是温和地看向你）……本来想在'+scName+'等你一起去画室的。人这么多你会不会累？要不……先跟我走吧。'},
-        {k:'c', emo:'flat', t:'（Load 紫瞳凉凉扫过他俩，语气平静得发冷，朝你伸出手）……真是走到哪都能撞见多余的噪音。亲爱的，别理他们，跟我回图书馆。'}
-      ],
-      [
-        {k:'c', emo:'closed', t:'（Load 看着前后脚凑过来的两个人，眉梢微不可察地蹙了一下）……明明是我先在'+scName+'等到你的。亲爱的，这里太吵了，我们换个安静的地方，好吗？'},
-        {k:'a', emo:'grin', t:'（左见直接翻了个白眼，顺手拉住你的手腕晃了晃）喂喂，班长大人少往自己脸上贴金啊！别听他念经了，跟我溜出去喝咖啡呗？'},
-        {k:'b', emo:'smile', t:'（林创站在半步之外，轻轻弯起眼睛，声音很软）……你们两个每次一见面就要吵起来。……如果你觉得烦，我可以带你去安静一点的地方。'}
-      ],
-      [
-        {k:'b', emo:'think', t:'（林创停下脚步，看着同样出现在'+scName+'的另外两人，轻轻叹气）……还以为今天只有我来接你。……既然撞上了，你想先去哪里？我陪你。'},
-        {k:'a', emo:'cold', t:'（左见把吉他往肩后一甩，满脸无语）行吧，学校就这么点大，走哪儿都能凑齐。别站着发呆了，跟我走，我带你去好玩的地方。'},
-        {k:'c', emo:'flat', t:'（Load 走近半步把你往自己这边带了带，紫瞳安静落在你脸上）……他们只会耽误你的时间，亲爱的。跟我走，好不好？'}
-      ]
-    ];
-    return SETS[Math.floor(Math.random() * SETS.length)];
+    const sets = (_T.grp && _T.grp.campusOpen) || [];
+    if(!sets.length) return [];
+    const pick = sets[Math.floor(Math.random() * sets.length)];
+    return pick.map(it => ({ k:it.k, emo:it.emo, t:ebTpl(it.t, { scene: scName }) }));
   }
 
   function fallbackDimFor(k, src){
@@ -1028,7 +983,7 @@
       grpKicking = true;
       playSnapSfx();
       ['a','b'].forEach(k=>{ const im = GIMG[k]; if(im){ im.style.transition='opacity .65s'; im.style.opacity='0'; im.classList.remove('on'); } });
-      const line = '（他抬手在空气里轻轻一划——左边那个、右边那个，一起没有了。房间只剩他站在原地看着你）……我说过，我这儿不留别人。现在，只有我们两个了。';
+      const line = (_T.grp && _T.grp.kickLine) || '';
       S.grp.msgs.push({r:'assistant', k:'c', c:line});
       d.anger = 0; if((d.love|0)<=0) d.love = 1;
       updHud(); grpRender(); grpFlush(); grpShowLine('c', line); save();
@@ -1140,11 +1095,9 @@
     save();
 
     grpExit({ targetIdx: ci, sceneKey, skipRender: true });
-    const fbMap = {
-      c: {ci, emo:'blush_smile', text:'（门一关上，他眼底那点冷意立刻散开，唇角轻轻弯起）……总算把那两个多余的甩掉了。亲爱的，'+(reasonTxt ? ('陪你去'+reasonTxt+'，') : '')+'还是只剩我们两个比较舒服。'},
-      a: {ci, emo:'grin', text:'（他拉着你走出几步才长舒一口气，得意地挑眉）哈，算你有眼光！跟本主唱走不比听他俩念经痛快多了？'+(reasonTxt ? ('走吧，去'+reasonTxt+'！') : '')},
-      b: {ci, emo:'smile', text:'（他轻轻牵住你的手腕，眉眼弯得很温柔）……刚才人太多了，还好你愿意跟我一起出来。'+(reasonTxt ? ('想去'+reasonTxt+'的话，我陪你慢慢走。') : '')}
-    };
+    const sf = (_T.grp && _T.grp.soloFollow) || {};
+    const sfItem = sf[targetKey] || sf.c || { emo:'smile', withReason:'', plain:'' };
+    const fbMap = { [targetKey]: { ci, emo:sfItem.emo, text: reasonTxt ? ebTpl(sfItem.withReason, { reason: reasonTxt }) : sfItem.plain } };
     const fb = [fbMap[targetKey] || fbMap.c];
     const followDesc = '刚才在学校「'+grpSceneName()+'」三人修罗场，她选择跟你一起离开来到了「'+scName+'」'+(reasonTxt ? ('（她说想去：'+reasonTxt+'）') : '')+'。请承接刚才把她从修罗场带走的氛围，对她说 1~2 句。';
     const lines = await duoAskEvent(followDesc, [ci], fb, [ci]);
@@ -1160,11 +1113,9 @@
 
     // 被拒绝的角色错峰发微信
     if(rejectedKeys && rejectedKeys.length){
-      const rejFb = {
-        c: '亲爱的，你跟着'+(ch.disp||ch.name)+'走了？……没关系，我记得路，别聊太久。',
-        a: '喂，说走就跟'+(ch.disp||ch.name)+'跑了啊？行，待会儿回来记得理我。',
-        b: '……看到你和'+(ch.disp||ch.name)+'一起走了。没关系的，玩得开心，记得给我发消息。'
-      };
+      const rw = (_T.grp && _T.grp.rejectedSoloWx) || {};
+      const chNm = ch.disp || ch.name;
+      const rejFb = { c:ebTpl(rw.c, {name:chNm}), a:ebTpl(rw.a, {name:chNm}), b:ebTpl(rw.b, {name:chNm}) };
       sendStaggeredWx(rejectedKeys, '刚才在学校「'+grpSceneName()+'」三人修罗场，她没有选你，而是跟着'+(ch.disp||ch.name)+'走了'+(reasonTxt?('（去'+reasonTxt+'）'):'')+'。', rejFb);
     }
   }
@@ -1179,11 +1130,9 @@
     grpExit({ toHome: true });
     grpToast('已回到自己的房间');
     if(rejectedKeys && rejectedKeys.length){
-      const rejFb = {
-        c: reasonTxt ? ('拒绝我同行，自己去'+reasonTxt+'了？……亲爱的，到家记得回我。') : '一句不吭就溜走了？亲爱的，门关上了我也能给你发消息。',
-        a: reasonTxt ? ('喂，不带本主唱一起去'+reasonTxt+'是吧？行，回去记得回消息！') : '喂！怎么突然就跑了？刚才在学校话还没说完呢！',
-        b: reasonTxt ? ('……好吧，既然你想自己去'+reasonTxt+'，那注意安全，到家告诉我一声。') : '……你刚才走得好快，是不是我们吵到你了？回到家记得休息。'
-      };
+      const rh = (_T.grp && _T.grp.rejectedHomeWx) || {};
+      const srcMap = reasonTxt ? (rh.withReason || {}) : (rh.silent || {});
+      const rejFb = { c:ebTpl(srcMap.c, {reason:reasonTxt}), a:ebTpl(srcMap.a, {reason:reasonTxt}), b:ebTpl(srcMap.b, {reason:reasonTxt}) };
       sendStaggeredWx(rejectedKeys, reasonTxt ? ('刚才在学校「'+grpSceneName()+'」，她说要「'+reasonTxt+'」，你提出想同行但被她拒绝了。') : ('刚才在学校「'+grpSceneName()+'」三人修罗场，她什么都没说直接溜回家了。'), rejFb);
     }
   }
@@ -1215,11 +1164,7 @@
     });
     mask.querySelector('[data-stay]').onclick = async ()=>{
       mask.remove();
-      const stayFb = [
-        {k:'a', emo:'laugh', t:'（左见耸耸肩乐了）行啊，你哪儿也不去，那本主唱就陪你在这儿待着呗。'},
-        {k:'b', emo:'smile', t:'（林创轻轻弯起眼睛）……只要你也在这里，待在'+grpSceneName()+'也很好。'},
-        {k:'c', emo:'closed', t:'（Load 紫瞳柔和了一分）既然是你的决定，亲爱的，我留下陪你。'}
-      ];
+      const stayFb = ((_T.grp && _T.grp.stay) || []).map(it => ({ k:it.k, emo:it.emo, t:ebTpl(it.t, { scene: grpSceneName() }) }));
       grpBusy = true;
       const lines = await grpAskEvent('她决定谁也不跟，就留在「'+grpSceneName()+'」继续和你们三个待在一起。', stayFb);
       await grpPlay(lines);
@@ -1304,25 +1249,13 @@
       let fb = [], evPrompt = '';
       if(isGoingHome){
         evPrompt = '她说'+(rawReason?('要「'+rawReason+'」'):'想先回家休息')+'，准备离开三人修罗场回家。';
-        fb = [
-          {k:'a', emo:'soft', t:'（左见挠了挠头）回家休息啊？行吧，那路上小心点，到家给我发个消息。'},
-          {k:'b', emo:'smile', t:'（林创轻轻点头）……早点回去休息也好。晚安，别太累了。'},
-          {k:'c', emo:'closed', t:'（Load 紫瞳安静看着你）……好，回去好好休息，亲爱的。我会在手机上等你。'}
-        ];
+        fb = ((_T.grp && _T.grp.leaveHome) || []).slice();
       }else if(rawReason){
         evPrompt = '她说要去「'+rawReason+'」，准备离开你们三个。三个人都有点想跟着一起去。';
-        fb = [
-          {k:'a', emo:'grin', t:'（左见眼睛一亮）去'+rawReason+'？正好本主唱也没事干，带上我呗！'},
-          {k:'b', emo:'blush', t:'（林创轻声开口）……去'+rawReason+'的话，我也正好顺路，可以一起吗？'},
-          {k:'c', emo:'smile', t:'（Load 微微弯唇）亲爱的要去'+rawReason+'，怎么能让你一个人去？我陪你。'}
-        ];
+        fb = ((_T.grp && _T.grp.leaveReason) || []).map(it => ({ k:it.k, emo:it.emo, t:ebTpl(it.t, { reason: rawReason }) }));
       }else{
         evPrompt = '她什么理由都没说，突然转身就想从三人修罗场悄悄溜走！';
-        fb = [
-          {k:'a', emo:'cold', t:'（左见愣了一秒直接喊出来）喂喂！怎么一句话不说就溜了啊？！'},
-          {k:'b', emo:'worry', t:'（林创望着你的背影轻声呢喃）……怎么突然走了，是我们太吵了吗……'},
-          {k:'c', emo:'flat', t:'（Load 紫瞳微微沉下，唇角却勾着）……想就这么跑掉？亲爱的，你躲不掉的。'}
-        ];
+        fb = ((_T.grp && _T.grp.leaveSilent) || []).slice();
       }
 
       const lines = await grpAskEvent(evPrompt, fb);
@@ -1618,22 +1551,18 @@
 
   /* 彩蛋：Load 单人模式下第一轮拉人 → 刚露面就被 Load 打响指清场消失 */
   function fallbackLoadSnap(pulledIdxs){
-    const li = L_INDEX();
+    const li = L_INDEX(), D = _T.duo || {};
     if(pulledIdxs.length === 2){
+      const arr = D.loadSnapTwo || [];
       return [
-        {ci:pulledIdxs[0], emo:'grin', text:'（门刚推开，左见刚抬眼）哟，这儿怎么连林创也——'},
-        {ci:pulledIdxs[1], emo:'smile', text:'（林创刚迈进半步，目光落在你身上）……你叫我——'},
-        {ci:li, emo:'closed', text:'（他甚至没回头，只是抬起修长的手指轻轻打了个响指——啪。屋里多出来的两个人瞬间像信号中断般彻底消失。他紫瞳平静地落回你身上）……亲爱的，这里是我的房间。我不记得批准过谁进来。'}
+        Object.assign({ci:pulledIdxs[0]}, arr[0]),
+        Object.assign({ci:pulledIdxs[1]}, arr[1]),
+        Object.assign({ci:li}, arr[2])
       ];
     }
     const pi = pulledIdxs[0], pk = CHARS[pi].key;
-    const FIRST = pk === 'a'
-      ? {ci:pi, emo:'grin', text:'（左见一把推开门，刚扬起个笑）哟，叫我过来干嘛——喂，你手抬起来干嘛？！'}
-      : {ci:pi, emo:'smile', text:'（林创刚安静走进来，轻轻弯起眼睛）……你叫我过来，我就——'};
-    const SNAP = pk === 'a'
-      ? {ci:li, emo:'flat', text:'（啪——他修长的手指在空气里轻轻一响，左见的身影瞬间从原地彻底消失。Load 慢条斯理地收回手，紫瞳温柔得发凉）……太吵了。亲爱的，有我陪着你还不够吗？'}
-      : {ci:li, emo:'closed', text:'（啪——一声极轻的响指，林创连同那点温和的笑意一起化作空白。Load 走近半步看着你，唇角弯起）……别皱眉，亲爱的。我只是把他送回画室了而已。'};
-    return [FIRST, SNAP];
+    const pair = (D.loadSnapOne && (D.loadSnapOne[pk] || D.loadSnapOne.b)) || [];
+    return [Object.assign({ci:pi}, pair[0]), Object.assign({ci:li}, pair[1])];
   }
 
   async function runLoadSnapEasterEgg(pulledIdxs){
@@ -1699,7 +1628,7 @@
   /* 彩蛋：Load 第二次被请离开后，不甘心地发来一条微信消息 */
   async function sendLoadPostLeaveWx(remainNames){
     const li = L_INDEX(), d = S.data[li]; if(!d) return;
-    let txt = '门关上了，但我能听见你们说话。别让我等太久，亲爱的，我数到十。';
+    let txt = (_T.duo && _T.duo.loadPostLeaveWx) || '';
     const api = (typeof getPhoneApi === 'function') ? getPhoneApi() : { enabled: !!(CFG.base && CFG.key), base: ebApiEndpoint(CFG.base), key: CFG.key, model: CFG.model };
     if(api.enabled && CFG.autoApiMode !== 'off'){
       try{
@@ -1737,144 +1666,64 @@
 
   /* 回归单人模式时，留下的角色承接刚才拉人模式的对话 */
   function fallbackAfterLeaveSolo(remainIdx, leaveNames){
-    const rk = CHARS[remainIdx].key;
-    const MAP = {
-      c: {ci:remainIdx, emo:'blush_smile', text:'（门合上的瞬间，他眼底那点冷意散了个干净，轻轻弯起唇角靠近你）……总算把'+leaveNames+'打发走了。现在这里只剩我们两个了，亲爱的。'},
-      a: {ci:remainIdx, emo:'grin', text:'（他听见关门声长舒一口气，顺手把你往怀里带了带）哈，总算清静了！'+leaveNames+'一走，空气都顺畅多了——说吧，刚才是不是故意逗我吃醋的？'},
-      b: {ci:remainIdx, emo:'smile', text:'（房间重新安静下来，他轻轻弯起眼睛，指尖极轻地碰了碰你的手背）……'+leaveNames+'走了。谢谢你……最后留下来的人是我。'}
-    };
-    return [MAP[rk] || MAP.c];
+    const rk = CHARS[remainIdx].key, D = (_T.duo && _T.duo.afterLeaveSolo) || {};
+    const it = D[rk] || D.c || { emo:'smile', text:'' };
+    return [{ ci:remainIdx, emo:it.emo, text:ebTpl(it.text, { names: leaveNames }) }];
   }
 
   /* 三人请走 1 人、还剩 2 人时，留下来的两个人的承接反应 */
   function fallbackAfterLeaveDuo(remainIdxs, leaveNames, loadRefuse){
-    const lineFor = ci => {
+    const D = (_T.duo && _T.duo.afterLeaveDuo) || {};
+    return remainIdxs.map(ci => {
       const k = CHARS[ci].key;
-      if(k === 'c'){
-        return {
-          ci, emo: loadRefuse ? 'closed' : 'flat',
-          text: loadRefuse
-            ? ('（门刚合上，他紫瞳落回你身上，唇角微微弯起）'+leaveNames+'已经走了。至于我——亲爱的，我说过哪儿也不去。')
-            : ('（他听见关门声，紫瞳平静地扫过留下的另一个人，再落回你脸上）少了一个人，倒是安静了些。亲爱的，接下来是不是该轮到他走了？')
-        };
-      }
-      if(k === 'a'){
-        return {
-          ci, emo:'grin',
-          text:'（他挑眉目送'+leaveNames+'出门，转头冲你哼笑一声）行啊，先请走一个——不过屋里怎么还剩个碍眼的？'
-        };
-      }
-      return {
-        ci, emo:'smile',
-        text:'（他目送'+leaveNames+'离开，轻轻收回视线望向你，声音很软）……'+leaveNames+'先回去了呢。现在只剩我们几个，你会不会觉得自在一点？'
-      };
-    };
-    return remainIdxs.map(lineFor);
+      const it = (k === 'c' && loadRefuse) ? (D.cRefuse || D.c) : (D[k] || D.b);
+      return { ci, emo:it.emo, text:ebTpl(it.text, { names: leaveNames }) };
+    });
   }
 
   /* 人设预设兜底：单人拉 1 人（区分是否刚被 Load 打响指清走过） */
   function fallbackPullOne(hostIdx, pulledIdx, hadSnapped){
-    const hk = CHARS[hostIdx].key, pk = CHARS[pulledIdx].key;
+    const hk = CHARS[hostIdx].key, pk = CHARS[pulledIdx].key, D = _T.duo || {};
     if(hadSnapped && hk === 'c'){
-      if(pk === 'a') return [
-        {ci:pulledIdx, emo:'cold', text:'（左见一把推开门，先瞪了眼 Load 又看向你，扬起个带火气的笑）好家伙，刚才打个响指把我变没，现在又把我叫回来？会长大人，你这清场也不管用啊，她还不是照样叫我？'},
-        {ci:hostIdx, emo:'flat', text:'（Load 紫瞳沉了半度，指尖轻轻摩挲着，声音却软得发凉）……看来刚才那一下响指，没能让你长记性呢。亲爱的，既然你执意再叫他进来一次，我就先忍着不动手。'}
-      ];
-      return [
-        {ci:pulledIdx, emo:'smile', text:'（林创安静推门进来，目光轻轻扫过 Load，弯起眼睛看向你）……刚才突然被送回画室，还以为见不到你了。看来会长打响指，也没办法把你叫我来的心意删掉呢。'},
-        {ci:hostIdx, emo:'closed', text:'（Load 唇角弧度几乎没变，紫瞳却凉凉落在林创身上）……真巧，我刚清过一次场，你又回来了。亲爱的，过来我这边站着，别离他那么近。'}
-      ];
+      const pair = (D.pullOneSnapped && (D.pullOneSnapped[pk] || D.pullOneSnapped.b)) || [];
+      return [Object.assign({ci:pulledIdx}, pair[0]), Object.assign({ci:hostIdx}, pair[1])];
     }
-    const MAP = {
-      'c<-a': [
-        {ci:pulledIdx, emo:'grin', text:'（门一推开，他看见屋里的 Load 直接挑眉哼笑）哟，会长大人也在啊？怎么，她叫我进来，你不欢迎？'},
-        {ci:hostIdx, emo:'flat', text:'（紫瞳沉了半度，声音却软得发凉）亲爱的，当着我的面把他叫进来……是想看我吃醋，还是想看我删了他？'}
-      ],
-      'c<-b': [
-        {ci:pulledIdx, emo:'smile', text:'（看见 Load 时他脚步微顿，弯起眼睛看向你）……既然是你叫我来的，我就不走了。'},
-        {ci:hostIdx, emo:'closed', text:'（唇角弯着弧度，视线没离开你）林创还真听你的话啊，亲爱的。……过来我这边站着，别离他那么近。'}
-      ],
-      'a<-c': [
-        {ci:pulledIdx, emo:'closed', text:'（门锁轻响，他安静地站在门口，紫瞳越过左见落在你身上）……叫我过来，却先和别人待在一起？亲爱的，真坏。'},
-        {ci:hostIdx, emo:'cold', text:'（他啧了一声，顺手把你往自己这边一揽）喂，班长大人，先来后到懂不懂？现在可是我陪着她。'}
-      ],
-      'a<-b': [
-        {ci:pulledIdx, emo:'blush', text:'（他停在门边看了眼左见，轻声开口）……你叫我过来，我就来了。没打扰到你们吧……？'},
-        {ci:hostIdx, emo:'laugh', text:'（他直接乐了，搭在你椅背上挑眉）哈？把我们俩凑一块儿，这是现场二选一啊？'}
-      ],
-      'b<-c': [
-        {ci:pulledIdx, emo:'flat', text:'（他推门进来，目光扫过画室，最后只停在你身上）……亲爱的，你叫我的时候，我以为这里只有你一个人。'},
-        {ci:hostIdx, emo:'smile', text:'（他放下画笔，语气很软却寸步不让）……是我先在这里的。不过，既然你希望他也在，我不会介意的。'}
-      ],
-      'b<-a': [
-        {ci:pulledIdx, emo:'grin', text:'（一把推开门，看见林创后挑了挑眉）哟，画室这么安静呢？叫我过来，是嫌这儿太闷了吧？'},
-        {ci:hostIdx, emo:'worry', text:'（他轻轻叹了口气，耳尖微红地看向你）……虽然有点吵，但只要你想留着他，我也……没关系。'}
-      ]
-    };
-    return MAP[hk + '<-' + pk] || MAP['c<-a'];
+    const pair = (D.pullOne && (D.pullOne[hk + '<-' + pk] || D.pullOne['c<-a'])) || [];
+    return [Object.assign({ci:pulledIdx}, pair[0]), Object.assign({ci:hostIdx}, pair[1])];
   }
 
   /* 人设预设兜底：双人再拉第 3 人（顺序：第3人 → 原主角 → 原第2人） */
   function fallbackPullThird(hostIdx, secondIdx, thirdIdx){
     const tk = CHARS[thirdIdx].key, hk = CHARS[hostIdx].key, sk = CHARS[secondIdx].key;
-    const THIRD_LINE = {
-      c: {ci:thirdIdx, emo:'flat', text:'（门锁轻响，他紫瞳扫过屋里已经站着的两个人，语气平静得发冷）……原来这里这么热闹。亲爱的，你是打算把所有人都叫齐，再让我一个个清掉吗？'},
-      a: {ci:thirdIdx, emo:'laugh', text:'（推开门愣了一秒，随即扬起个张扬的笑）好家伙，屋里已经凑了一对了，还把本主唱也叫进来？你这是嫌不够热闹啊？'},
-      b: {ci:thirdIdx, emo:'smile', text:'（站在门口安静看了眼屋里对峙的两人，轻轻弯起眼看向你）……看来我来得最晚。不过，既然是你最后叫的我……是不是说明，你还是想见我？'}
-    };
-    const REACT_EXISTING = {
-      c: {ci:grpIdx('c'), emo:'closed', text:'（他微微侧头看你，指尖轻敲桌面）一个还不够，现在连第三个也叫进来了……亲爱的，你今天真的很想试探我的底线呢。'},
-      a: {ci:grpIdx('a'), emo:'grin', text:'（他吹了声口哨，顺势往你旁边靠了半步）行啊，人齐了。那就别怪我不客气了——你先说，今天到底看谁？'},
-      b: {ci:grpIdx('b'), emo:'gaze', text:'（他垂下眼又很快抬起，声音轻却清晰）……人越来越多的话，你会不会累？如果觉得吵，可以只听我说话。'}
-    };
+    const PT = (_T.duo && _T.duo.pullThird) || {};
+    const TL = PT.thirdLine || {}, RE = PT.reactExisting || {};
     return [
-      THIRD_LINE[tk],
-      Object.assign({}, REACT_EXISTING[hk], {ci:hostIdx}),
-      Object.assign({}, REACT_EXISTING[sk], {ci:secondIdx})
+      Object.assign({ci:thirdIdx}, TL[tk]),
+      Object.assign({ci:hostIdx}, RE[hk]),
+      Object.assign({ci:secondIdx}, RE[sk])
     ];
   }
 
   /* 人设预设兜底：单人直接把另外 2 人全拉进来（区分是否刚被 Load 打响指清走过） */
   function fallbackPullAll(hostIdx, o1, o2, hadSnapped){
-    const hk = CHARS[hostIdx].key;
-    if(hadSnapped && hk === 'c'){
-      return [
-        {ci:o1, emo:'cold', text:'（左见推开门直接乐了，挑眉看向 Load）哟，刚打个响指把我们俩一块儿变没，转头她又把我们全叫回来了？班长大人，脸疼不疼啊？'},
-        {ci:o2, emo:'smile', text:'（林创跟在后面，语气温和却暗戳戳补刀）……刚才眼前一黑就被送出去了，没想到这么快又见面了。会长，这次应该不会再打响指了吧？'},
-        {ci:hostIdx, emo:'flat', text:'（Load 紫瞳安静地落在你脸上，指尖轻敲桌面）……刚清过一次场，亲爱的又把他们俩全叫了回来。好吧，既然你这么想看他们待在这里，我这次就不动手了。'}
-      ];
-    }
-    const MAP = {
-      c: [
-        {ci:o1, emo:'grin', text:'（门一开，左见看着身旁的林创先乐了）哟，连画画的也被一块儿叫来了？今天阵仗不小啊。'},
-        {ci:o2, emo:'smile', text:'（林创看了眼屋里的 Load，语气温和却带着点小心机）……我们是一起被叫过来的。会长，不介意多两把椅子吧？'},
-        {ci:hostIdx, emo:'flat', text:'（Load 紫瞳安静地落在你脸上，唇角弧度几乎没变）亲爱的，一次性把他们俩全叫进我的房间……你是真的很笃定，我舍不得对你发火呢。'}
-      ],
-      a: [
-        {ci:o1, emo:'flat', text:'（Load 站在门边，紫瞳凉凉扫过屋里）……同时把我和林创都叫过来，亲爱的，你是在给左见撑场子，还是想看我们吵起来？'},
-        {ci:o2, emo:'blush', text:'（林创轻声接话，目光始终停在你身上）……不管为什么，能被你叫过来，我就已经很开心了。'},
-        {ci:hostIdx, emo:'laugh', text:'（左见啧了一声，直接伸手搭上你的肩）喂喂，你们俩当着我的面抢人呢？一次性把两个人都叫过来，你可真行啊。'}
-      ],
-      b: [
-        {ci:o1, emo:'closed', text:'（Load 推门而入，目光在林创身上停了一瞬又柔柔落向你）……亲爱的，画室这么小，你把我和左见一块儿叫进来，是想让我帮你清场吗？'},
-        {ci:o2, emo:'grin', text:'（左见跟着晃进来，挑眉笑道）哈，这下可热闹了。怎么，在画室待闷了，一口气把我们全叫过来解闷？'},
-        {ci:hostIdx, emo:'worry', text:'（林创停下画笔，无奈又温柔地弯起眼睛）……一下子来了这么多人，画室好像变窄了。……没关系，你喜欢热闹的话，我陪你。'}
-      ]
-    };
-    return MAP[hk] || MAP.c;
+    const hk = CHARS[hostIdx].key, D = _T.duo || {};
+    const arr = (hadSnapped && hk === 'c') ? (D.pullAllSnapped || []) : ((D.pullAll && (D.pullAll[hk] || D.pullAll.c)) || []);
+    return [
+      Object.assign({ci:o1}, arr[0]),
+      Object.assign({ci:o2}, arr[1]),
+      Object.assign({ci:hostIdx}, arr[2])
+    ];
   }
 
   /* 人设预设兜底：请人离开时的告别反应（含 Load 第一次赖着不走 & 第二次似笑非笑带威胁） */
   function fallbackLeaveLines(leaveIdxs, remainIdxs, loadRefuse){
     const remainNames = remainIdxs.map(i => CHARS[i].disp || CHARS[i].name).join('和');
-    const LINE = {
-      c: loadRefuse
-        ? {emo:'closed', text:'（他纹丝不动地站在原地，紫瞳微微弯起，声音软得像在哄你）……让我先出去，好让你和'+remainNames+'单独待着？亲爱的，这个玩笑可不好笑。我哪儿也不去。'}
-        : {emo:'smile', text:'（他停了两秒，忽然似笑非笑地弯起唇角，语气温柔得让人脊背发凉）……既然亲爱的连着赶我两次，那我就听话先出去吧。不过门没锁——别让我等太久，也别和'+remainNames+'靠得太近，好吗？'},
-      a: {emo:'cold', text:'（他啧了一声，抓了抓红发，临走前还是忍不住回头看你）行吧行吧，赶本主唱走是吧？……待会儿记得来找我，别真被'+remainNames+'拐跑了啊。'},
-      b: {emo:'worry', text:'（他轻轻垂下眼，把情绪藏得很乖，声音软软的）……嗯，那我先回去了。你和'+remainNames+'聊完之后……如果还想见我，随时叫我就好。'}
-    };
-    return leaveIdxs.map(ci => Object.assign({ci}, LINE[CHARS[ci].key] || LINE.c));
+    const LL = (_T.duo && _T.duo.leaveLines) || {};
+    return leaveIdxs.map(ci => {
+      const k = CHARS[ci].key;
+      const it = (k === 'c' && loadRefuse) ? (LL.cRefuse || LL.c) : (LL[k] || LL.c);
+      return { ci, emo:it.emo, text:ebTpl(it.text, { remainNames }) };
+    });
   }
 
   function applyDuoSpritesForMembers(){
@@ -2203,11 +2052,7 @@
     duoHist.push({r:'user', c:raw}); bubble('你', raw);
     const activeKeys = duoMembers.map(ci => CHARS[ci].key);
     if(!CFG.base || !CFG.key){
-      const FALL = {
-        c:'（他紫瞳安静落在你身上）亲爱的，当着他们的面说这些，你是故意的对吧。',
-        a:'（他挑眉把你拉近半步）喂，别光顾着看别人啊，本主唱人还在这儿呢。',
-        b:'（他轻轻弯起眼睛）……如果他们不高兴的话，你可以只看着我。'
-      };
+      const FALL = (_T.duo && _T.duo.offlineFallback) || {};
       duoQ = duoMembers.map(ci => ({ ci, emo:CHARS[ci].base, text:FALL[CHARS[ci].key] }));
       duoBusy = false; duoShowNext(); return;
     }
@@ -2246,7 +2091,7 @@
     _autoRetBusy = true; _lastAutoRetAt = Date.now();
     d._prevAt = d.lastAt; d.lastAt = Date.now(); save();
     if(!CFG.base || !CFG.key){
-      const FB = { c:'[emo:smile]（他抬眼看见你）……回来了？刚才这里安静得像按了暂停。', a:'[emo:grin]（看见你回来他立刻直起身）哟，可算回来了啊？', b:'[emo:smile]（他停下笔轻轻抬眼）……你回来了。刚才一直在等你。' };
+      const FB = _T.autoReturn || {};
       const p = parse(FB[ch.key] || FB.c);
       d.msgs.push({r:'assistant', c:FB[ch.key] || FB.c});
       showFig(p.emo, false); typeOut(p.text, ()=>{ updHud(); save(); });
