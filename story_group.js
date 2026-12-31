@@ -983,7 +983,7 @@
       grpKicking = true;
       playSnapSfx();
       ['a','b'].forEach(k=>{ const im = GIMG[k]; if(im){ im.style.transition='opacity .65s'; im.style.opacity='0'; im.classList.remove('on'); } });
-      const line = (_T.grp && _T.grp.kickLine) || '';
+      const line = ebTpl((_T.grp && _T.grp.kickLine) || '');
       S.grp.msgs.push({r:'assistant', k:'c', c:line});
       d.anger = 0; if((d.love|0)<=0) d.love = 1;
       updHud(); grpRender(); grpFlush(); grpShowLine('c', line); save();
@@ -1097,7 +1097,7 @@
     grpExit({ targetIdx: ci, sceneKey, skipRender: true });
     const sf = (_T.grp && _T.grp.soloFollow) || {};
     const sfItem = sf[targetKey] || sf.c || { emo:'smile', withReason:'', plain:'' };
-    const fbMap = { [targetKey]: { ci, emo:sfItem.emo, text: reasonTxt ? ebTpl(sfItem.withReason, { reason: reasonTxt }) : sfItem.plain } };
+    const fbMap = { [targetKey]: { ci, emo:sfItem.emo, text: reasonTxt ? ebTpl(sfItem.withReason, { reason: reasonTxt }) : ebTpl(sfItem.plain) } };
     const fb = [fbMap[targetKey] || fbMap.c];
     const followDesc = '刚才在学校「'+grpSceneName()+'」三人修罗场，她选择跟你一起离开来到了「'+scName+'」'+(reasonTxt ? ('（她说想去：'+reasonTxt+'）') : '')+'。请承接刚才把她从修罗场带走的氛围，对她说 1~2 句。';
     const lines = await duoAskEvent(followDesc, [ci], fb, [ci]);
@@ -1249,13 +1249,13 @@
       let fb = [], evPrompt = '';
       if(isGoingHome){
         evPrompt = '她说'+(rawReason?('要「'+rawReason+'」'):'想先回家休息')+'，准备离开三人修罗场回家。';
-        fb = ((_T.grp && _T.grp.leaveHome) || []).slice();
+        fb = ((_T.grp && _T.grp.leaveHome) || []).map(it => ({ k:it.k, emo:it.emo, t:ebTpl(it.t) }));
       }else if(rawReason){
         evPrompt = '她说要去「'+rawReason+'」，准备离开你们三个。三个人都有点想跟着一起去。';
         fb = ((_T.grp && _T.grp.leaveReason) || []).map(it => ({ k:it.k, emo:it.emo, t:ebTpl(it.t, { reason: rawReason }) }));
       }else{
         evPrompt = '她什么理由都没说，突然转身就想从三人修罗场悄悄溜走！';
-        fb = ((_T.grp && _T.grp.leaveSilent) || []).slice();
+        fb = ((_T.grp && _T.grp.leaveSilent) || []).map(it => ({ k:it.k, emo:it.emo, t:ebTpl(it.t) }));
       }
 
       const lines = await grpAskEvent(evPrompt, fb);
@@ -1555,14 +1555,14 @@
     if(pulledIdxs.length === 2){
       const arr = D.loadSnapTwo || [];
       return [
-        Object.assign({ci:pulledIdxs[0]}, arr[0]),
-        Object.assign({ci:pulledIdxs[1]}, arr[1]),
-        Object.assign({ci:li}, arr[2])
+        { ci:pulledIdxs[0], emo:arr[0].emo, text:ebTpl(arr[0].text) },
+        { ci:pulledIdxs[1], emo:arr[1].emo, text:ebTpl(arr[1].text) },
+        { ci:li, emo:arr[2].emo, text:ebTpl(arr[2].text) }
       ];
     }
     const pi = pulledIdxs[0], pk = CHARS[pi].key;
     const pair = (D.loadSnapOne && (D.loadSnapOne[pk] || D.loadSnapOne.b)) || [];
-    return [Object.assign({ci:pi}, pair[0]), Object.assign({ci:li}, pair[1])];
+    return [{ ci:pi, emo:pair[0].emo, text:ebTpl(pair[0].text) }, { ci:li, emo:pair[1].emo, text:ebTpl(pair[1].text) }];
   }
 
   async function runLoadSnapEasterEgg(pulledIdxs){
@@ -1628,7 +1628,7 @@
   /* 彩蛋：Load 第二次被请离开后，不甘心地发来一条微信消息 */
   async function sendLoadPostLeaveWx(remainNames){
     const li = L_INDEX(), d = S.data[li]; if(!d) return;
-    let txt = (_T.duo && _T.duo.loadPostLeaveWx) || '';
+    let txt = ebTpl((_T.duo && _T.duo.loadPostLeaveWx) || '');
     const api = (typeof getPhoneApi === 'function') ? getPhoneApi() : { enabled: !!(CFG.base && CFG.key), base: ebApiEndpoint(CFG.base), key: CFG.key, model: CFG.model };
     if(api.enabled && CFG.autoApiMode !== 'off'){
       try{
@@ -1686,10 +1686,10 @@
     const hk = CHARS[hostIdx].key, pk = CHARS[pulledIdx].key, D = _T.duo || {};
     if(hadSnapped && hk === 'c'){
       const pair = (D.pullOneSnapped && (D.pullOneSnapped[pk] || D.pullOneSnapped.b)) || [];
-      return [Object.assign({ci:pulledIdx}, pair[0]), Object.assign({ci:hostIdx}, pair[1])];
+      return [{ ci:pulledIdx, emo:pair[0].emo, text:ebTpl(pair[0].text) }, { ci:hostIdx, emo:pair[1].emo, text:ebTpl(pair[1].text) }];
     }
     const pair = (D.pullOne && (D.pullOne[hk + '<-' + pk] || D.pullOne['c<-a'])) || [];
-    return [Object.assign({ci:pulledIdx}, pair[0]), Object.assign({ci:hostIdx}, pair[1])];
+    return [{ ci:pulledIdx, emo:pair[0].emo, text:ebTpl(pair[0].text) }, { ci:hostIdx, emo:pair[1].emo, text:ebTpl(pair[1].text) }];
   }
 
   /* 人设预设兜底：双人再拉第 3 人（顺序：第3人 → 原主角 → 原第2人） */
@@ -1698,9 +1698,9 @@
     const PT = (_T.duo && _T.duo.pullThird) || {};
     const TL = PT.thirdLine || {}, RE = PT.reactExisting || {};
     return [
-      Object.assign({ci:thirdIdx}, TL[tk]),
-      Object.assign({ci:hostIdx}, RE[hk]),
-      Object.assign({ci:secondIdx}, RE[sk])
+      { ci:thirdIdx, emo:TL[tk].emo, text:ebTpl(TL[tk].text) },
+      { ci:hostIdx, emo:RE[hk].emo, text:ebTpl(RE[hk].text) },
+      { ci:secondIdx, emo:RE[sk].emo, text:ebTpl(RE[sk].text) }
     ];
   }
 
@@ -1709,9 +1709,9 @@
     const hk = CHARS[hostIdx].key, D = _T.duo || {};
     const arr = (hadSnapped && hk === 'c') ? (D.pullAllSnapped || []) : ((D.pullAll && (D.pullAll[hk] || D.pullAll.c)) || []);
     return [
-      Object.assign({ci:o1}, arr[0]),
-      Object.assign({ci:o2}, arr[1]),
-      Object.assign({ci:hostIdx}, arr[2])
+      { ci:o1, emo:arr[0].emo, text:ebTpl(arr[0].text) },
+      { ci:o2, emo:arr[1].emo, text:ebTpl(arr[1].text) },
+      { ci:hostIdx, emo:arr[2].emo, text:ebTpl(arr[2].text) }
     ];
   }
 
@@ -2053,7 +2053,7 @@
     const activeKeys = duoMembers.map(ci => CHARS[ci].key);
     if(!CFG.base || !CFG.key){
       const FALL = (_T.duo && _T.duo.offlineFallback) || {};
-      duoQ = duoMembers.map(ci => ({ ci, emo:CHARS[ci].base, text:FALL[CHARS[ci].key] }));
+      duoQ = duoMembers.map(ci => ({ ci, emo:CHARS[ci].base, text:ebTpl(FALL[CHARS[ci].key]) }));
       duoBusy = false; duoShowNext(); return;
     }
     try{
@@ -2092,8 +2092,9 @@
     d._prevAt = d.lastAt; d.lastAt = Date.now(); save();
     if(!CFG.base || !CFG.key){
       const FB = _T.autoReturn || {};
-      const p = parse(FB[ch.key] || FB.c);
-      d.msgs.push({r:'assistant', c:FB[ch.key] || FB.c});
+      const fbRaw = ebTpl(FB[ch.key] || FB.c);
+      const p = parse(fbRaw);
+      d.msgs.push({r:'assistant', c:fbRaw});
       showFig(p.emo, false); typeOut(p.text, ()=>{ updHud(); save(); });
       _autoRetBusy = false; return;
     }

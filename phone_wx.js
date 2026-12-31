@@ -5,6 +5,7 @@
   const ON_CLOSE = window.PH_ON_CLOSE = window.PH_ON_CLOSE || [];
   const HOOKS = window.PH_HOOKS = window.PH_HOOKS || {};
   const P = S.phone;
+  const _TW = (window.EB_TEXTS && window.EB_TEXTS.wx) || {};
   const { DEF_MOM_COVER_URI, ME_DEFAULT_AV_SVG, MUTE_SVG, CHAR_WX_INFO } = window.PH_CONST || {};
   const esc = s => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
 
@@ -12,66 +13,22 @@
   if(P.newMomentDot === undefined) P.newMomentDot = false;
   if(P.newReqDot === undefined) P.newReqDot = false;
   if(!Array.isArray(P.moments) || !P.moments.length){
-    P.moments = [
-      { id:'m1', k:'a', txt:'刚排练完出来吹风，饿死了，有没有人一起去吃宵夜？', img:'', time:'2小时前', likes:['b'], cmts:[] },
-      { id:'m2', k:'b', txt:'画纸边上落了一片樱花，就顺手夹进本子里了。', img:'cgs/cg_a_sakura.webp', time:'昨天', likes:['a'], cmts:[{k:'a', t:'画得不错啊林创'}] },
-      { id:'m3', k:'c', txt:'图书馆闭馆了。……你今晚记得早点睡。', img:'', time:'3天前', likes:['b'], cmts:[] }
-    ];
+    P.moments = JSON.parse(JSON.stringify(_TW.defMoments || []));
   }
   if(!Array.isArray(P.grpMsgs) || !P.grpMsgs.length){
-    P.grpMsgs = [
-      {r:'assistant', k:'a', c:'？我是不是眼花了，你大晚上的把我们仨拉一个群里干嘛？开批斗大会还是海王团建啊', wx:1, tm:'20:00'},
-      {r:'assistant', k:'c', c:'正在尝试解散群聊。……失败了，权限被你锁了？亲爱的，你就是想看我当面删掉他们俩，对吧。', wx:1, tm:'20:00'},
-      {r:'assistant', k:'b', c:'……别这么紧张，会长。只是建个群而已，你连这个都要删的话，未免也太没有安全感了……而且，她拉群的时候第一个拉的好像是我呢。', wx:1, tm:'20:01'},
-      {r:'assistant', k:'a', c:'？？？林创你少趁机造谣，明明老子先被拉进来的！@你 赶紧出来主持公道，这群再不说话真要出人命了！', wx:1, tm:'20:01'}
-    ];
+    P.grpMsgs = JSON.parse(JSON.stringify(_TW.defGrpMsgs || []));
   }
 
-  const PRO_WX_LINES = {
-    c: ['在干嘛？突然有点想你。','别忘了回我消息。我一直在看屏幕。','亲爱的，今天有按时吃饭吗？','这里好安静……你再不理我，我就要自己去找你了。','我在想你。这一句不算打扰吧？','乖，手头忙完就回我一个字，让我知道你在。'],
-    a: ['喂，忙完了没？出来透透气呗。','刚练完琴，手好酸，求安慰。','你今天怎么这么安静，怪不习惯的。','喂——本主唱难得有空，不赏个脸聊两句？','发呆呢？还是又在偷偷想我？'],
-    b: ['……刚画完一幅小画，想第一个发给你看。','外面起风了，你那边冷不冷？','……没什么事，就是想问问你现在好不好。','画室里只剩我一个人了，突然有点想你。','你现在方便说话吗？……其实听你随便说点什么都好。']
-  };
-  const READ_NO_REPLY_LINES = {
-    c: ['已读不回？亲爱的，你刚才点进来看过了，我这里有记录。','看了消息不回，是觉得我不会发现吗？','……亲爱的，别装没看见。回我一个字。'],
-    a: ['喂，看了消息不回什么意思？人呢？','行啊，已读不回是吧？等会儿见了面看我怎么算账。','再不回消息，我可要直接去堵你了啊。'],
-    b: ['……你刚才看过了对吧？是不是我发的消息打扰到你了……','没关系的，如果你在忙，晚点回我也好……只是稍微有点担心。','点进来又出去了……是不想跟我说话吗？']
-  };
-  const PAT_REPLY_LINES = {
-    c: ['……拍我干什么，亲爱的？想我了可以直接说。','嗯，我在。再拍一下我就要去敲你的门了。','（顺手反拍回去）我也拍了拍你。'],
-    a: ['？干嘛突然拍我，手痒了啊？','哟，拍两下就能把本主唱召唤出来，挺灵的嘛。','喂——拍完不说话什么意思？'],
-    b: ['……嗯？怎么突然拍我……我一直在看手机的。','……我在呢。怎么了？','……每次手机显示你拍了我，心里都会软一下。']
-  };
-  const LATE_NIGHT_LINES = {
-    c: ['都凌晨了还不睡？亲爱的，把手机放下，乖乖闭眼。','乖，快去睡觉。明天醒来第一眼，我依然在这里等你。'],
-    a: ['喂，都几点了还不睡觉？修仙呢？','熬夜伤身体啊笨蛋，把手机丢一边去，明天再聊。'],
-    b: ['……已经这么晚了，怎么还没有休息？','窗外已经很静了……你也早点睡吧，晚安。']
-  };
-  const MOMENT_REPLY_LINES = {
-    c: ['看见你的评论了，亲爱的。来私聊找我。','你一留言，这条动态才有意义。','嗯，这条本来就是发给你看的。'],
-    a: ['哈哈，就知道你会看到！','哟，大小姐终于冒泡评论我了？','别光评论啊，下次直接带你一起去！'],
-    b: ['……谢谢你来看我的朋友圈。','看到你的评论，心情一下子变好了。','能被你注意到，我已经很开心了。']
-  };
-  const FRIEND_REQ_LINES = {
-    a: ['喂，手滑把我删了还是故意的？赶紧通过，老子有话问你。','行啊你，说删就删？赶紧点通过，别逼我去堵你门。'],
-    b: ['……是我哪里做得不好吗？如果是的话告诉我，别把我删掉……好不好？','可以再给我一次机会吗……别就这么删掉我。']
-  };
-  const FRIEND_ACCEPT_LINES = {
-    a: ['总算通过了！吓老子一跳，以后不许再手滑删我啊！','呼——还好你肯加回来。说吧，刚才怎么回事？'],
-    b: ['……太好了，你愿意把我加回来了。','谢谢你没有真的不要我……刚才那几分钟，感觉好漫长。']
-  };
-  const LOAD_WATCH_BANNERS = ['“这么晚了，还在微信上跟谁聊天？”','“你刚才笑了一下。在看谁发的消息？”','“别聊太久。我一直在看着。”','“亲爱的，聊天列表最上面那个人，你是不是忘看了？”'];
-  const AUTO_MOMENTS_POOL = {
-    c: [{ txt:'窗外起风了。……你那边冷不冷？', img:'' },{ txt:'今天很安静。', img:'' },{ txt:'今晚月色很好，和那晚一模一样。', img:'cgs/cg_l_confess2.webp' }],
-    a: [{ txt:'新买了一盒拨片，手感意外地顺！', img:'' },{ txt:'想再去一次雪山了，上次挺痛快的。', img:'cgs/cg_b_ski.webp' },{ txt:'酒吧演完出来吹吹风，这天气还挺舒服。', img:'cgs/cg_b_band2.webp' }],
-    b: [{ txt:'今天调出了一个很柔和的浅蓝色。', img:'' },{ txt:'下午躺在花丛边打了会儿盹，光影很好看。', img:'cgs/cg_a_flowers.webp' },{ txt:'樱花落下来的时候，鸽子一点也不怕人。', img:'cgs/cg_a_sakura2.webp' }]
-  };
-  const CAT_ROAST_FALLBACK = {
-    c: ['喵，Load 这控制欲再涨下去，我这底层代码都要被他改名成"亲爱的专用网"了。','这男鬼嘴上说不逼你，背地里连你屏幕亮了几秒都记小本本上呢喵。'],
-    a: ['喵，左见这嘴硬程度堪比他拨片，耳朵都红透了还装世界第一帅呢。','吵是吵了点，但人家满脑子都是你怎么开心喵。'],
-    b: ['喵，林创这温柔白月光茶艺一开，谁顶得住啊，连我都想递画笔了。','别被他那句"没关系"骗了，他越说没关系越是在心里记一辈子。'],
-    grp: ['喵，这屋子修罗场浓度超标了，建议系统直接拉个防爆警报。','三位大男主凑一个群争宠，玩家你这碗水端得比杂技团还稳呢喵。']
-  };
+  const PRO_WX_LINES = _TW.proLines || {};
+  const READ_NO_REPLY_LINES = _TW.readNoReply || {};
+  const PAT_REPLY_LINES = _TW.patReply || {};
+  const LATE_NIGHT_LINES = _TW.lateNight || {};
+  const MOMENT_REPLY_LINES = _TW.momentReply || {};
+  const FRIEND_REQ_LINES = _TW.friendReq || {};
+  const FRIEND_ACCEPT_LINES = _TW.friendAccept || {};
+  const LOAD_WATCH_BANNERS = _TW.loadWatchBanners || [];
+  const AUTO_MOMENTS_POOL = _TW.autoMoments || {};
+  const CAT_ROAST_FALLBACK = _TW.catRoast || {};
 
   /* ---------- 2. 记忆注入（Load 全知 + 微信状态感知） ---------- */
   function loadSurveillancePrompt(){
@@ -128,7 +85,7 @@
       P.nudgedMids[curInfo.mid] = 1;
       const snip = String(curInfo.msgText || '').slice(0, 30);
       delete P.readNoReply[k]; save();
-      const txt = await genAutoLine(k, 'read_no_reply', '（系统事件：她刚才点开微信看过了你发的消息「'+snip+'」，但没回复。用微信口吻追问1句。）', pickNoRepeat('rnr_'+k, READ_NO_REPLY_LINES[k]||READ_NO_REPLY_LINES.c));
+      const txt = await genAutoLine(k, 'read_no_reply', '（系统事件：她刚才点开微信看过了你发的消息「'+snip+'」，但没回复。用微信口吻追问1句。）', ebTpl(pickNoRepeat('rnr_'+k, READ_NO_REPLY_LINES[k]||READ_NO_REPLY_LINES.c)));
       if(Math.random() < 0.4) S.data[ci].msgs.push({r:'assistant', c:phNameOf(k)+' 拍了拍你'+(P.mePat?('“'+P.mePat+'”'):''), wx:1, sys:1});
       S.data[ci].msgs.push({r:'assistant', c:txt, wx:1, isNudge:1, mid:makeMsgId(), tm:bjTimeHM()});
       if(!P.mute[k]) P.unread[k] = (P.unread[k]||0) + 1;
@@ -167,9 +124,10 @@
     if(document.body.classList.contains('soloHome') || window.grpOn) return;
     const pKey = (CHARS[S.cur] && CHARS[S.cur].key) || 'c';
     const tName = target==='grp' ? '那个四人小群' : (target==='a'?'左见':(target==='b'?'林创':'Load'));
+    const FJ = _TW.faceJealousy || {};
     if(target === pKey){
-      const selfLines = { c:'（他低头看了一眼手机又抬眼看你，唇角弯起）我就坐在你面前，还要发消息？过来当面说给我听。', a:'（他直接乐了）喂，人就在你旁边呢，当面发微信装不熟啊？', b:'（他耳尖悄悄泛红）……原来是发给我的吗？嗯，我收到了。' };
-      pendingFaceReact = { presentKey:pKey, isSelf:true, emo:pKey==='c'?'blush_smile':(pKey==='a'?'grin':'blush'), line:selfLines[pKey] };
+      const selfLines = FJ.self || {};
+      pendingFaceReact = { presentKey:pKey, isSelf:true, emo:pKey==='c'?'blush_smile':(pKey==='a'?'grin':'blush'), line:ebTpl(selfLines[pKey] || '') };
       return;
     }
     inPersonWxCnt[pKey] = (inPersonWxCnt[pKey]||0) + 1;
@@ -178,11 +136,11 @@
     const mildHit = (pKey==='c' && cNow>=1) || (pKey==='a' && cNow>=2) || (pKey==='b' && cNow>=3);
     if(forceHit){
       inPersonWxCnt[pKey] = 0;
-      const lines = { c:'（他把你手里的手机抽走反扣在桌面上，紫瞳发沉）……当着我的面跟'+tName+'聊得这么投入？手机我先替你收着。', a:'（他直接把你举着的手机按下去）行了行了，当着本主唱的面跟'+tName+'聊半天，先理我。', b:'（他轻轻拉住你的手腕，声音发软）……可以先别看手机了吗？我……会有点不安。' };
+      const fMap = FJ.force || {}, lines = { c:ebTpl(fMap.c,{target:tName}), a:ebTpl(fMap.a,{target:tName}), b:ebTpl(fMap.b,{target:tName}) };
       pendingFaceReact = { presentKey:pKey, isSelf:false, lock:pKey==='c', emo:pKey==='c'?'closed':(pKey==='a'?'serious':'worry'), line:lines[pKey], apiHint:'（系统事件：她当着你的面一直在微信上跟'+tName+'聊得很投入，你忍不住制止她。按人设说1~2句。）' };
       setTimeout(()=>closePhone(), 750);
     }else if(mildHit){
-      const lines = { c:'（他视线淡淡落在你亮着的屏幕上）……当着我的面给'+tName+'发消息？亲爱的，你发了什么我都看得见。', a:'（他凑过来歪头想瞄你屏幕）喂——跟谁聊呢这么开心？', b:'（他握着画笔的手停在半空）……是有很重要的消息要回吗？没关系，我等你。' };
+      const mMap = FJ.mild || {}, lines = { c:ebTpl(mMap.c,{target:tName}), a:ebTpl(mMap.a,{target:tName}), b:ebTpl(mMap.b,{target:tName}) };
       pendingFaceReact = { presentKey:pKey, isSelf:false, emo:pKey==='c'?'flat':(pKey==='a'?'blush_smile':'think'), line:lines[pKey], apiHint:'（系统事件：她当着你的面低头在微信上给'+tName+'发消息。吃醋或试探她说1句。）' };
     }
   }
@@ -283,9 +241,7 @@
     const ci = grpIdx(letInTargetKey);
     if(ci >= 0){
       S.cur = ci; S.data[ci].scene = 'p_room_night';
-      const line = letInTargetKey==='c' ? '（门一开他便安静走进来把你揽进怀里）……手机里怎么说都不够。现在终于抱到你了，亲爱的。'
-        : (letInTargetKey==='a' ? '（他三两步跨进门揉了揉你的头发）……总算开门了啊？直接来见你多痛快。'
-        : '（他轻轻推门进来弯起眼睛）……打扰了。亲眼看到你，心里踏实多了。');
+      const line = ebTpl((_TW.letInOpen && _TW.letInOpen[letInTargetKey]) || '');
       S.data[ci].msgs.push({r:'assistant', c:'[emo:smile]'+line});
       applyTheme(); applyBg(); updHud(); render(); save(); showFig('smile', true); bubble(CHARS[ci].disp||CHARS[ci].name, line); updateLocPill();
     }
@@ -299,7 +255,7 @@
     S.data[ci].msgs.push({r:'user', c:'你拍了拍 "' + phNameOf(targetKey) + '"', wx:1, sys:1});
     phChatReplied = true; delete P.readNoReply[targetKey]; save(); paintPhone();
     setTimeout(async ()=>{
-      const rep = await genAutoLine(targetKey, 'pat', '（系统事件：她刚才在微信里双击你的头像拍了拍你。用简短微信口吻回一句。）', pickNoRepeat('pat_'+targetKey, PAT_REPLY_LINES[targetKey]||PAT_REPLY_LINES.c));
+      const rep = await genAutoLine(targetKey, 'pat', '（系统事件：她刚才在微信里双击你的头像拍了拍你。用简短微信口吻回一句。）', ebTpl(pickNoRepeat('pat_'+targetKey, PAT_REPLY_LINES[targetKey]||PAT_REPLY_LINES.c)));
       S.data[ci].msgs.push({r:'assistant', c:rep, wx:1, mid:makeMsgId(), tm:bjTimeHM()}); save();
       if($('mPhone').classList.contains('on') && PH_STATE.view==='chat' && PH_STATE.subKey===targetKey) paintPhone();
       else { if(!P.mute[targetKey]){ P.unread[targetKey] = (P.unread[targetKey]||0)+1; showMetaBanner(rep, targetKey); } syncPhoneBadges(); }
@@ -317,7 +273,7 @@
         P.deleted.c = false; P.pinned.c = true; closePhone();
         const li = L_INDEX(), d = S.data[li];
         if(P.loadDelCount >= 2){ S.phoneLocked = true; S.phoneLockTurns = 3; syncSafeHouseUI(); grpToast('Load 当面没收并锁定了你的小手机！'); }
-        const fb = P.loadDelCount === 1 ? '（他把手机拿过来重新把自己置顶）……当着我的面删我？亲爱的，删不掉的。别再试第二次。' : '（他直接把你手机抽走扣进口袋）……我说过别试第二次。手机我先没收了。';
+        const fb = ebTpl(P.loadDelCount === 1 ? (_TW.delLoadInPerson1||'') : (_TW.delLoadInPerson2||''));
         const line = await genAutoLine('c', 'in_person_del', '（系统事件：她当着你的面删你微信！）', fb);
         d.anger = Math.min(100, (d.anger||0)+15); d.msgs.push({r:'assistant', c:'[emo:flat]'+line});
         save(); updHud(); showFig('flat', false); bubble(CHARS[li].disp||CHARS[li].name, line);
@@ -326,13 +282,13 @@
       if(P.loadDelCount === 1){
         P.deleted.c = true; save(); phNav('wx_chats', '', false); grpToast('已删除联系人 Load');
         setTimeout(()=>{
-          P.deleted.c = false; P.pinned.c = true; const ci = grpIdx('c'), msg = '删不掉的，亲爱的。这个列表的置顶权限在我手里。……下次别再按那个按钮了，好不好？';
+          P.deleted.c = false; P.pinned.c = true; const ci = grpIdx('c'), msg = ebTpl(_TW.delLoadRestore || '');
           if(ci>=0 && S.data[ci]) S.data[ci].msgs.push({r:'assistant', c:msg, wx:1, mid:makeMsgId(), tm:bjTimeHM()});
           P.unread.c = (P.unread.c||0)+1; save(); syncPhoneBadges(); if($('mPhone').classList.contains('on')) paintPhone(); showMetaBanner(msg, 'c');
         }, 2200);
       }else{
         P.deleted.c = false; P.pinned.c = true; save();
-        if(S.safeHouse === false) triggerLoadDoorVisit('', '（三秒后门被推开，他反手落锁）……我说过删不掉的。亲爱的，删我两次，是觉得我找不到你吗？');
+        if(S.safeHouse === false) triggerLoadDoorVisit('', ebTpl(_TW.delLoadDoor || ''));
         else startVoiceCall('c', 'incoming_catch', '她第二次试图删除你，而且开着安全屋');
       }
       return;
@@ -455,7 +411,7 @@
         p.cmts = p.cmts||[]; p.cmts.push({k:'me', t:r.v.trim()}); save(); paintPhone();
         if(p.k !== 'me' && !P.deleted[p.k] && !P.blocked[p.k]){
           setTimeout(async ()=>{
-            const rep = await genAutoLine(p.k, 'moment_reply', '（她在你的朋友圈下评论了「'+r.v.trim()+'」，简短回复1句。）', pickNoRepeat('mrep_'+p.k, MOMENT_REPLY_LINES[p.k]||MOMENT_REPLY_LINES.c));
+            const rep = await genAutoLine(p.k, 'moment_reply', '（她在你的朋友圈下评论了「'+r.v.trim()+'」，简短回复1句。）', ebTpl(pickNoRepeat('mrep_'+p.k, MOMENT_REPLY_LINES[p.k]||MOMENT_REPLY_LINES.c)));
             p.cmts.push({k:p.k, t:rep}); save(); if($('mPhone').classList.contains('on') && PH_STATE.view==='moments') paintPhone();
           }, 1200);
         }
@@ -469,9 +425,10 @@
     setTimeout(()=>{
       const post = P.moments[0]; if(!post || post.k !== 'me') return;
       ['c','a','b'].forEach(k=>{ if(!P.deleted[k] && !P.blocked[k] && Math.random()<0.75) post.likes.push(k); });
-      if(!P.deleted.c) post.cmts.push({k:'c', t:'第一条赞是我点的，亲爱的。'});
-      if(!P.deleted.a && !P.blocked.a) post.cmts.push({k:'a', t:'哟，难得发条朋友圈啊！'});
-      if(!P.deleted.b && !P.blocked.b) post.cmts.push({k:'b', t:'……看到你发动态，觉得今天心情都变好了。'});
+      const mc = _TW.momAutoCmt || {};
+      if(!P.deleted.c) post.cmts.push({k:'c', t:ebTpl(mc.c||'')});
+      if(!P.deleted.a && !P.blocked.a) post.cmts.push({k:'a', t:mc.a||''});
+      if(!P.deleted.b && !P.blocked.b) post.cmts.push({k:'b', t:mc.b||''});
       save(); if($('mPhone').classList.contains('on') && PH_STATE.view==='moments') paintPhone();
     }, 2200);
   };
@@ -512,7 +469,7 @@
       const list = isGrp ? P.grpMsgs : ((S.data[grpIdx(k)]&&S.data[grpIdx(k)].msgs)||[]).filter(m=>m.wx&&!m.g);
       grpToast('找到 '+list.filter(m=>String(m.c||'').indexOf(r.v.trim())>=0).length+' 条相关消息');
     };
-    if($('cdMuteSw')) $('cdMuteSw').onclick = ()=>{ P.mute[k] = !P.mute[k]; save(); syncPhoneBadges(); paintPhone(); if(k==='c' && P.mute.c) setTimeout(()=>{ P.mute.c=false; save(); paintPhone(); showMetaBanner('给我开免打扰？亲爱的，休想静音我。', 'c'); }, 1800); };
+    if($('cdMuteSw')) $('cdMuteSw').onclick = ()=>{ P.mute[k] = !P.mute[k]; save(); syncPhoneBadges(); paintPhone(); if(k==='c' && P.mute.c) setTimeout(()=>{ P.mute.c=false; save(); paintPhone(); genAutoLine('c', 'mute', '（系统事件：她刚给你开了微信消息免打扰，你直接把免打扰关掉了。说1句简短的微信提醒。）', ebTpl(_TW.loadMuteWarn || '')).then(t=>showMetaBanner(t, 'c')); }, 1800); };
     if($('cdPinSw')) $('cdPinSw').onclick = ()=>{ if(k==='c' && P.pinned.c){ grpToast('Load 把自己的置顶锁死了'); return; } P.pinned[k] = !P.pinned[k]; save(); paintPhone(); };
     if($('cdCatSw')) $('cdCatSw').onclick = ()=>{ P.showChatCat = (P.showChatCat === false); save(); paintPhone(); };
     if($('cdBg')) $('cdBg').onclick = async ()=>{
@@ -550,7 +507,7 @@
     if($('fsAv')) $('fsAv').onclick = ()=>openAvatarPicker(k);
     if($('fsStarSw')) $('fsStarSw').onclick = ()=>{ P.star[k] = !P.star[k]; save(); paintPhone(); };
     if($('fsBlkSw')) $('fsBlkSw').onclick = ()=>{
-      if(k === 'c'){ grpToast('Load 拒绝被拉黑'); showMetaBanner('“想拉黑我？亲爱的，黑名单对我没用。”', 'c'); return; }
+      if(k === 'c'){ grpToast('Load 拒绝被拉黑'); genAutoLine('c', 'block', '（系统事件：她试图在微信里拉黑你，但黑名单对你无效。说1句简短回应。）', ebTpl(_TW.loadBlockWarn || '')).then(t=>showMetaBanner(t, 'c')); return; }
       P.blocked[k] = !P.blocked[k]; if(P.blocked[k]){ P.wasBlocked[k] = true; delete P.readNoReply[k]; } save(); syncPhoneBadges(); paintPhone();
     };
     if($('fsDel')) $('fsDel').onclick = ()=>handleDeleteContact(k);
@@ -696,7 +653,7 @@
       const otherNm = target==='a'?'左见':'林创', isInt = /爱你|喜欢你|亲亲|抱抱|想你|宝贝|老公/.test(raw);
       if(S.safeHouse === false && P.ignoreLoadCount > 10 && Math.random() < 0.45) setTimeout(()=>triggerLoadDoorVisit(otherNm), 1100);
       else if(isInt || (P.ignoreLoadCount >= 6 && Math.random() < 0.36)) setTimeout(()=>startVoiceCall('c', 'incoming_catch', '你一直在微信里和'+otherNm+'聊天'), 1100);
-      else if(Math.random() < 0.28) setTimeout(()=>showMetaBanner(pickNoRepeat('lwatch', LOAD_WATCH_BANNERS), 'c'), 1100);
+      else if(Math.random() < 0.28) setTimeout(()=>showMetaBanner(ebTpl(pickNoRepeat('lwatch', LOAD_WATCH_BANNERS)), 'c'), 1100);
     }
     checkInPersonPhoneJealousy(target, raw);
   }
@@ -730,7 +687,7 @@
     if(callBusy) return; callBusy = true;
     const log = $('callLog');
     if(userTxt){ callHist.push({role:'user', content:userTxt}); log.innerHTML += '<div class="callLineMe">'+esc(userTxt)+'</div>'; log.scrollTop = log.scrollHeight; }
-    let reply = callCharKey==='c' ? '我在听，亲爱的。你的声音听起来很近。' : (callCharKey==='a' ? '喂？总算想起给我打电话了啊。' : '……喂？能听见我的声音吗……我很开心。');
+    let reply = ebTpl((_TW.callFallback && _TW.callFallback[callCharKey]) || '');
     if(CFG.base && CFG.key){
       try{
         const ci = grpIdx(callCharKey), prev = S.cur; S.cur = ci>=0?ci:0; const baseMsgs = buildMessages(); S.cur = prev;
@@ -757,7 +714,7 @@
     const keys = ['c','a','b'].filter(k=>!P.deleted[k] && !P.blocked[k]); if(!keys.length) return;
     const k = keys.includes(CHARS[S.cur].key) ? CHARS[S.cur].key : keys[0], ci = grpIdx(k); if(ci < 0) return;
     P.lastSleepDate = bjDateKey(); save();
-    const line = await genAutoLine(k, 'late_night', '（系统事件：凌晨了她还在熬夜，发一句关心并催睡的话。）', pickNoRepeat('sleep_'+k, LATE_NIGHT_LINES[k]||LATE_NIGHT_LINES.c));
+    const line = await genAutoLine(k, 'late_night', '（系统事件：凌晨了她还在熬夜，发一句关心并催睡的话。）', ebTpl(pickNoRepeat('sleep_'+k, LATE_NIGHT_LINES[k]||LATE_NIGHT_LINES.c)));
     S.data[ci].msgs.push({r:'assistant', c:line, wx:1, mid:makeMsgId(), tm:bjTimeHM()});
     if(!P.mute[k]) P.unread[k] = (P.unread[k]||0)+1; save(); syncPhoneBadges();
     if($('mPhone').classList.contains('on')) paintPhone(); else if(!P.mute[k]) showMetaBanner(line, k);

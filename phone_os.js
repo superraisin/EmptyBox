@@ -4,6 +4,7 @@
   window.PH_APP_MORE = window.PH_APP_MORE || {};
   window.PH_ON_CLOSE = window.PH_ON_CLOSE || [];
   window.PH_HOOKS = window.PH_HOOKS || {};
+  const _TO = (window.EB_TEXTS && window.EB_TEXTS.os) || {};
 
   /* ---------- 1. 常量、默认图与手绘线条 SVG 字典 ---------- */
   const DEF_MOM_COVER_URI = 'ui/ph_mom_cover.jpg';
@@ -65,13 +66,7 @@
     b: [{ src:'avatars/b_1.webp', lbl:'官图', pos:'50% 25%' },{ src:'cgs/cg_a_hands_talk.webp', lbl:'十指交握', pos:'32% 25%' },{ src:DEF_COUPLE_A_URI, lbl:'情头', pos:'50% 50%' }]
   };
 
-  const LOAD_PRY_LINES = [
-    '……真厉害啊，亲爱的，连我设的锁都能硬撬开？行，我看你急着给谁回消息。',
-    '刚锁上就被你连点撬开了？这么离不开手机，还是离不开手机里的某个人？',
-    '我就知道锁不住你。不过别忘了，你点开的每一条消息，我这边都是同步的。',
-    '强行解锁成功。……亲爱的，下次再这样，我就只能把锁换得更紧一点了。',
-    '锁被撬开了。……亲爱的，你这么急着看微信，我会真的吃醋的。'
-  ];
+  const LOAD_PRY_LINES = _TO.pryLines || [];
 
   /* ---------- 2. 初始化 S.phone 存档结构 ---------- */
   if(!S.phone || typeof S.phone !== 'object') S.phone = {};
@@ -84,7 +79,7 @@
   if(typeof P.balance !== 'number') P.balance = 0;
   if(typeof P.ignoreLoadCount !== 'number') P.ignoreLoadCount = 0;
   if(!P.addr) P.addr = '我的房间（家门口）';
-  if(!P.meNick) P.meNick = CFG.herName || '我';
+  if(!P.meNick) P.meNick = CFG.gameName || '我';
   ['meWxId','meGender','meRegion','mePat','meSign','meStatus','lockPin'].forEach(k=>{ if(P[k] === undefined) P[k] = ''; });
   if(P.airplane === undefined) P.airplane = false;
   if(!P.loveDates) P.loveDates = { c: bjDateKey(), a: '', b: '' };
@@ -95,11 +90,14 @@
     { id:'sys_exp',  name:'菜鸟驿站', msgs:[{r:'assistant', c:'【菜鸟驿站】暂无待取包裹，去淘宝逛逛吧。', tm:'今天'}] },
     { id:'sys_elm',  name:'饿了么配送', msgs:[{r:'assistant', c:'【饿了么】下单后可实时查看骑手配送状态。', tm:'今天'}] }
   ];
-  if(!P.sms) P.sms = {
-    c:[{r:'assistant', c:'亲爱的，短信我也能看见。记得回我。', tm:'18:00'}],
-    a:[{r:'assistant', c:'喂，微信不回我发短信总能看见了吧？', tm:'17:30'}],
-    b:[{r:'assistant', c:'……只是试一下能不能给你发短信。', tm:'16:20'}]
-  };
+  if(!P.sms){
+    const ds = _TO.defSms || {};
+    P.sms = {
+      c:[{r:'assistant', c:ebTpl(ds.c||''), tm:'18:00'}],
+      a:[{r:'assistant', c:ds.a||'', tm:'17:30'}],
+      b:[{r:'assistant', c:ds.b||'', tm:'16:20'}]
+    };
+  }
   if(!Array.isArray(P.callLogs)) P.callLogs = [{k:'c', type:'呼入', tm:'昨天 23:40'},{k:'a', type:'呼出', tm:'前天 19:15'}];
 
   /* ---------- 3. 居中毛玻璃弹窗组件 ---------- */
@@ -185,7 +183,7 @@
   }
   function phNameOf(k){
     if(k === 'grp') return '空盒子四人小群 (4)';
-    if(k === 'me') return P.meNick || CFG.herName || '我';
+    if(k === 'me') return P.meNick || CFG.gameName || '我';
     const r = P.remarks && P.remarks[k];
     if(r && String(r).trim()) return String(r).trim();
     const ci = grpIdx(k); return ci >= 0 ? (CHARS[ci].disp || CHARS[ci].name) : k;
@@ -212,19 +210,27 @@
     return (diff > 0 ? diff : 1) + ' 天';
   }
   async function genAutoLine(chKey, kind, promptHint, fallbackText){
-    if(!CFG.base || !CFG.key) return fallbackText;
     const m = CFG.autoApiMode || 'balanced';
-    if(m === 'preset' || (m === 'balanced' && !['read_no_reply','late_night','in_person_del','in_person_phone'].includes(kind))) return fallbackText;
+    if(m === 'preset' || m === 'off') return fallbackText;
+    const balCore = ['read_no_reply','late_night','in_person_del','in_person_phone'];
+    const isPhoneEvt = !balCore.includes(kind);
+    if(m === 'balanced' && isPhoneEvt && !(typeof ebShouldRt==='function' && ebShouldRt('phone_event'))) return fallbackText;
+    const pApi = (isPhoneEvt && typeof getPhoneApi === 'function') ? getPhoneApi() : null;
+    const useSub = !!(pApi && pApi.enabled);
+    const apiUrl = useSub ? pApi.base : ebApiEndpoint(CFG.base);
+    const apiKey = useSub ? pApi.key : CFG.key;
+    const apiMod = useSub ? pApi.model : CFG.model;
+    if(!apiUrl || !apiKey) return fallbackText;
     try{
       const ci = grpIdx(chKey); if(ci < 0) return fallbackText;
       const prev = S.cur; S.cur = ci;
-      window._wxBuildMode = (kind !== 'in_person_del' && kind !== 'in_person_phone');
+      window._wxBuildMode = (kind !== 'in_person_del' && kind !== 'in_person_phone' && kind !== 'spy_caught');
       const baseMsgs = buildMessages(); window._wxBuildMode = false; S.cur = prev;
       baseMsgs[0].content += '\n【简短自动触发】只输出 1~2 句符合你人设的回复，不要输出多余说明或选项。';
       baseMsgs.push({role:'user', content: promptHint});
-      const res = await fetch(ebApiEndpoint(CFG.base), {
-        method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+CFG.key},
-        body: JSON.stringify({model:CFG.model, temperature:+CFG.temp||0.85, max_tokens:ebMaxTok(), messages:baseMsgs})
+      const res = await fetch(apiUrl, {
+        method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+apiKey},
+        body: JSON.stringify({model:apiMod, temperature:+CFG.temp||0.85, max_tokens:ebMaxTok(320), messages:baseMsgs})
       });
       const js = await res.json(), out = js?.choices?.[0]?.message?.content;
       if(out){ const clean = stripMeta(out).trim(); if(clean) return clean; }
@@ -278,7 +284,7 @@
     if(li >= 0){
       S.cur = li; const d = S.data[li]; if(!d.scene) d.scene = 'p_room_night';
       d.anger = Math.min(100, (d.anger||0) + 18);
-      const line = customLine || ('（门锁发出轻响，他手里转着一周目你给他的那把钥匙，推门进来反手落锁，伸手把你手里的手机抽走扣在桌上）……消息一条都不回，跟'+otherName+'聊得这么开心？手机我先替你收着。现在，看着我说话。');
+      const line = customLine || ebTpl(_TO.doorVisit || '', { other: otherName });
       d.msgs.push({r:'assistant', c:'[emo:flat]'+line});
       applyTheme(); applyBg(); updHud(); render(); save(); showFig('flat', true); bubble(CHARS[li].disp||CHARS[li].name, line);
     }
@@ -304,10 +310,13 @@
       clearTimeout(phonePryTimer); phonePryTaps++;
       if(phonePryTaps < 5){ grpToast('小手机已被 Load 锁定（连点 '+(5-phonePryTaps)+' 次可强行撬开）'); phonePryTimer = setTimeout(()=>{ phonePryTaps = 0; }, 2600); return; }
       phonePryTaps = 0; S.phoneLocked = false; S.phoneLockTurns = 0; syncSafeHouseUI();
-      const li = L_INDEX(), pryMsg = pickNoRepeat('load_pry', LOAD_PRY_LINES);
-      if(li >= 0 && S.data[li]){ S.data[li].anger = Math.min(100, (S.data[li].anger||0)+8); S.data[li].msgs.push({r:'assistant', c:pryMsg, wx:1, mid:makeMsgId(), tm:bjTimeHM()}); updHud(); }
+      const li = L_INDEX(), pryFb = ebTpl(pickNoRepeat('load_pry', LOAD_PRY_LINES));
+      if(li >= 0 && S.data[li]){ S.data[li].anger = Math.min(100, (S.data[li].anger||0)+8); updHud(); }
       addSpyLog('强行连点五次撬开了 Load 的手机锁'); save(); grpToast('已强行撬开小手机锁定！');
-      setTimeout(()=>showMetaBanner(pryMsg, 'c'), 650);
+      genAutoLine('c', 'pry', '（系统事件：她连点五次强行撬开了你设的小手机锁。用简短醋意或偏执口吻发1句微信给她。）', pryFb).then(pryMsg=>{
+        if(li >= 0 && S.data[li]){ S.data[li].msgs.push({r:'assistant', c:pryMsg, wx:1, mid:makeMsgId(), tm:bjTimeHM()}); save(); }
+        showMetaBanner(pryMsg, 'c');
+      });
     }
     phHistory = [];
     if(target && ['c','a','b','grp'].includes(target)){ phView = 'chat'; phSubKey = target; P.unread[target] = 0; if(window.PH_HOOKS.onEnterChat) window.PH_HOOKS.onEnterChat(target); }

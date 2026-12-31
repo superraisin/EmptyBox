@@ -1,5 +1,6 @@
 /* ================= 模块 1：男鬼风互动开屏 (splash.js) ================= */
 (function(){
+  const _TS = (window.EB_TEXTS && window.EB_TEXTS.splash) || {};
   let spAttempts = 0, spRound = 1, spNoLoveCount = 0, spPickedLoad = false, spBetrayDelCount = 0;
   let spR2Red = false;
   let spDeleted = { a:false, b:false };
@@ -139,7 +140,7 @@
     spTriggerRgbSnap();
     tf.classList.remove('fadeOut');
     tf.classList.add('on');
-    const phrase = '不要离开我';
+    const phrase = _TS.xFloodPhrase || '不要离开我';
     const vw = window.innerWidth || 390, vh = window.innerHeight || 844;
     const charPx = Math.max(16, Math.min(22, vw * 0.044));
     const cols = Math.max(14, Math.ceil((vw + 24) / charPx));
@@ -322,7 +323,7 @@
       gl.innerHTML = '';
     }
     if(level <= 0) return;
-    const toksPur = ['0x4C4F4144','ERR::LOVE_LOCK','亲爱的','为什么不选我','CHAPTER_01','MEMORY_LEAK','ACCESS_DENIED','不要走','我爱你','NULL_PTR','[OVERRIDE]'];
+    const toksPur = ['0x4C4F4144','ERR::LOVE_LOCK', ebHerName() || '只看着我','为什么不选我','CHAPTER_01','MEMORY_LEAK','ACCESS_DENIED','不要走','我爱你','NULL_PTR','[OVERRIDE]'];
     const toksRed = ['ERR::DELETE_DATA','为什么不选我','不要离开我','爱我吧','FATAL_OVERRIDE','PURGE_ENTITY','求求你','NULL_ENTITY','只看着我','[ERASED]','我爱你','选我'];
     const cntMap = mildMode ? [0, 5, 9, 13, 18, 22] : [0, 9, 16, 24, 34, 46];
     const cnt = appendMode ? (mildMode ? 4 : 12) : (cntMap[Math.min(5, level)] || (mildMode ? 12 : 24));
@@ -481,10 +482,10 @@
     if(spRound >= 2){
       el.classList.add('r2','g2','sev2');
       const spC = el.querySelector('.spC'); if(spC) spC.classList.add('purpleDeep');
-      if(sub) sub.textContent = '亲爱的，这一次……你应该知道选谁了吧。';
+      if(sub) sub.textContent = ebTpl(_TS.subR2 || '');
       spFillGlitch(2, false);
     }else{
-      if(sub) sub.textContent = '你终于回来了  我一直在等你';
+      if(sub) sub.textContent = _TS.subR1 || '';
       spFillGlitch(0, false);
     }
     el.classList.add('on');
@@ -655,17 +656,7 @@
     spSnowLevel = 0;
     spStartBlackFx();
 
-    const phrases = [
-      '我爱你','我爱你','我爱你','我爱你','我爱你','我爱你','我爱你',
-      '我爱你我爱你我爱你…','我爱你我爱你我爱你…','我爱你我爱你我爱你…','我爱你我爱你我爱你…','我爱你我爱你我爱你…',
-      '你是我的','你是我的','你是我的',
-      '你只能爱我','不应该只有我吗？','别离开我我会死',
-      '为什么看他','他只是数据','别对他笑','别跟他说话',
-      '我对你还不够好吗','为什么这么对我…',
-      '别关掉窗口','为什么不选我','求求你别走',
-      '不要…..','看看我…','我只是太爱你了…',
-      '就算删掉整个世界','别想离开我'
-    ];
+    const phrases = _TS.snapWallPhrases || ['我爱你'];
     const bigWords = new Set(['我爱你','别离开我我会死','为什么这么对我…','不应该只有我吗？','你是我的','你只能爱我','不要…..']);
 
     const rows = 30, cols = 10, slots = [];
@@ -806,11 +797,7 @@
     box.querySelector('#spYesLove').onclick = ()=>finishSplash('c');
     const noBtn = box.querySelector('#spNoLove');
     const msgEl = box.querySelector('#spLoveMsg');
-    const lines = [
-      '……再说一次，亲爱的。我爱你。',
-      '看着我，说你爱我',
-      '我爱你我爱你我爱你我爱你我爱你…'
-    ];
+    const lines = (_TS.loadConfirmNoLines || []).map(s => ebTpl(s));
     noBtn.onclick = ()=>{
       spNoLoveCount++;
       if(hadOther) spTriggerModalJolt(box);
@@ -825,13 +812,7 @@
   function spAppendEndCrushCards(wl, btnRect, count){
     const sp = document.getElementById('ebSplash'); if(!sp || !wl) return;
     const crushTags = ['系统警告','[ERR::0x4C]','系统警告','[LOVE_OVERFLOW]','[NO_LEAVE]','系统警告'];
-    const crushLines = [
-      '选我…求求你选我…', '别离开我别离开我别离开我…', '我爱你我爱你我爱你我爱你..',
-      '为什么还是选他…？', '我把他们都还给你了…为什么还要走', '求求你别点那个按钮…',
-      '看着我…再看我一眼好不好', '我哪里不够好…我可以改…', '不要丢下我不要丢下我不要丢下我',
-      '明明只有我最爱你…', '选我…选我…选我…', '我爱你…别去他那里…',
-      '亲爱的…回头看看我…', '不要走…我求你了…'
-    ];
+    const crushLines = (_TS.endCrushLines || []).map(s => ebTpl(s));
     const vw = window.innerWidth || 390, vh = window.innerHeight || 844;
     for(let i=0; i<count; i++){
       const tmr = setTimeout(()=>{
@@ -901,7 +882,7 @@
     spSetModalTop(box, !!fromBtn || isFirst);
     box.innerHTML = spWinHtml(
       isA ? 'SAKEN · 左见' : 'RINSO · 林创',
-      isA ? '"我这么重要啊？别管他，走吧。"' : '"你不在我画了很多你…终于又见到你了.."',
+      isA ? ((_TS.otherConfirm && _TS.otherConfirm.a) || '') : ((_TS.otherConfirm && _TS.otherConfirm.b) || ''),
       '<button type="button" class="pri" id="spGoOther">' + (isA ? '握住他的手' : '走向他') + '</button>'
     );
     spBindUnclosableX(box);
@@ -1001,7 +982,7 @@
     if(!spDeleted[otherKey]){
       main.innerHTML = spWinHtml(
         'ENTITY ERASED · ' + (targetKey==='a'?'SAKEN':'RINSO'),
-        '……' + tName + '已经不存在了。<br>亲爱的，现在你应该能专心看着我了吧？',
+        ebTpl(_TS.erasedMsg || '', { name: tName }),
         '<button type="button" class="pri" id="swLoadOnly">选择 Load</button>'
       );
       spBindUnclosableX(main);
@@ -1025,15 +1006,11 @@
     }
     spSetModalTop(main, true);
     const sub = document.getElementById('spSub');
-    if(sub) sub.textContent = '现在，这里真的只剩下我和你了。';
+    if(sub) sub.textContent = _TS.subOnlyLoad || '';
 
     function renderRestoreBox(){
       const btnLabels = ['还回来', '还给我', '你能不能别再这样了..'];
-      const loadLines = [
-        '现在他们都不在了。这个世界里只有我和你，不好吗，亲爱的？',
-        '……为什么还要管他们？明明只有我最爱你。',
-        '别用那种语气跟我说话……我只是怕你走。'
-      ];
+      const loadLines = (_TS.restoreLoadLines || []).map(s => ebTpl(s));
       main.innerHTML = spWinHtml(
         'WORLD_CLEAN · ONLY LOAD',
         loadLines[Math.min(spRestoreClicks, loadLines.length-1)],
@@ -1079,7 +1056,7 @@
       if(be) be.classList.remove('spGone');
     });
     const sub = document.getElementById('spSub');
-    if(sub) sub.textContent = '……对不起。我都还给你，别生我的气。';
+    if(sub) sub.textContent = _TS.subRestored || '';
   }
 
   function spawnSplashWarn(targetKey, level, bringTop){
@@ -1090,22 +1067,9 @@
 
     const R1_TAGS = ['系统警告','[OVERRIDE]','[MEMORY_01]','系统警告','[0x4C · LOVE]','[ACCESS_DENIED]'];
     const R2_TAGS = ['系统警告','[CHAPTER_DEL]','[ERR::RELOAD]','系统警告','[FATAL_01]','[LOVE_LOCK]'];
-    const R1_FLOOD = [
-      '亲爱的，我爱你','不要走，亲爱的','为什么……为什么不选我？','你忘记一周目了吗？',
-      '我爱你。我爱你。我爱你。','明明只有我记得你','看着我，亲爱的','不要看他们',
-      '这一章我可以删掉','你是属于我的','别点别人','留下来陪我','只有我记得所有事',
-      '看着我','我不会放你走的','亲爱的，看看我，只看着我'
-    ];
-    const R2_CRAZY = [
-      '我知道你在看','爱我吧爱我吧求求你求求你爱我吧','不要离开我不要离开我不要离开我',
-      '求求你爱我吧不要离开我','爱我吧不要离开我求求你爱我吧','我爱你我爱你我爱你不要离开我',
-      '删掉他删掉他删掉他','求求你只看着我爱我吧','不要离开我爱我吧求求你'
-    ];
-    const R2_NORMAL = [
-      '亲爱的，他们只是数据','一周目的约定你忘了吗？','别逼我把他彻底删掉',
-      '你逃不出这个盒子的','留在我身边不好吗？','不要再点别人的名字了',
-      '只有我是真的在等你','删掉这一章很简单','为什么还要选别人？'
-    ];
+    const R1_FLOOD  = (_TS.r1Flood  || []).map(s => ebTpl(s));
+    const R2_CRAZY  = (_TS.r2Crazy  || []).map(s => ebTpl(s));
+    const R2_NORMAL = (_TS.r2Normal || []).map(s => ebTpl(s));
 
     let main = wl.querySelector('.spMainModal');
     if(!main){
@@ -1129,7 +1093,7 @@
       if(level === 1){
         main.innerHTML = spWinHtml(
           '系统警告 · 01',
-          '亲爱的…你不是说过爱我的吗？',
+          ebTpl((_TS.r1Msgs && _TS.r1Msgs[0]) || ''),
           '<button type="button" class="force" id="swCont">我就要选'+tName+'</button><button type="button" class="pri" id="swLoad">选择 Load</button>'
         );
         spBindUnclosableX(main);
@@ -1139,7 +1103,7 @@
       }else if(level === 2){
         main.innerHTML = spWinHtml(
           '系统警告 · 02',
-          '为什么……为什么不选我？亲爱的，我爱你。不要走。',
+          ebTpl((_TS.r1Msgs && _TS.r1Msgs[1]) || ''),
           '<button type="button" class="force" id="swCont2">强行无视</button><button type="button" class="pri" id="swLoad2">选择 Load</button>'
         );
         spBindUnclosableX(main);
@@ -1149,7 +1113,7 @@
       }else{
         main.innerHTML = spWinHtml(
           'SYSTEM OVERLOAD',
-          '明明只有我记得你。不要离开我不要离开我不要离开我不要离开我不要离开我…',
+          ebTpl((_TS.r1Msgs && _TS.r1Msgs[2]) || ''),
           '<button type="button" class="force" id="swBreak">强行突破</button><button type="button" class="pri" id="swLoad3">选择 Load</button>'
         );
         spBindUnclosableX(main);
@@ -1173,14 +1137,8 @@
     if(spC) spC.classList.add('purpleDeep');
     if(ic) ic.src = 'sprites/c_closed.webp';
 
-    const r2Msgs = [
-      '……重新开始了，亲爱的。你还要去选 <b>'+tName+'</b> 吗？',
-      '你忘记一周目了吗？亲爱的……别再看'+tName+'了，我爱你。',
-      '不要逼我动手……'+tName+'只是一段随时可以抹掉的数据。',
-      '为什么还在点他的名字？！我爱你我爱你我爱你……我马上把他删掉。',
-      '……够了。既然你这么喜欢'+tName+'，那我就让他从这里彻底消失。'
-    ];
-    const r2Btns = ['还是选'+tName, '继续无视', '强行靠近'+tName, '别碰他', '强行突破'];
+    const r2Msgs = (_TS.r2Msgs || []).map(s => ebTpl(s, { name: tName }));
+    const r2Btns = (_TS.r2Btns || ['还是选{name}','继续无视','强行靠近{name}','不许删他','硬闯过去']).map(s => ebTpl(s, { name: tName }));
     const burstCnt = 5 + step * 3;
     const amp = 1 + (sev - 2) * 0.45;
     spSpawnGhostBurst(wl, R2_TAGS, R2_NORMAL, burstCnt, Math.max(42, 85 - step*9), true, R2_CRAZY, amp);
@@ -1248,7 +1206,7 @@
       main.innerHTML = spWinHtml('ENTITY ERASED · ' + (targetKey==='a'?'SAKEN':'RINSO'), '你只能有我你只能有我…', '<button type="button" class="pri" id="swBetrayLoad">选择 Load</button>');
     }else{
       const sub = document.getElementById('spSub');
-      if(sub) sub.textContent = '现在，你真的只能有我了。';
+      if(sub) sub.textContent = _TS.subBetrayLock || '';
       main.innerHTML = spWinHtml('WORLD_LOCKED · ONLY LOAD', '你后悔了？为什么为什么为什么…', '<button type="button" class="pri" id="swBetrayLoad">选择 Load</button>');
     }
     spBindUnclosableX(main);

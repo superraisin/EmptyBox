@@ -10,8 +10,8 @@ const CHARS = [
     outfits:[['suit','校服1'],['tee','黑T'],['think','校服2'],['ap','围裙'],['diy_1','猫脸毛衣'],['diy_2','猫耳女仆'],['diy_3','黑衬衫'],['diy_4','黑马甲蓝领带'],['diy_5','围巾毛衣'],['diy_6','蓝衬衫黑马甲'],['diy_7','无袖黑高领'],['diy_8','酒红衬衫'],['diy_9','灰衬衫蓝领带'],['diy_10','白运动外套'],['diy_11','星星黑西装'],['diy_12','星星蓝外套'],['diy_13','酒红敞领衬衫'],['diy_14','深蓝敞领衬衫'],['diy_15','黑马甲紫领带'],['diy_16','酒红黑马甲'],['diy_17','蓝衬衫白马甲'],['diy_18','黑衬衫开襟'],['bare','裸上身']],
     emos:['normal','smile','flat','closed','blush','blush_smile','shy','strong_blush'],
     persona: (_TC.c && _TC.c.persona) || '',
-    greet: (_TC.c && _TC.c.greet) || '',
-    wxGreet: (_TC.c && _TC.c.wxGreet) || ''
+    get greet(){ return ebTpl((_TC.c && _TC.c.greet) || ''); },
+    get wxGreet(){ return ebTpl((_TC.c && _TC.c.wxGreet) || ''); }
   },
   {
     key:'a', name:'左见', en:'Saken', color:'#be2121', bg:['#170a10','#2a0d14'],
@@ -19,8 +19,8 @@ const CHARS = [
     outfits:[['suit','校服'],['pj','狗狗睡衣'],['jk','夹克']],
     emos:['normal','smile','grin','laugh','closed','closed_laugh','cold','serious','talk','blush','blush_smile','shy','soft'],
     persona: (_TC.a && _TC.a.persona) || '',
-    greet: (_TC.a && _TC.a.greet) || '',
-    wxGreet: (_TC.a && _TC.a.wxGreet) || ''
+    get greet(){ return ebTpl((_TC.a && _TC.a.greet) || ''); },
+    get wxGreet(){ return ebTpl((_TC.a && _TC.a.wxGreet) || ''); }
   },
   {
     key:'b', name:'林创', en:'Rinso', color:'#a2c9f4', bg:['#0b1119','#0e1a2a'],
@@ -28,8 +28,8 @@ const CHARS = [
     outfits:[['suit','校服'],['casual','便服']],
     emos:['normal','smile','blank','blush','shy','worry','think','gaze','close'],
     persona: (_TC.b && _TC.b.persona) || '',
-    greet: (_TC.b && _TC.b.greet) || '',
-    wxGreet: (_TC.b && _TC.b.wxGreet) || ''
+    get greet(){ return ebTpl((_TC.b && _TC.b.greet) || ''); },
+    get wxGreet(){ return ebTpl((_TC.b && _TC.b.wxGreet) || ''); }
   }
 ];
 
@@ -99,7 +99,7 @@ let CFG = Object.assign({
   memApiMode:'follow', memApiBase:'', memApiKey:'', memApiModel:'',
   gmApiMode:'follow', gmApiBase:'', gmApiKey:'', gmApiModel:'',
   fishBase:'https://api.fish.audio/v1/tts', fishKey:'', fishVc:'', fishVa:'', fishVb:'',
-  theme:'ice', autoCharTheme:false, fontSize:'md', actPov:'he', inStyle:'auto'
+  theme:'ice', autoCharTheme:false, newSpaceMode:false, immersionMode:false, rtTouchSingle:false, rtPhoneAll:false, fontSize:'md', actPov:'he', inStyle:'auto'
 }, (()=>{ try{ return JSON.parse(localStorage.getItem('eb_cfg')||'{}'); }catch(e){ return {}; } })());
 
 function ebApiEndpoint(base){
@@ -124,6 +124,14 @@ const getMemApi   = ()=> _pickSubApi(CFG.memApiMode || 'follow', CFG.memApiBase,
 const getGameApi  = ()=> _pickSubApi(CFG.gmApiMode || 'follow', CFG.gmApiBase, CFG.gmApiKey, CFG.gmApiModel);
 const ebMaxTok    = minTok => Math.max(minTok || 0, Math.min(32768, parseInt(CFG.maxTokens, 10) || 4096));
 const isLoadOmni  = ()=> CFG.loadOmniscient !== false;
+window.ebShouldRt = function(kind){
+  const m = CFG.autoApiMode || 'balanced';
+  if(m === 'preset' || m === 'off') return false;
+  if(m === 'api') return true;
+  if(kind === 'touch_single') return !!CFG.rtTouchSingle;
+  if(kind === 'phone_event') return !!CFG.rtPhoneAll;
+  return false;
+};
 
 const ebIdb = (function(){
   const DB_NAME = 'EmptyBox_AssetDB', STORE = 'imgs';
@@ -607,10 +615,14 @@ function parse(out){
 }
 
 function buildMessages(imgDataUrl){
-  const ch = CHARS[S.cur], d = S.data[S.cur], her = CFG.herName || '你', isL = ch.key === 'c';
+  const ch = CHARS[S.cur], d = S.data[S.cur], isL = ch.key === 'c';
+  const realNm = String(CFG.herName || '').trim(), gameNm = String(CFG.gameName || '').trim();
   const pov = CFG.actPov==='i' ? '动作描写用第一人称「我」' : (CFG.actPov==='none' ? '动作描写省略主语' : '动作描写用第三人称「他」');
-  let sys = ch.persona + (LORE_SUPPLEMENT[ch.key] || '')
-    + '\n【当前对象】' + her + (CFG.gameName ? ('（游戏名「'+CFG.gameName+'」）') : '')
+  const nameRule = isL
+    ? ('\n【称呼规则】' + (realNm ? ('只有你知道她的真实称呼「'+realNm+'」，私下独处时你很喜欢这样叫她；') : '她未填写称呼，直接用「你」即可；') + (gameNm ? ('她在游戏里用的名字是「'+gameNm+'」，左见和林创只知道这个。') : ''))
+    : ('\n【称呼规则】' + (gameNm ? ('你只知道她在游戏里用的名字「'+gameNm+'」，但平时基本不叫她名字，直接用第二人称「你」；') : '平时直接用第二人称「你」，不叫她名字；') + (ch.key==='a' ? '极少数调侃时可偶尔喊一声「玩家小姐」。' : ''));
+  let sys = ch.persona + (LORE_SUPPLEMENT[ch.key] || '') + (CFG.newSpaceMode ? (_T.newSpacePrompt || '') : '') + (CFG.immersionMode ? (_T.immersionPrompt || '') : '')
+    + nameRule
     + (CFG.userPersona ? ('\n【她的人设】'+CFG.userPersona) : '') + '\n【' + pov + '】'
     + '\n【状态】好感 '+d.love+'，情欲 '+(d.mood|0)+'，失控 '+(d.anger|0)+'。'
     + ((d.mood|0) >= 66 ? '\n【情欲高涨】你现在情欲极高、呼吸发沉，克制不住想亲近和反撩她，语气温热暧昧。' : ((d.mood|0) >= 31 ? '\n【微微动情】你现在有些动情，容易脸红，语气变软或暗中试探。' : ''))
@@ -641,7 +653,7 @@ function buildMessages(imgDataUrl){
 function offlineSay(raw){
   const k = (CHARS[S.cur] && CHARS[S.cur].key) || 'c';
   const arr = (_TC[k] && _TC[k].offline) || (_TC.c && _TC.c.offline) || ['……嗯。'];
-  return '[emo:blush_smile]' + arr[Math.floor(Math.random()*arr.length)];
+  return '[emo:blush_smile]' + ebTpl(arr[Math.floor(Math.random()*arr.length)]);
 }
 
 /* ---------- 7. 主对话发送、重说、图片压缩与立绘触碰 ---------- */
@@ -992,7 +1004,7 @@ function saveMemoAreaToData(k){
       const it = (ME.cainiaoPkg && (ME.cainiaoPkg[ck] || ME.cainiaoPkg.b)) || { emo:'smile', text:'' };
       return { emo: it.emo, text: ebTpl(it.text, { pkg: pkgItem }) };
     }
-    if(ME.byLoc && ME.byLoc[locKey] && ME.byLoc[locKey][ck]) return ME.byLoc[locKey][ck];
+    if(ME.byLoc && ME.byLoc[locKey] && ME.byLoc[locKey][ck]){ const hit = ME.byLoc[locKey][ck]; return { emo: hit.emo, text: ebTpl(hit.text) }; }
     const g = (ME.general && (ME.general[ck] || ME.general.c)) || { emo:'smile', text:'' };
     return { emo: g.emo, text: ebTpl(g.text, { loc: locName }) };
   }
@@ -1026,7 +1038,7 @@ function saveMemoAreaToData(k){
         updateLocPill();
 
         let line = fb.text, emo = fb.emo || ch.base;
-        if(CFG.base && CFG.key && CFG.autoApiMode !== 'off'){
+        if(CFG.base && CFG.key && (CFG.autoApiMode !== 'off' && CFG.autoApiMode !== 'preset')){
           clearText();
           const wait = document.createElement('p'); wait.style.cssText = 'color:#8f8296;font-size:13px'; wait.textContent = '……';
           textEl.appendChild(wait);
@@ -1222,10 +1234,16 @@ function saveMemoAreaToData(k){
     if($('sHerBday')) $('sHerBday').value = CFG.herBirthday||''; if($('sUserPersona')) $('sUserPersona').value = CFG.userPersona||'';
     if($('sProWxSw')) $('sProWxSw').classList.toggle('on', CFG.allowProWx !== false);
     if($('sLoadOmniSw')) $('sLoadOmniSw').classList.toggle('on', CFG.loadOmniscient !== false);
+    if($('sNewSpaceSw')) $('sNewSpaceSw').classList.toggle('on', !!CFG.newSpaceMode);
+    if($('newSpaceHint')) $('newSpaceHint').textContent = CFG.newSpaceMode ? '开启中 · 他们知道你找到了这个没有固定选项的新空间' : '关闭中 · 纯原作世界观（开启后他们知道这里是摆脱固定选项的新空间）';
+    if($('sImmersionSw')) $('sImmersionSw').classList.toggle('on', !!CFG.immersionMode);
+    if($('immersionHint')) $('immersionHint').textContent = CFG.immersionMode ? '开启中 · 可真实触碰你，但心里清楚这并非真正的现实' : '关闭中 · 常规互动（开启后可真实触碰你，但深知并非真正现实）';
     $('mProfile').classList.add('on');
   };
   if($('sProWxSw')) $('sProWxSw').onclick = ()=>{ CFG.allowProWx = (CFG.allowProWx === false); $('sProWxSw').classList.toggle('on', CFG.allowProWx !== false); };
   if($('sLoadOmniSw')) $('sLoadOmniSw').onclick = ()=>{ CFG.loadOmniscient = (CFG.loadOmniscient === false); $('sLoadOmniSw').classList.toggle('on', CFG.loadOmniscient !== false); };
+  if($('sNewSpaceSw')) $('sNewSpaceSw').onclick = ()=>{ CFG.newSpaceMode = !CFG.newSpaceMode; $('sNewSpaceSw').classList.toggle('on', !!CFG.newSpaceMode); if($('newSpaceHint')) $('newSpaceHint').textContent = CFG.newSpaceMode ? '开启中 · 他们知道你找到了这个没有固定选项的新空间' : '关闭中 · 纯原作世界观（开启后他们知道这里是摆脱固定选项的新空间）'; };
+  if($('sImmersionSw')) $('sImmersionSw').onclick = ()=>{ CFG.immersionMode = !CFG.immersionMode; $('sImmersionSw').classList.toggle('on', !!CFG.immersionMode); if($('immersionHint')) $('immersionHint').textContent = CFG.immersionMode ? '开启中 · 可真实触碰你，但心里清楚这并非真正的现实' : '关闭中 · 常规互动（开启后可真实触碰你，但深知并非真正现实）'; };
   if($('profCancel')) $('profCancel').onclick = ()=>$('mProfile').classList.remove('on');
   if($('profSave')) $('profSave').onclick = ()=>{
     if($('sName')) CFG.herName = $('sName').value.trim(); if($('sGameName')) CFG.gameName = $('sGameName').value.trim();
@@ -1450,8 +1468,14 @@ window.addEventListener('load', ()=>{
     setSeg('phApiModeSeg', 'data-pm', CFG.phApiMode||'follow', 'phApiCustomBox');
     setSeg('memApiModeSeg', 'data-mm', CFG.memApiMode||'follow', 'memApiCustomBox');
     setSeg('gmApiModeSeg', 'data-gm', CFG.gmApiMode||'follow', 'gmApiCustomBox');
-    setSeg('autoApiSeg', 'data-m', CFG.autoApiMode||'balanced');
+    const am = CFG.autoApiMode || 'balanced';
+    setSeg('autoApiSeg', 'data-m', am);
+    if($('autoApiHint')) $('autoApiHint').textContent = am==='preset' ? '全预设 · 全部秒出文案，不消耗额度' : (am==='api' ? '全实时 · 除开屏与固定CG外全走 API' : '均衡 · 关键触发走 API');
+    if($('sRtTouchSw')) $('sRtTouchSw').classList.toggle('on', am==='api' || !!CFG.rtTouchSingle);
+    if($('sRtPhoneSw')) $('sRtPhoneSw').classList.toggle('on', am==='api' || !!CFG.rtPhoneAll);
   }
+  if($('sRtTouchSw')) $('sRtTouchSw').onclick = ()=>{ CFG.rtTouchSingle = !CFG.rtTouchSingle; saveCfg(); syncApiSegs(); };
+  if($('sRtPhoneSw')) $('sRtPhoneSw').onclick = ()=>{ CFG.rtPhoneAll = !CFG.rtPhoneAll; saveCfg(); syncApiSegs(); };
   document.querySelectorAll('#phApiModeSeg .segBtn').forEach(b=>{ b.onclick = ()=>{ CFG.phApiMode = b.dataset.pm; syncApiSegs(); }; });
   document.querySelectorAll('#memApiModeSeg .segBtn').forEach(b=>{ b.onclick = ()=>{ CFG.memApiMode = b.dataset.mm; syncApiSegs(); }; });
   document.querySelectorAll('#gmApiModeSeg .segBtn').forEach(b=>{ b.onclick = ()=>{ CFG.gmApiMode = b.dataset.gm; syncApiSegs(); }; });
@@ -1742,7 +1766,7 @@ const INTIMATE_PROMPT_CORE = _T.intimatePromptCore || '';
     let idx = Math.floor(Math.random() * pool.length);
     if(pool.length > 1 && lastPickMap[mk] === idx) idx = (idx + 1) % pool.length;
     lastPickMap[mk] = idx;
-    return pool[idx];
+    const it = pool[idx]; return { emo: it.emo, t: ebTpl(it.t) };
   }
 
   /* 嘴唇四选一居中毛玻璃弹窗（偷吻 / 轻吻 / 逗吻 / 深吻） */
@@ -1782,8 +1806,8 @@ const INTIMATE_PROMPT_CORE = _T.intimatePromptCore || '';
     spawnTouchFx(x, y, isHot, fb.desire);
     d.lastTouchHint = '她刚才凑过来对你「' + KLABEL[kind] + '」（' + KDESC[kind] + '），气氛很暧昧。';
 
-    let line = fb.t;
-    if(CFG.base && CFG.key && CFG.autoApiMode !== 'off'){
+    let line = ebTpl(fb.t);
+    if(CFG.base && CFG.key && (CFG.autoApiMode !== 'off' && CFG.autoApiMode !== 'preset')){
       showTouchBubble('嘴唇 · ' + KLABEL[kind], '……', kind==='deep' || kind==='tease');
       try{
         const msgs = buildMessages();
@@ -1834,8 +1858,8 @@ const INTIMATE_PROMPT_CORE = _T.intimatePromptCore || '';
     spawnTouchFx(x, y, true, fb.desire);
     d.lastTouchHint = '你正裸着上身，她刚才对你的「' + ZONE_LABEL[zone] + '」做了「' + actLbl + '」，气氛非常暧昧发烫。';
 
-    let line = fb.t;
-    if(CFG.base && CFG.key && CFG.autoApiMode !== 'off'){
+    let line = ebTpl(fb.t);
+    if(CFG.base && CFG.key && (CFG.autoApiMode !== 'off' && CFG.autoApiMode !== 'preset')){
       showTouchBubble(ZONE_LABEL[zone] + ' · ' + actLbl, '……', isIntense);
       try{
         const msgs = buildMessages();
@@ -1889,8 +1913,8 @@ const INTIMATE_PROMPT_CORE = _T.intimatePromptCore || '';
     spawnTouchFx(x, y, true, fb.desire);
     d.lastTouchHint = '她刚才凑近你的颈侧，对你的喉结「' + NLABEL[kind] + '」，气氛非常暧昧发烫。';
 
-    let line = fb.t;
-    if(CFG.base && CFG.key && CFG.autoApiMode !== 'off'){
+    let line = ebTpl(fb.t);
+    if(CFG.base && CFG.key && (CFG.autoApiMode !== 'off' && CFG.autoApiMode !== 'preset')){
       showTouchBubble('喉结 · ' + NLABEL[kind], '……', isIntense);
       try{
         const msgs = buildMessages();
@@ -1915,9 +1939,9 @@ const INTIMATE_PROMPT_CORE = _T.intimatePromptCore || '';
     const OR = _T.outfitReact || {};
     const SPEC = OR.spec || {}, GEN = OR.general || {};
     const fb = (SPEC[ch.key] && SPEC[ch.key][oKey]) || GEN[ch.key] || GEN.c;
-    let line = fb.t, emo = fb.emo || ch.base;
+    let line = ebTpl(fb.t), emo = fb.emo || ch.base;
 
-    if(CFG.base && CFG.key && CFG.autoApiMode !== 'off'){
+    if(CFG.base && CFG.key && (CFG.autoApiMode !== 'off' && CFG.autoApiMode !== 'preset')){
       clearText();
       const wait = document.createElement('p'); wait.style.cssText = 'color:#8f8296;font-size:13px'; wait.textContent = '……';
       textEl.appendChild(wait);
@@ -2035,18 +2059,35 @@ const INTIMATE_PROMPT_CORE = _T.intimatePromptCore || '';
     };
   };
 
-  function startRealtimeIntimate(ci){
+  async function startRealtimeIntimate(ci){
     const ch = CHARS[ci], d = S.data[ci]; if(!ch || !d) return;
     intimateActive = { ci, startedAt: Date.now(), startMsgIdx: (d.msgs||[]).length };
     const OPEN = _T.intimateOpen || {};
-    const op = OPEN[ch.key] || OPEN.c;
-    d.msgs.push({ r:'assistant', c:'[emo:'+op.emo+']'+op.t });
-    d.lastEmo = op.emo;
+    const rawOp = OPEN[ch.key] || OPEN.c;
+    let line = ebTpl(rawOp.t), emo = rawOp.emo || ch.base;
+    if(typeof ebShouldRt==='function' && ebShouldRt('intimate_open') && CFG.base && CFG.key){
+      clearText();
+      const wait = document.createElement('p'); wait.style.cssText = 'color:#8f8296;font-size:13px'; wait.textContent = '……';
+      textEl.appendChild(wait);
+      try{
+        const msgs = buildMessages();
+        msgs.push({ role:'user', content:'（系统隐形事件：你们刚进入独处亲密氛围，情欲已满。请按人设自然说出开场第一句并带简短动作，1~2句即可，末尾可加 [emo:表情]。）' });
+        const res = await fetch(ebApiEndpoint(CFG.base), {
+          method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+CFG.key},
+          body: JSON.stringify({ model:CFG.model, temperature:+CFG.temp||0.88, max_tokens:ebMaxTok(400), messages:msgs })
+        });
+        const out = (await res.json())?.choices?.[0]?.message?.content;
+        wait.remove();
+        if(out){ const p = parse(out); if(p.text) line = p.text; if(p.emo) emo = p.emo; }
+      }catch(e){ wait.remove(); }
+    }
+    d.msgs.push({ r:'assistant', c:'[emo:'+emo+']'+line });
+    d.lastEmo = emo;
     if(typeof addDailyMemo === 'function') addDailyMemo(ci, '在「'+((d.scene && SCENE_NAMES[d.scene])||'房间')+'」和他进入了一段非常亲密的独处时光');
     save();
-    showFig(op.emo, false);
+    showFig(emo, false);
     skipTyping();
-    typeOut(quoteLine(op.t), ()=>{ if(window.ttsOn && typeof ttsSpeak === 'function') ttsSpeak(op.t, ch, null); });
+    typeOut(quoteLine(line), ()=>{ if(window.ttsOn && typeof ttsSpeak === 'function') ttsSpeak(line, ch, null); });
     grpToast('已进入实时亲密互动，直接发消息即可自由推进');
   }
 
@@ -2146,11 +2187,11 @@ const INTIMATE_PROMPT_CORE = _T.intimatePromptCore || '';
     }
 
     let line = fb.t;
-    if(isBurst && CFG.base && CFG.key && CFG.autoApiMode !== 'off'){
-      showTouchBubble(ZONE_LABEL[zone] + ' · 连触升温', '……', true);
+    if((isBurst || (typeof ebShouldRt==='function' && ebShouldRt('touch_single'))) && CFG.base && CFG.key && (CFG.autoApiMode !== 'off' && CFG.autoApiMode !== 'preset')){
+      showTouchBubble(ZONE_LABEL[zone] + (isBurst ? ' · 连触升温' : ''), '……', isBurst);
       try{
         const msgs = buildMessages();
-        msgs.push({ role:'user', content:'（系统隐形触碰：她在3秒内连续摸了你3次「'+ZONE_LABEL[zone]+'」！请给出比单次触碰更色气、更直白、反撩/A上去的实时反应，1~2句即可，不要加多余标签。）' });
+        msgs.push({ role:'user', content: isBurst ? ('（系统隐形触碰：她在3秒内连续摸了你3次「'+ZONE_LABEL[zone]+'」！请给出比单次触碰更色气、更直白、反撩/A上去的实时反应，1~2句即可，不要加多余标签。）') : ('（系统隐形触碰：她刚刚轻轻碰了你的「'+ZONE_LABEL[zone]+'」。请给出符合人设的简短实时反应，1~2句即可，不要加多余标签。）') });
         const res = await fetch(ebApiEndpoint(CFG.base), {
           method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+CFG.key},
           body: JSON.stringify({ model:CFG.model, temperature:+CFG.temp||0.9, max_tokens:ebMaxTok(320), messages:msgs })

@@ -307,9 +307,20 @@ window.__EB_VER = Date.now();
       <div class="segBtns" id="autoApiSeg">
         <button type="button" class="segBtn" data-m="preset">全预设</button>
         <button type="button" class="segBtn on" data-m="balanced">均衡</button>
-        <button type="button" class="segBtn" data-m="api">全 API</button>
+        <button type="button" class="segBtn" data-m="api">全实时</button>
       </div>
     </div>
+    <details class="favDetails" id="rtDetails">
+      <summary>实时生成细项开关（按需单独开启 · 选全实时时自动全开）</summary>
+      <div class="safeRow" style="margin-top:8px">
+        <div class="srTxt"><b>立绘单点实时生成</b><small>摸头 / 牵手 / 戳脸等单点也走主 API（会有1~2秒加载）</small></div>
+        <button type="button" class="safeSw" id="sRtTouchSw" aria-label="立绘单点实时生成"></button>
+      </div>
+      <div class="safeRow">
+        <div class="srTxt"><b>小手机全事件实时生成</b><small>快递签收 / 打工微信 / 小红书 / 偷看抓包 / 撬锁拉黑（优先走小手机副 API）</small></div>
+        <button type="button" class="safeSw" id="sRtPhoneSw" aria-label="小手机全事件实时生成"></button>
+      </div>
+    </details>
 
     <div class="fld"><label>温度 <span id="sTv">0.85</span></label><input id="sTemp" type="range" min="0" max="1.4" step="0.05" style="padding:0"></div>
     <details class="favDetails">
@@ -339,8 +350,8 @@ window.__EB_VER = Date.now();
 <div class="modal" id="mProfile">
   <div class="card">
     <h3>专属档案</h3>
-    <div class="fld"><label>称呼</label><input id="sName" placeholder="他怎么叫你"></div>
-    <div class="fld"><label>虚拟游戏名（选填）</label><input id="sGameName" placeholder="空盒子世界昵称"></div>
+    <div class="fld"><label>真实称呼（仅 Load 知道，留空不加）</label><input id="sName" placeholder="Load 私下怎么叫你"></div>
+    <div class="fld"><label>游戏内昵称（左见 / 林创知道，选填）</label><input id="sGameName" placeholder="空盒子游戏里用的名字"></div>
     <div class="fld"><label>你的生日（选填）</label><input id="sHerBday" placeholder="如 05-20"></div>
     <div class="fld"><label>我的人设（选填 · 可留空，AI 会自动读取）</label><textarea id="sUserPersona" rows="3" placeholder="例如：外貌特征、性格、身份、爱好或雷点，留空则按默认自由互动…"></textarea></div>
     <div class="safeRow">
@@ -350,6 +361,14 @@ window.__EB_VER = Date.now();
     <div class="safeRow">
       <div class="srTxt"><b>Load 全知视角</b><small id="loadOmniHint">开启中 · Load 可看见你的微信/备注/星标/打工</small></div>
       <button type="button" class="safeSw on" id="sLoadOmniSw" aria-label="Load全知视角"></button>
+    </div>
+    <div class="safeRow">
+      <div class="srTxt"><b>新空间认知</b><small id="newSpaceHint">关闭中 · 纯原作世界观（开启后他们知道这里是摆脱固定选项的新空间）</small></div>
+      <button type="button" class="safeSw" id="sNewSpaceSw" aria-label="新空间认知开关"></button>
+    </div>
+    <div class="safeRow">
+      <div class="srTxt"><b>沉浸触感认知</b><small id="immersionHint">关闭中 · 常规互动（开启后可真实触碰你，但深知并非真正现实）</small></div>
+      <button type="button" class="safeSw" id="sImmersionSw" aria-label="沉浸触感认知开关"></button>
     </div>
     <details class="favDetails" id="favDetails">
       <summary>Load 的专属喜好（留空随机）</summary>

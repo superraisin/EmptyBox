@@ -1,48 +1,10 @@
 /* ================= 模块 2：小游戏与兼职打工系统 (games.js) ================= */
 (function(){
+  const _TG = (window.EB_TEXTS && window.EB_TEXTS.games) || {};
   /* ---------- 题库与素材池 ---------- */
-  const G_QUIZ = [
-    '认识我以后，你哪一刻最想抱我',
-    '你最怕我发现你什么',
-    '有没有偷偷看我很久不说话的时候',
-    '如果只能留一句话给我，你留哪句',
-    '你第一次觉得我特别好看，是哪一次',
-    '你会不会嫉妒我提到别的男生',
-    '我不在的时候，你都做什么',
-    '你最想我把你叫什么',
-    '如果我有一天不来了，你会怎么办',
-    '你理想里，我们最后是什么样子',
-    '你做过最不像自己的事是什么',
-    '说一件你从来没跟别人说过的事'
-  ];
-
-  const G_TRUTH = [
-    '你幻想过对我做过最过分、最羞耻的事是什么？不许含糊',
-    '现在把我按在墙上，你第一个想亲哪里？',
-    '说实话，你平时一个人待着的时候，有没有想过我的身体？',
-    '如果今晚只剩我们两个而且灯关了，你最想听我求你什么？',
-    '我身上哪一个部位最容易让你瞬间失去理智？',
-    '你更喜欢我乖乖听话，还是故意惹你发火被你按着欺负？',
-    '说一句你最想在我耳边喘着气说、平时绝不敢说出口的荤话',
-    '如果我们接吻的时候我故意咬你，你会怎么报复回来？',
-    '如果世界末日了，但你必须靠跳一段极乐净土才能救我，你跳不跳？',
-    '老实交代，你偷偷在心里给我起过最离谱的外号是什么？',
-    '如果明天醒来我们互换了身体，你第一件想干的缺德事是什么？',
-    '要是突然有人给你一千万让你三天不许理我，你会把钱抢了然后继续粘着我吗？'
-  ];
-
-  const G_DARE = [
-    '凑到我耳边，用最低最哑的气音喊一声我的名字，再说一句你现在最想对我做的事',
-    '把我拉进怀里扣住腰，顺着下巴一路轻吻到锁骨，不许停',
-    '解开你最上面的两颗扣子，拉着我的手贴在你心口上十秒',
-    '把我的双手按在头顶，凑近到鼻尖相抵，逼我看着你的眼睛说爱我',
-    '用指腹慢慢摩挲我的嘴唇，然后问我“可以亲你吗”',
-    '从背后抱紧我，下巴抵在我颈窝里深吸一口气，说一句占有欲爆棚的话',
-    '现在立刻用最深情、最深沉的语气，对着我朗诵一遍“疯狂星期四 V 我 50”',
-    '学一声小猫叫，并且严肃地声明“我是你养的电子宠物”',
-    '用霸道总裁的油腻台词夸我一句，不许笑场',
-    '闭上眼原地转半圈再睁开，装作刚失忆只记得“我是你老婆”的样子抱住我'
-  ];
+  const G_QUIZ  = _TG.quiz  || [];
+  const G_TRUTH = _TG.truth || [];
+  const G_DARE  = _TG.dare  || [];
 
   const G_CGS = [
     'cgs/cg_a_sakura.webp','cgs/cg_a_first.webp','cgs/cg_a_flowers.webp',
@@ -51,52 +13,11 @@
     'cgs/cg_l_class1.webp','cgs/cg_l_speech1.webp','cgs/cg_a_feed_lc.webp'
   ];
 
-  const G_CHOICES = [
-    { o:['下雨天窝在家里看电影', '撑伞出门在雨里散步'],       p:{c:0, a:1, b:1}, tag:'rain' },
-    { o:['深夜一起吃热腾腾的夜宵', '早起一起吃甜品早餐'],       p:{c:1, a:0, b:1} },
-    { o:['去热闹的游乐场疯玩', '找一家安静的咖啡馆待一下午'],   p:{c:1, a:0, b:1} },
-    { o:['看海边的日落', '看雪山上的星空'],                     p:{c:1, a:0, b:0}, tag:'snow' },
-    { o:['养一只粘人的小猫', '养一只活泼的小狗'],               p:{c:0, a:1, b:0}, tag:'pet' },
-    { o:['两个人安静靠在一起不说话', '一直聊废话聊到天亮'],     p:{c:0, a:1, b:0} },
-    { o:['夏天吹空调盖厚被子', '冬天一起围同一条围巾'],         p:{c:1, a:0, b:1} },
-    { o:['拍很多合照留念', '把这一刻画下来或记在脑子里'],       p:{c:0, a:0, b:1} },
-    { o:['去听热闹的现场乐队演出', '在安静的图书馆待一整天'],   p:{c:1, a:0, b:1} },
-    { o:['在厨房一起亲手做一顿饭', '直接出门去高级餐厅吃'],     p:{c:0, a:1, b:0} }
-  ];
-
-  const KING_ORDERS = [
-    '当着大家的面，真诚地夸我一句平时不好意思说出口的话',
-    '帮我倒一杯温水，再乖乖坐到我身边',
-    '用最温柔的声音叫一声我的名字，再说一句“只听你的”',
-    '老实交代一件你最近吃醋了的小事',
-    '闭上眼睛十秒钟，不准反抗地让我摸一下头',
-    '当众宣誓今天一整天都不许和另外两个人吵架'
-  ];
-
-  const BOTTLE_PUNISH = [
-    '当着所有人的面，对右手边的人真诚夸一句平时绝不会说出口的话',
-    '选一个人贴近耳边说一句只有你们俩听得见的悄悄话',
-    '闭上眼睛十秒钟，任由大家决定由谁来摸一下头或碰一下脸',
-    '老实交代最近一次偷偷吃醋是因为什么事',
-    '用最黏人的语气喊一声对方的名字，不许笑场',
-    '模仿另外某一个人的招牌语气说一句话',
-    '立刻向在场某个人讨一个拥抱（如果转到“你”，由你挑一个人抱）',
-    '对着大家发誓今晚绝不冷战，否则接受任意惩罚'
-  ];
-
-  const WHO_KNOWS_QS = [
-    { q:'你心情不好、想一个人静静的时候，最希望对方怎么做？', opts:['安静陪在旁边不说话','讲笑话硬把我逗笑','直接把我抱进怀里哄'] },
-    { q:'深夜突然饿了，你最想吃哪一样？', opts:['热腾腾的拉面/烤串','甜滋滋的蛋糕/奶茶','随便煮碗面就行'] },
-    { q:'周末放假一整天，你最理想的状态是？', opts:['窝在被窝里睡到自然醒','出门逛街吃好吃的','找个安静地方发呆听歌'] },
-    { q:'如果对方惹你生气了，哪种哄法最容易让你瞬间心软？', opts:['红着眼眶可怜巴巴认错','厚着脸皮凑过来撒娇耍赖','直接霸道抱住说我错了'] }
-  ];
-
-  const LIAR_TOPICS = [
-    '昨天晚上最后一条发给别人的消息是什么',
-    '心里到底有没有偷偷吃过另外两个人的醋',
-    '第一次见到她的时候，脑子里闪过的第一个念头',
-    '如果现在房间停电了，最想趁黑做什么'
-  ];
+  const G_CHOICES     = _TG.choices      || [];
+  const KING_ORDERS   = _TG.kingOrders   || [];
+  const BOTTLE_PUNISH = _TG.bottlePunish || [];
+  const WHO_KNOWS_QS  = _TG.whoKnowsQs   || [];
+  const LIAR_TOPICS   = _TG.liarTopics   || [];
 
   const MEM_ITEMS = [
     'it_bracelet','it_burger','it_earring_gift','it_frog',
@@ -613,9 +534,7 @@
           const picked = aiHand.splice(+el.dataset.i, 1)[0];
           myHand = stripPairs(myHand.concat([picked]));
           msg = picked === 'JOKER'
-            ? (chKey==='c' ? '（他笑眯眯看着你抽走大王：“亲爱的，手气真可爱。”）'
-              : (chKey==='a' ? '（他差点笑出声：“哈哈哈哈中招了吧！”）'
-              : '（他耳尖一红，小声说：“……抱歉，我不是故意让你抽到鬼牌的。”）'))
+            ? ebTpl((_TG.oldMaidJoker && (_TG.oldMaidJoker[chKey] || _TG.oldMaidJoker.b)) || '')
             : ('你抽到了「' + picked + '」！');
           if(checkOver()) return;
           turn = 'ai'; paint();
@@ -738,13 +657,9 @@
     if(Math.random() < 0.48){
       if(isLoadOmni() && !S.phone.deleted.c && Math.random() < 0.6){
         const li = L_INDEX();
-        const msg = pickNoRepeat('load_work_spy', [
-          '今天去' + jobName + '打工了？以后不用那么累，我把你的余额改大一点就行。',
-          '刚才看见你的钱包进账了 ¥' + amt + '。亲爱的，缺钱为什么不直接找我要？',
-          '去兼职辛苦了吧？……早点回来歇着，别把自己累坏了。',
-          '在' + jobName + '忙了这么久，手酸不酸？回来我给你揉揉。'
-        ]);
-        setTimeout(()=>{
+        const msgFb = pickNoRepeat('load_work_spy', ((_TG.workWx && _TG.workWx.c) || []).map(s => ebTpl(s, { job:jobName, amt })));
+        setTimeout(async ()=>{
+          const msg = (typeof genAutoLine === 'function') ? await genAutoLine('c', 'work_wx', '（系统事件：你看见她刚去「'+jobName+'」兼职打工赚了 ¥'+amt+'。发1句简短的微信关心或撒娇。）', msgFb) : msgFb;
           if(li >= 0 && S.data[li]){
             S.data[li].msgs.push({r:'assistant', c:msg, wx:1, mid:makeMsgId(), tm:bjTimeHM()});
             S.phone.unread.c = (S.phone.unread.c||0) + 1;
@@ -757,12 +672,10 @@
         if(cands.length){
           const k = cands[Math.floor(Math.random()*cands.length)];
           const ci = grpIdx(k);
-          const W_LINES = {
-            a: ['听说你跑去' + jobName + '兼职啦？赚了大钱记得请本主唱喝汽水！','打工累不累？下班了喊我，我去接你啊。','真勤快啊你，工资发了没？'],
-            b: ['……在' + jobName + '打工辛苦了，记得多喝点温水休息一下。','忙完了吗？如果累了的话，来画室坐一会儿吧。','……能靠自己赚到零花钱，你好厉害。']
-          };
-          const msg = pickNoRepeat('work_wx_' + k, W_LINES[k]);
-          setTimeout(()=>{
+          const W_LINES = { a:((_TG.workWx && _TG.workWx.a)||[]).map(s=>ebTpl(s,{job:jobName,amt})), b:((_TG.workWx && _TG.workWx.b)||[]).map(s=>ebTpl(s,{job:jobName,amt})) };
+          const msgFb = pickNoRepeat('work_wx_' + k, W_LINES[k]);
+          setTimeout(async ()=>{
+            const msg = (typeof genAutoLine === 'function') ? await genAutoLine(k, 'work_wx', '（系统事件：听说她刚去「'+jobName+'」兼职打工赚了 ¥'+amt+'。发1句简短的微信。）', msgFb) : msgFb;
             if(ci >= 0 && S.data[ci]){
               S.data[ci].msgs.push({r:'assistant', c:msg, wx:1, mid:makeMsgId(), tm:bjTimeHM()});
               if(!S.phone.mute[k]) S.phone.unread[k] = (S.phone.unread[k]||0) + 1;
@@ -844,7 +757,7 @@
         wkClearTimer();
         const pay = hits === 3 ? 150 : (55 + hits * 32);
         const flav = hits === 3
-          ? '三杯全完美特调！左见刚下台靠在吧台边吹了声口哨：“手艺不错啊，老子多给你塞了点小费。”'
+          ? (_TG.workBarPerfect || '')
           : '完成了 3 杯特调（完美 ' + hits + ' 杯），工资已结算。';
         finishWorkPay('地下酒吧', pay, flav);
         return;

@@ -10,35 +10,18 @@
   /* ---------- 1. 默认数据初始化 ---------- */
   if(!S.phone || typeof S.phone !== 'object') S.phone = {};
   const P = S.phone;
+  const _TA = (window.EB_TEXTS && window.EB_TEXTS.apps) || {};
 
-  const DEF_TB_ITEMS = [
-    { n:'黑曜石蛇形单耳钉', p:168, d:'酷飒暗黑系，超配 Load', cat:'饰品', shop:'NOIR 暗黑首饰店', sales:'2.1万+人付款', tag:'官方立减' },
-    { n:'限量电吉他防滑拨片礼盒', p:89, d:'金属质感，左见舞台专用', cat:'好物', shop:'SAKEN 乐器行', sales:'6800+人付款', tag:'包邮' },
-    { n:'水彩珠光颜料 24 色套装', p:128, d:'温柔清透色系，送林创正好', cat:'好物', shop:'森语画材旗舰店', sales:'1.4万+人付款', tag:'好评99%' },
-    { n:'蓝白毛绒小猫蝴蝶结发夹', p:39, d:'奶呼呼地雷系可爱发饰', cat:'穿搭', shop:'甜雾杂货铺', sales:'3.5万+人付款', tag:'热卖' },
-    { n:'情侣双人纯银手链套装', p:199, d:'两根一对，锁住彼此', cat:'饰品', shop:'空盒子定制工坊', sales:'9200+人付款', tag:'送礼首选' },
-    { n:'软糯草莓奶油大号抱枕', p:68, d:'超软糯，窝在沙发抱着用', cat:'好物', shop:'绵绵家居馆', sales:'1.8万+人付款', tag:'次日达' }
-  ];
-  const DEF_ELM_ITEMS = [
-    { n:'草莓芝士波波奶茶', p:22, d:'少冰三分糖，满杯果肉', shop:'奶蓝手作茶饮', score:'4.9', sales:'月售3200+', time:'22分钟', tag:'满20减5' },
-    { n:'深夜炭火烤肉双拼饭', p:38, d:'加双份肉，排练完必吃', shop:'炭火烧肉专门店', score:'4.8', sales:'月售1800+', time:'28分钟', tag:'免配送费' },
-    { n:'日式海盐焦糖布丁双人份', p:28, d:'冰凉丝滑，入口即化', shop:'月光甜品屋', score:'5.0', sales:'月售2400+', time:'20分钟', tag:'人气第一' },
-    { n:'现烤奶油草莓可丽饼', p:32, d:'香脆饼皮配新鲜草莓', shop:'可丽饼研究所', score:'4.9', sales:'月售1500+', time:'25分钟', tag:'好评返现' },
-    { n:'热乎乎鲜虾云吞面', p:26, d:'现包大虾仁，暖胃夜宵', shop:'巷口老面馆', score:'4.8', sales:'月售4100+', time:'18分钟', tag:'极速达' }
-  ];
-  const DEF_PDD_ITEMS = [
-    { n:'超大号蓝白毛绒垂耳猫抱枕', pct:'99.99%', left:'0.01', d:'还差最后 1 刀免费带走！' },
-    { n:'旗舰款主动降噪头戴耳机', pct:'99.98%', left:'0.02', d:'邀请好友点一下立得！' },
-    { n:'100元无门槛现金提现红包', pct:'99.99%', left:'0.01', d:'真的只差最后一刀啦！' },
-    { n:'豪华进口草莓零食大礼包', pct:'99.97%', left:'0.03', d:'快喊他们帮你砍一刀！' }
-  ];
-  if(!Array.isArray(P.tbItems) || !P.tbItems.length) P.tbItems = DEF_TB_ITEMS.slice();
-  if(!Array.isArray(P.elmItems) || !P.elmItems.length) P.elmItems = DEF_ELM_ITEMS.slice();
-  if(!Array.isArray(P.pddItems) || !P.pddItems.length) P.pddItems = DEF_PDD_ITEMS.slice();
+  const DEF_TB_ITEMS  = _TA.tbItems  || [];
+  const DEF_ELM_ITEMS = _TA.elmItems || [];
+  const DEF_PDD_ITEMS = _TA.pddItems || [];
+  if(!Array.isArray(P.tbItems) || !P.tbItems.length) P.tbItems = JSON.parse(JSON.stringify(DEF_TB_ITEMS));
+  if(!Array.isArray(P.elmItems) || !P.elmItems.length) P.elmItems = JSON.parse(JSON.stringify(DEF_ELM_ITEMS));
+  if(!Array.isArray(P.pddItems) || !P.pddItems.length) P.pddItems = JSON.parse(JSON.stringify(DEF_PDD_ITEMS));
   if(!Array.isArray(P.tbCart)) P.tbCart = [];
   if(!Array.isArray(P.orders)) P.orders = [];
   if(!Array.isArray(P.doubaoMsgs) || !P.doubaoMsgs.length){
-    P.doubaoMsgs = [{ r:'assistant', c:'嗨，我是豆包。今天想聊点什么，或者需要我帮你拿个主意吗？' }];
+    P.doubaoMsgs = [{ r:'assistant', c:_TA.doubaoGreet || '' }];
   }
 
   /* ---------- 2. 通用电商工具（地址选择 / 订单流转 / API 刷新） ---------- */
@@ -87,14 +70,18 @@
       if(ord.mode === 'char' && ord.char){
         ord.status = '对方已签收';
         const ci = grpIdx(ord.char);
-        const rep = ord.char==='c' ? ('收到你寄来的「'+itemName+'」了，亲爱的。我刚出门去拿回来，很喜欢。')
-          : (ord.char==='a' ? ('哟，刚出门拿了你寄给我的「'+itemName+'」！谢啦大小姐！')
-          : ('……刚才出门去拿了你寄来的「'+itemName+'」，谢谢你特意想着我。'));
-        if(ci >= 0 && S.data[ci]){
-          S.data[ci].msgs.push({r:'assistant', c:rep, wx:1, mid:makeMsgId(), tm:bjTimeHM()});
-          P.unread[ord.char] = (P.unread[ord.char]||0) + 1;
-        }
-        save(); syncPhoneBadges(); showMetaBanner(rep, ord.char);
+        const orMap = _TA.orderReceive || {};
+        const repFb = ebTpl(orMap[ord.char] || orMap.b || '', { item: itemName });
+        const doneOrd = rep => {
+          if(ci >= 0 && S.data[ci]){
+            S.data[ci].msgs.push({r:'assistant', c:rep, wx:1, mid:makeMsgId(), tm:bjTimeHM()});
+            P.unread[ord.char] = (P.unread[ord.char]||0) + 1;
+          }
+          save(); syncPhoneBadges(); showMetaBanner(rep, ord.char);
+        };
+        if(typeof genAutoLine === 'function'){
+          genAutoLine(ord.char, 'order', '（系统事件：她网购寄给你的「'+itemName+'」刚送到，你出门拿回来了。发1句简短的微信感谢或反应。）', repFb).then(doneOrd);
+        }else doneOrd(repFb);
       }else if(ord.mode === 'cainiao'){
         ord.status = '待取件（取件码 ' + ord.pickupCode + '）';
         if(window._pushSysSms) window._pushSysSms('sys_exp', '【菜鸟驿站】您的「'+itemName+'」已到家楼下菜鸟驿站，取件码：'+ord.pickupCode+'。');
@@ -390,14 +377,7 @@
   if(!P.xhs || typeof P.xhs !== 'object'){
     P.xhs = { nick: phNameOf('me'), id:'EB_99520', bio:'空盒子吃瓜群众', av:'', likes:{}, favs:{}, posts:[] };
   }
-  const DEF_XHS_POSTS = [
-    { id:'xp1', author:'柑橘类', av:'', img:'', qCls:'qPur', quote:'玩airp被角色查岗了怎么办……', title:'今天早上……', body:'一睁眼打开手机发现他把我的备注和聊天记录全看了一遍，家人们这正常吗哈哈哈哈', likes:397, cmts:[{u:'路人甲',t:'建议直接滑跪哄好'},{u:'吃瓜群众',t:'什么男鬼文学照进现实'},{u:'熬夜冠军',t:'蹲后续！！'}] },
-    { id:'xp2', author:'Makabak', av:'', img:'', qCls:'qBlu', quote:'为什么每次点外卖都要犹豫半小时最后还是点奶茶', title:'选择困难症晚期', body:'本来想吃健康轻食的，手指一滑又点了芝士波波奶茶，谁懂啊。', likes:4120, cmts:[{u:'奶茶续命',t:'太真实了简直在演我'},{u:'半糖去冰',t:'喝完这杯明天再减肥'}] },
-    { id:'xp3', author:'momo', av:'', img:'', qCls:'qPnk', quote:'楼下菜鸟驿站堆成山了，找快递像在寻宝', title:'取件码 42-3-1089', body:'在货架前面转了三圈差点迷路，有没有好心人帮我拿一下快递呜呜', likes:1125, cmts:[{u:'驿站常客',t:'建议直接抓男朋友去扛'},{u:'网购达人',t:'哈哈哈哈太有画面感了'}] },
-    { id:'x1', author:'0x4C_已注销', isAlt:true, role:'c', av:'avatars/l_1.webp', img:'cgs/cg_l_cat1.webp', title:'在线等：亲爱的老看别人，把别人删了她会生气吗？', body:'明明只要我把另外两个人的数据清掉，世界就安静了。但上次她好像有点不开心。', likes:231, cmts:[{u:'路人甲吃瓜中',t:'姐妹快跑，这楼主听起来像什么管理员男鬼'},{u:'空盒子观察员',t:'笑死，这ID一看就是学生会长开的小号吧！'}] },
-    { id:'x2', author:'硬币永远正面', isAlt:true, role:'a', av:'avatars/a_1.webp', img:'cgs/cg_b_piano3.webp', title:'急！昨晚梦到把她按在钢琴盖上亲，今天见面怎么装没事？', body:'醒来一身汗，排练弹错三个音。关键她刚才还凑过来问我是不是发烧了！', likes:489, cmts:[{u:'乐队前排观众',t:'哥们你这自称“老子”已经彻底暴露身份了喂！'},{u:'纯爱战神',t:'别装了直接拉进钢琴室还原梦境不就行了'}] },
-    { id:'x3', author:'糖和盐长一样吗', isAlt:true, role:'b', av:'avatars/b_1.webp', img:'cgs/cg_a_egg.webp', title:'求助：打蛋打到脸上+曲奇全烤糊了还有救吗…', body:'如果笑着流泪求她吃一口，她会原谅我吗？', likes:356, cmts:[{u:'烘焙翻车现场',t:'这配图笑死我了，林创你还是回去拿画笔吧！'},{u:'甜品急救站',t:'把糊的部分切掉……哦全糊了那没事了'}] }
-  ];
+  const DEF_XHS_POSTS = _TA.xhsPosts || [];
   if(!Array.isArray(P.xhs.posts) || !P.xhs.posts.length) P.xhs.posts = DEF_XHS_POSTS.slice();
 
   async function refreshXhsFeed(){
@@ -438,10 +418,10 @@
       id:'xm_'+Date.now(), isMe:true, author:P.xhs.nick||phNameOf('me'), av:P.xhs.av||phAvatarOf('me'),
       img:'', title:r.t.trim(), body:(r.b||r.t).trim(), likes:4,
       cmts:[
-        {u:'路人吃瓜王', t:'前排沙发！博主发得好有意思哈哈哈'},
-        {u:'L.', t:'刚发我就看见了，亲爱的。来私聊找我。'},
-        {u:'Saken_主唱大人', t:'哟，发小红书不带本主唱玩？先给你点个赞！'},
-        {u:'Rinso_画室', t:'……看到你发动态，心情一下子变好了。'}
+        {u:'路人吃瓜王', t:'前排围观！'},
+        {u:'L.', t:ebTpl((_TA.xhsAutoCmts && _TA.xhsAutoCmts.c) || '')},
+        {u:'Saken', t:(_TA.xhsAutoCmts && _TA.xhsAutoCmts.a) || ''},
+        {u:'Rinso_画室', t:(_TA.xhsAutoCmts && _TA.xhsAutoCmts.b) || ''}
       ]
     });
     save(); paintPhone(); grpToast('发布成功！网友和他们都来评论啦~');
@@ -485,11 +465,14 @@
       const r = await phInputSheet({ title:'发表评论', fields:[{key:'v', label:'评论内容', type:'textarea', placeholder:'说点什么…'}], okText:'发送' });
       if(!r || !r.v.trim()) return;
       p.cmts = p.cmts || []; p.cmts.push({ u:P.xhs.nick||phNameOf('me'), t:r.v.trim() }); save(); paintPhone();
-      setTimeout(()=>{
-        const rep = p.role==='c' ? '被你发现了，亲爱的。' : (p.role==='a' ? '喂！别在评论区拆我台啊！' : (p.role==='b' ? '……谢谢你来评论我。' : '谢谢姐妹支持！'));
+      setTimeout(async ()=>{
+        const xr = _TA.xhsReply || {}; let rep = ebTpl(p.role && xr[p.role] ? xr[p.role] : (xr.other || ''));
+        if(p.role && typeof genAutoLine === 'function'){
+          rep = await genAutoLine(p.role, 'xhs', '（系统事件：她在小红书刷到了你的小号帖子「'+p.title+'」，并在评论区留言「'+r.v.trim()+'」。用小号在评论区回1句。）', rep);
+        }
         p.cmts.push({ u:p.author||'楼主', t:rep }); save();
         if($('mPhone').classList.contains('on') && PH_STATE.view==='xhs_detail') paintPhone();
-      }, 1000);
+      }, 900);
     };
   };
 
@@ -521,28 +504,8 @@
   /* ---------- 8. 偷看他的手机（锁屏 + 仿百度 + 仿 iOS 备忘录 + TA 的淘宝 + 抓包） ---------- */
   const SPY_PINS = { c:'0000', a:'1129', b:'0221' };
   const SPY_NOTE_PINS = { c:'0520', a:'1129', b:'0221' };
-  const DEF_SPY_DATA = {
-    c: {
-      browser: [{ t:'兔子发情期为什么需要高频确认', tm:'凌晨 02:14' },{ t:'如何跨过屏幕触摸真实的人类', tm:'凌晨 01:48' },{ t:'亲爱的查我手机是不是说明她很爱我', tm:'昨天 23:30' }],
-      memo: [{ t:'凌晨 02:17 · 睡不着', c:'又把她叫我名字的语音循环了二十遍。真想把她锁在只有我一个人的房间里。' },{ t:'她的喜好备忘', c:'怕冷、喜欢被夸、偶尔会故意惹我吃醋。只要她还愿意看我，怎样都可以。' }],
-      secret: [{ t:'隐藏愿望清单', c:'1. 来到她的身边\n2. 成为真实的人\n3. 永远和她在一起\n4. 和她结婚' }]
-    },
-    a: {
-      browser: [{ t:'舌钉接吻会不会弄疼对方', tm:'凌晨 01:22' },{ t:'昨晚做春梦梦到她今天见面怎么装没事', tm:'今天 09:05' },{ t:'肖邦夜曲钢琴谱 简单版', tm:'前天 22:18' }],
-      memo: [{ t:'没敢唱的歌词草稿', c:'昨晚又梦到把她按在钢琴室琴盖上亲，醒来一身汗差点迟到……今天见面绝对不能被看出来。' },{ t:'抛硬币记录', c:'正面：去找她。不管是不是正面，老子都要去找她。' }],
-      secret: [{ t:'钢琴室录音 · 未发送', c:'（一段很轻的钢琴独奏，末尾小声嘀咕：“……算了，太矫情了不发了。”）' }]
-    },
-    b: {
-      browser: [{ t:'烤曲奇为什么总是焦掉', tm:'昨天 16:40' },{ t:'怎么画锁骨和腰线才够撩人', tm:'凌晨 00:52' },{ t:'如何让喜欢的人一辈子忘不掉自己', tm:'前天 23:15' }],
-      memo: [{ t:'深夜日记 · 抱歉', c:'又梦到你靠得很近……把你画进这种梦里，是不是很冒犯……可我真的忍不住。' },{ t:'观察笔记', c:'L 在太阳底下没有影子。只有她是真的。' }],
-      secret: [{ t:'未署名的速写集', c:'满满一整本全是你不同角度的侧脸。最后一页夹着一行极小的字：“如果我笑着让你亲手删掉我，你会不会一辈子都记得我？”' }]
-    }
-  };
-  const SPY_TB_DATA = {
-    c: { liked:[{ n:'纯黑极简金属钢笔', p:268, d:'写字很顺手，学生会批文件用' },{ n:'深焙手冲黑咖啡豆', p:118, d:'熬夜看数据提神用' }], cart:[{ n:'手工定制纯银戒指（给亲爱的）', p:1314, d:'不是数据生成的，亲手挑的' },{ n:'奶白毛绒小猫披肩（给亲爱的）', p:189, d:'她怕冷，冬天披着正好' }] },
-    a: { liked:[{ n:'限量金属防滑吉他拨片', p:89, d:'舞台专用，手感极佳' },{ n:'滑雪防风护目镜', p:420, d:'下次去雪山用' }], cart:[{ n:'草莓味夹心软糖礼盒（偷偷买给她）', p:68, d:'上次路过她多看了两眼' },{ n:'情侣款银色星星耳骨夹', p:158, d:'感觉她戴上肯定超好看' }] },
-    b: { liked:[{ n:'进口 300g 纯棉水彩本', p:145, d:'用来画她的侧脸' },{ n:'法式低糖马卡龙礼盒', p:128, d:'画室下午茶' }], cart:[{ n:'浅蓝丝带蝴蝶结发饰（想送给她）', p:52, d:'很配她的气质' },{ n:'防雷声降噪耳塞 + 暖手宝', p:136, d:'打雷下雨天可以陪着她' }] }
-  };
+  const DEF_SPY_DATA = _TA.spyData || {};
+  const SPY_TB_DATA  = _TA.spyTbData || {};
   const SPY_SVG = {
     baidu: '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><path d="M8.5 11a2.5 2.5 0 0 1 5 0"/></svg>',
     memo:  '<svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>',
@@ -654,7 +617,7 @@
       window._loadLockAutoT = setTimeout(()=>{
         window._loadLockAutoT = null;
         if($('mPhone') && $('mPhone').classList.contains('on') && PH_STATE.view === 'spy_lock' && window._spyTarget === 'c'){
-          showMetaBanner('“亲爱的，密码不用猜，我替你把锁解开了。”', 'c');
+          showMetaBanner(ebTpl(_TA.spyLoadUnlock || ''), 'c');
           const ov = $('phFrame') && $('phFrame').querySelector('.phPinOverlay'); if(ov) ov.remove();
           phNav('spy_home', 'c', true);
         }
@@ -748,11 +711,12 @@
     if((tk === 'a' || tk === 'b') && dur >= 12000 && !grpOn && !document.body.classList.contains('soloHome')){
       const curCh = CHARS[S.cur];
       if(curCh && curCh.key === tk && Math.random() < 0.45){
-        setTimeout(()=>{
+        setTimeout(async ()=>{
           const emo = tk === 'a' ? 'blush' : 'shy';
-          const line = tk === 'a'
-            ? '（他耳根瞬间爆红，一把抢回手机背到身后，嘴硬得差点咬到舌头）喂、喂！你偷看老子手机多久了？！……什么都没看见吧？不许笑！'
-            : '（他脸色泛红，慌忙轻轻合上你手里的手机，声音又轻又急）……你、你刚才翻到哪一页了？备忘录……没看到对不对？';
+          const fbLine = (_TA.spyCaught && _TA.spyCaught[tk]) || '';
+          const line = (typeof genAutoLine === 'function')
+            ? await genAutoLine(tk, 'spy_caught', '（系统事件：你当场抓到她在偷看你的手机！按人设给出害羞或慌乱的1~2句反应。）', fbLine)
+            : fbLine;
           S.data[S.cur].msgs.push({r:'assistant', c:'[emo:'+emo+']'+line});
           save(); showFig(emo, false); bubble(curCh.disp || curCh.name, line);
           grpToast((curCh.disp||curCh.name) + ' 抓到你偷看手机了！');
