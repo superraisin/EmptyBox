@@ -31,9 +31,10 @@
 
 .spScan{position:absolute;inset:0;pointer-events:none;z-index:4;opacity:.14;background:repeating-linear-gradient(0deg,rgba(255,255,255,.5) 0 1px,transparent 1px 3px)}
 .spVig{position:absolute;inset:0;pointer-events:none;z-index:5;background:radial-gradient(84% 66% at 50% 44%, transparent 24%, rgba(0,0,0,.92) 100%)}
-.spHead{position:absolute;top:calc(env(safe-area-inset-top,0px) + 22px);left:0;right:0;z-index:8;text-align:center;pointer-events:none}
-.spHead h1{margin:0;font-size:clamp(22px,6vw,34px);font-weight:500;letter-spacing:.26em;color:#f3ecfa;text-shadow:0 0 22px rgba(139,92,255,.65)}
-.spHead p{margin:6px 0 0;font-size:11.5px;letter-spacing:.18em;color:rgba(210,198,225,.65)}
+.spHead{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 90px);z-index:10;text-align:center;pointer-events:none;padding:0 16px}
+.spHead h1{margin:0;font-size:clamp(20px,5.4vw,30px);font-weight:400;letter-spacing:.28em;color:rgba(218,208,232,.72);text-shadow:0 2px 12px rgba(0,0,0,.9), 0 0 18px rgba(120,76,220,.42)}
+.spHead p{margin:5px 0 0;font-size:11px;letter-spacing:.18em;color:rgba(196,184,214,.62);text-shadow:0 1px 8px rgba(0,0,0,.92)}
+#ebSplash.r2.r2RedMode .spHead h1{color:rgba(226,186,196,.68);text-shadow:0 2px 12px rgba(0,0,0,.92), 0 0 16px rgba(186,28,54,.45)}
 
 .spStage{position:absolute;inset:0;z-index:3;display:flex;align-items:flex-end;justify-content:center}
 .spChar{position:absolute;bottom:0;height:82vh;width:36vw;max-width:300px;cursor:pointer;display:flex;align-items:flex-end;justify-content:center;transition:transform .35s ease, filter .35s ease}
@@ -44,8 +45,15 @@
 .spChar.spC img{filter:saturate(.52) contrast(1.08) brightness(.84) drop-shadow(0 0 18px rgba(96,52,216,.42))}
 .spChar.spC.purpleDeep img{filter:saturate(.44) contrast(1.18) brightness(.76) drop-shadow(0 0 24px rgba(108,42,232,.58))}
 .spChar.spC.purpleCalm img{filter:saturate(.92) contrast(1.04) brightness(.95) drop-shadow(0 0 22px rgba(118,68,238,.52))}
-.spChar.spA.lit img{filter:saturate(1.02) brightness(.96) drop-shadow(0 0 18px rgba(205,46,66,.42))}
-.spChar.spB.lit img{filter:saturate(1.02) brightness(.96) drop-shadow(0 0 18px rgba(120,176,240,.40))}
+.spChar.spC.dim img{filter:saturate(.38) contrast(1.08) brightness(.74) drop-shadow(0 10px 28px rgba(0,0,0,.85))}
+.spChar.spA.lit img{filter:saturate(.82) contrast(1.06) brightness(.88) drop-shadow(0 0 18px rgba(212,48,68,.46))}
+.spChar.spB.lit img{filter:saturate(.84) contrast(1.06) brightness(.88) drop-shadow(0 0 20px rgba(112,178,248,.48))}
+@media (orientation:landscape), (min-width:760px){
+  .spChar{height:84vh;width:min(28vw,280px);max-width:280px}
+  .spChar.spA{left:max(4vw, calc(50% - 350px))}
+  .spChar.spB{right:max(4vw, calc(50% - 350px))}
+  .spChar.spC{width:min(24vw,220px);max-width:220px;height:88vh}
+}
 .spChar.spDeleting{animation:spCharDel .68s steps(3,end) forwards;pointer-events:none}
 @keyframes spCharDel{
   0%{opacity:1;transform:translateX(0) scale(1);filter:contrast(1.8) saturate(2) hue-rotate(-30deg)}
@@ -150,7 +158,42 @@
 @keyframes spCenterCleanIn{from{opacity:0;transform:translate(-50%,calc(-50% + 10px)) scale(.97)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
 .spWarnBox.spGlitchJolt{animation:spModalJolt .20s steps(2,end) 1 both!important}
 @keyframes spModalJolt{0%{opacity:.92;transform:translate(calc(-50% + var(--jx,26px)),calc(-50% + var(--jy,22px)))}55%{opacity:1;transform:translate(calc(-50% + var(--jx2,10px)),calc(-50% + var(--jy2,8px)))}100%{opacity:1;transform:translate(-50%,-50%)}}
-.spShakeOnce{animation:spBoxShake .32s ease}
+.spWarnBox.spShakeOnce{animation:spBoxShake .32s ease!important}
+.spWarnBox button.spBtnFlee{
+  position:relative;overflow:visible;
+}
+.spFleeChar{
+  display:inline-block;position:relative;z-index:20;pointer-events:none;will-change:transform;
+}
+.spLoveColOverlay{
+  position:fixed;inset:0;z-index:960;display:flex;flex-direction:column;justify-content:center;align-items:center;
+  gap:8px;padding:calc(env(safe-area-inset-top,0px) + 20px) 16px calc(env(safe-area-inset-bottom,0px) + 20px);
+  background:rgba(4,2,8,.74);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);pointer-events:auto;overflow:hidden;
+}
+.spLoveColSnow{
+  position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:.92;
+}
+.spLoveColGlitch{
+  position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden;
+}
+.spLoveColBtn{
+  position:relative;z-index:2;
+  width:min(84vw,330px);flex:1;max-height:46px;min-height:30px;padding:0 14px;border-radius:2px;cursor:pointer;
+  font-family:inherit;font-size:14px;font-weight:600;letter-spacing:.14em;color:#9e6be8;
+  background:linear-gradient(90deg, rgba(12,6,24,.96), rgba(32,12,64,.94), rgba(12,6,24,.96));
+  border:1px solid rgba(142,88,235,.68);
+  box-shadow:0 4px 18px rgba(0,0,0,.85), 0 0 14px -2px rgba(110,52,224,.52);
+  text-shadow:0 0 10px rgba(88,30,196,.92), -1px 0 rgba(56,12,132,.9), 1px 0 rgba(136,76,255,.68);
+  transition:transform .12s ease, filter .12s ease;
+}
+#ebSplash.r2RedMode .spLoveColBtn{
+  background:linear-gradient(90deg, rgba(18,3,7,.96), rgba(88,10,24,.94), rgba(18,3,7,.96));
+  border-color:rgba(218,46,72,.78);
+  box-shadow:0 4px 18px rgba(0,0,0,.88), 0 0 14px -2px rgba(196,24,52,.56);
+  color:#ff2640;
+  text-shadow:0 0 10px rgba(165,0,22,.92), -1px 0 rgba(110,0,16,.9), 1px 0 rgba(255,48,80,.65);
+}
+.spLoveColBtn:active{transform:scale(.97);filter:brightness(1.2)}
 @keyframes spBoxShake{0%,100%{transform:translate(-50%,-50%)}25%{transform:translate(calc(-50% - 7px),-50%)}50%{transform:translate(calc(-50% + 7px),-50%)}75%{transform:translate(calc(-50% - 4px),-50%)}}
 
 /* 点×满屏打字刷屏 */

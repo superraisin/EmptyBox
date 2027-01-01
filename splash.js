@@ -11,7 +11,7 @@
   let spXTriggered = false, spTypeTimer = null, spTypeFadeT = null, spTypeGlitchTick = null;
   let spSnapCtx = null, spSnapBuf = null, spSnapLoading = false;
   let spSnapTimers = [], spBlackFxRaf = null, spSnowLevel = 0, spSnowBurstUntil = 0;
-  let spLastJoltIdx = -1, spPopTimers = [], spGhostZ = 42;
+  let spLastJoltIdx = -1, spPopTimers = [], spGhostZ = 42, spFleeCleanup = null;
 
   const SP_JOLT_DIRS = [
     [-28, -24], [28, -24], [-28, 24], [30, 24],
@@ -112,6 +112,26 @@
     sp.classList.remove('spRgbHit'); void sp.offsetWidth;
     sp.classList.add('spRgbHit');
     setTimeout(()=>sp.classList.remove('spRgbHit'), 240);
+  }
+
+  function spSetLoadImg(src){
+    const ic = document.getElementById('spImgC');
+    if(ic) ic.src = src;
+  }
+
+  function spSetLit(k){
+    const sp = document.getElementById('ebSplash'); if(!sp) return;
+    const spA = sp.querySelector('.spA'), spB = sp.querySelector('.spB'), spC = sp.querySelector('.spC');
+    if(spA) spA.classList.remove('lit');
+    if(spB) spB.classList.remove('lit');
+    if(spC) spC.classList.remove('dim');
+    if(k === 'a'){
+      if(spA) spA.classList.add('lit');
+      if(spC){ spC.classList.remove('purpleDeep','purpleCalm'); spC.classList.add('dim'); }
+    }else if(k === 'b'){
+      if(spB) spB.classList.add('lit');
+      if(spC){ spC.classList.remove('purpleDeep','purpleCalm'); spC.classList.add('dim'); }
+    }
   }
 
   function spWinHtml(title, msgHtml, btnsHtml){
@@ -215,6 +235,7 @@
         spFillGlitch(nextLv, isRed);
         const gl = document.getElementById('spGlitchLayer');
         if(gl) spSpawnGlitchClusters(gl, 8, isRed, 15);
+        spSetLoadImg('sprites/c_glitch4.webp');
 
         spTypeFadeT = setTimeout(()=>{
           tf.classList.add('fadeOut');
@@ -468,15 +489,17 @@
     spCrushZ = 520;
     spXTriggered = false;
     spClearTypeFlood();
+    if(spFleeCleanup){ spFleeCleanup(); spFleeCleanup = null; }
     spClearPopTimers();
     spStopFxLoops();
     const wl = document.getElementById('spWarnLayer'); if(wl) wl.innerHTML = '';
+    el.querySelectorAll('.spLoveColOverlay').forEach(o=>o.remove());
     const ia = document.getElementById('spImgA'), ic = document.getElementById('spImgC'), ib = document.getElementById('spImgB');
     if(ia) ia.src = 'sprites/a_normal.webp';
-    if(ic) ic.src = spRound >= 2 ? 'sprites/c_closed.webp' : 'sprites/c_normal.webp';
+    spSetLoadImg(spRound >= 2 ? 'sprites/c_closed.webp' : 'sprites/c_normal.webp');
     if(ib) ib.src = 'sprites/b_normal.webp';
     el.classList.remove('g1','g2','g3','g4','g5','r2','r2RedMode','glitch','sev2','sev3','sev4','sev5','spRgbHit','spShakeMild');
-    el.querySelectorAll('.spChar').forEach(c=>c.classList.remove('lit','cold','purpleDeep','purpleCalm','spDeleting','spGone','spRestoring'));
+    el.querySelectorAll('.spChar').forEach(c=>c.classList.remove('lit','dim','cold','purpleDeep','purpleCalm','spDeleting','spGone','spRestoring'));
     el.querySelectorAll('.spBtn').forEach(b=>b.classList.remove('spGone'));
     const sub = document.getElementById('spSub');
     if(spRound >= 2){
@@ -494,11 +517,15 @@
 
   function finishSplash(k){
     sessionStorage.setItem('eb_splash_done', '1');
+    if(spFleeCleanup){ spFleeCleanup(); spFleeCleanup = null; }
     spClearTypeFlood();
     spStopFxLoops();
     spStopBgm();
     const el = document.getElementById('ebSplash');
-    if(el) el.classList.remove('on','g1','g2','g3','g4','g5','r2','r2RedMode','sev2','sev3','sev4','sev5','spRgbHit','spShakeMild');
+    if(el){
+      el.querySelectorAll('.spLoveColOverlay').forEach(o=>o.remove());
+      el.classList.remove('on','g1','g2','g3','g4','g5','r2','r2RedMode','sev2','sev3','sev4','sev5','spRgbHit','spShakeMild');
+    }
     document.body.classList.remove('soloHome');
     const ci = CHARS.findIndex(c=>c.key===k);
     if(ci >= 0){
@@ -659,12 +686,12 @@
     const phrases = _TS.snapWallPhrases || ['我爱你'];
     const bigWords = new Set(['我爱你','别离开我我会死','为什么这么对我…','不应该只有我吗？','你是我的','你只能爱我','不要…..']);
 
-    const rows = 30, cols = 10, slots = [];
+    const rows = 46, cols = 13, slots = [];
     for(let r = 0; r < rows; r++){
       for(let c = 0; c < cols; c++){
         slots.push({
-          x: -20 + (c / (cols - 1)) * 104 + (Math.random() - 0.5) * 13,
-          y: -4 + (r / (rows - 1)) * 102 + (Math.random() - 0.5) * 4.2
+          x: -22 + (c / (cols - 1)) * 110 + (Math.random() - 0.5) * 10,
+          y: -5 + (r / (rows - 1)) * 104 + (Math.random() - 0.5) * 3.0
         });
       }
     }
@@ -681,8 +708,8 @@
       const lvCls = lvRoll < 0.30 ? 'lv1' : (lvRoll < 0.68 ? 'lv2' : 'lv3');
       el.className = 'sbStackWord ' + lvCls;
       el.textContent = text;
-      const isBig = bigWords.has(text) && Math.random() < 0.58;
-      const fsz = isBig ? Math.round(28 + Math.random() * 15) : Math.round(13 + Math.random() * 16);
+      const isBig = bigWords.has(text) && Math.random() < 0.62;
+      const fsz = isBig ? Math.round(40 + Math.random() * 26) : Math.round(20 + Math.random() * 18);
       const wop = lvCls === 'lv1' ? (0.62 + Math.random() * 0.24).toFixed(2) : (0.86 + Math.random() * 0.13).toFixed(2);
       zIdx++;
       el.style.cssText = 'left:' + slot.x.toFixed(1) + '%;top:' + slot.y.toFixed(1) + '%;font-size:' + fsz + 'px;z-index:' + zIdx + ';--wop:' + wop + ';';
@@ -691,16 +718,19 @@
 
     let tAcc = 30, iSlot = 0;
     while(iSlot < slots.length){
-      if(iSlot < 5){ const s0 = slots[iSlot++]; tAcc += 195; spSnapTimers.push(setTimeout(()=>stampOne(s0), tAcc)); }
-      else if(iSlot < 18){ const s0 = slots[iSlot++]; tAcc += 55; spSnapTimers.push(setTimeout(()=>stampOne(s0), tAcc)); }
-      else if(iSlot < 48){ const batch = slots.slice(iSlot, iSlot + 2); iSlot += 2; tAcc += 22; spSnapTimers.push(setTimeout(()=>batch.forEach(s=>stampOne(s)), tAcc)); }
-      else { const batch = slots.slice(iSlot, iSlot + 6); iSlot += 6; tAcc += 17; spSnapTimers.push(setTimeout(()=>batch.forEach(s=>stampOne(s)), tAcc)); }
+      if(iSlot < 5){ const s0 = slots[iSlot++]; tAcc += 160; spSnapTimers.push(setTimeout(()=>stampOne(s0), tAcc)); }
+      else if(iSlot < 18){ const s0 = slots[iSlot++]; tAcc += 42; spSnapTimers.push(setTimeout(()=>stampOne(s0), tAcc)); }
+      else if(iSlot < 56){ const batch = slots.slice(iSlot, iSlot + 3); iSlot += 3; tAcc += 20; spSnapTimers.push(setTimeout(()=>batch.forEach(s=>stampOne(s)), tAcc)); }
+      else { const batch = slots.slice(iSlot, iSlot + 12); iSlot += 12; tAcc += 15; spSnapTimers.push(setTimeout(()=>batch.forEach(s=>stampOne(s)), tAcc)); }
     }
 
+    const cSeq = (_TS.snapCenterSeq && _TS.snapCenterSeq.length >= 4)
+      ? _TS.snapCenterSeq
+      : ['那我呢？', '我也快碎掉了。', '你看不见吗？', '我不许。'];
     const seq = [
-      { t: 3120, text: '不要走。',       lv: 1, cls: 'lv1In' },
-      { t: 3720, text: '为什么不选我？', lv: 2, cls: 'lv2In' },
-      { t: 4380, text: '爱我吧。',       lv: 3, cls: 'lv3In' }
+      { t: 3120, text: cSeq[0], lv: 1, cls: 'lv1In' },
+      { t: 3720, text: cSeq[1], lv: 2, cls: 'lv2In' },
+      { t: 4380, text: cSeq[2], lv: 3, cls: 'lv3In' }
     ];
     seq.forEach(item=>{
       spSnapTimers.push(setTimeout(()=>{
@@ -728,7 +758,7 @@
       if(center){
         center.className = 'sbCenterLine';
         void center.offsetWidth;
-        center.textContent = '重来。';
+        center.textContent = cSeq[3];
         center.classList.add('slam');
       }
       blk.classList.remove('slamHit'); void blk.offsetWidth;
@@ -760,19 +790,23 @@
     const keepRed = (spBetrayDelCount > 0) || ((spRound >= 2) && (spR2Red || sp.classList.contains('r2RedMode')));
     let curLoadLv = hadOther ? Math.max(1, prevLv || 2) : 0;
 
+    spSetLit('c');
     sp.classList.remove('g1','g2','g3','g4','g5','r2','r2RedMode','glitch','sev2','sev3','sev4','sev5','spShakeMild');
     const ic = document.getElementById('spImgC'), spC = sp.querySelector('.spC');
-    if(spC){ spC.classList.remove('cold','purpleDeep'); spC.classList.add('purpleCalm'); }
-    if(ic) ic.src = 'sprites/c_blush_smile.webp';
+    if(spC){ spC.classList.remove('cold','purpleDeep','dim'); spC.classList.add('purpleCalm'); }
+    spSetLoadImg('sprites/c_blush_smile.webp');
     wl.innerHTML = '';
+
+    const initMsg = spForgiven ? ebTpl(_TS.loadConfirmForgiven || '……你没有选他们？真的留下来陪我了，{her}？') : '我爱你。';
+    const yesText = spForgiven ? (_TS.loadConfirmForgivenBtn || '只选你') : '我也爱你';
 
     const box = document.createElement('div');
     box.className = 'spWarnBox spMainModal onTop';
     box.style.cssText = 'left:50%;top:50%;transform:translate(-50%,-50%)';
     box.innerHTML = spWinHtml(
       'LOAD · ADMIN',
-      '<span id="spLoveMsg" style="font-size:15.5px">我爱你。</span>',
-      '<button type="button" class="force" id="spNoLove">我不爱你</button><button type="button" class="pri" id="spYesLove">我也爱你</button>'
+      '<span id="spLoveMsg" style="font-size:15.5px">' + initMsg + '</span>',
+      '<button type="button" class="force" id="spNoLove">我不爱你</button><button type="button" class="pri" id="spYesLove">' + yesText + '</button>'
     );
     wl.appendChild(box);
     spBindUnclosableX(box);
@@ -794,18 +828,259 @@
     }
     applyLoadGlitch(curLoadLv, false);
 
+    function spShowLoveColumnHijack(){
+      if(spFleeCleanup){ spFleeCleanup(); spFleeCleanup = null; }
+      const isRed = sp.classList.contains('r2RedMode');
+      // Whole-screen glitch cut first, then snap the dead-still column in
+      sp.classList.remove('glitch'); void sp.offsetWidth;
+      sp.classList.add('glitch');
+      spTriggerRgbSnap();
+      const gl = document.getElementById('spGlitchLayer');
+      if(gl) spSpawnGlitchClusters(gl, 10, isRed, 15);
+      sp.querySelectorAll('.spLoveColOverlay').forEach(o=>o.remove());
+
+      const overlay = document.createElement('div');
+      overlay.className = 'spLoveColOverlay';
+
+      // 1. Snow / static noise canvas matched to purple or red mode
+      const snowCv = document.createElement('canvas');
+      snowCv.className = 'spLoveColSnow';
+      overlay.appendChild(snowCv);
+
+      // 2. Glitch clusters & flickering text tokens around the screen
+      const fxLayer = document.createElement('div');
+      fxLayer.className = 'spLoveColGlitch';
+      overlay.appendChild(fxLayer);
+
+      const labels = (_TS.loveColumnBtns && _TS.loveColumnBtns.length) ? _TS.loveColumnBtns : Array(12).fill('我也爱你');
+      labels.forEach(lbl=>{
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'spLoveColBtn';
+        b.textContent = lbl;
+        b.onclick = ()=>finishSplash('c');
+        overlay.appendChild(b);
+      });
+
+      function startColFx(){
+        const vw = window.innerWidth || 390, vh = window.innerHeight || 844;
+        const sw = Math.max(160, Math.round(vw / 2)), sh = Math.max(240, Math.round(vh / 2));
+        snowCv.width = sw; snowCv.height = sh;
+        const sCtx = snowCv.getContext('2d');
+
+        // Spawn color-matched SVG glitch clusters
+        spSpawnGlitchClusters(fxLayer, 16, isRed, 1);
+
+        // Spawn subtle flickering glitch tokens
+        const toks = isRed
+          ? ['ERR::LOVE_LOCK','我爱你','只看着我','[OVERRIDE]','不要离开我','0x4C4F4144','你是我的','爱我吧']
+          : ['0x4C4F4144','ERR::LOVE_LOCK','我爱你','只看着我','[OVERRIDE]','NULL_PTR','你是我的','CHAPTER_01'];
+        for(let i = 0; i < 14; i++){
+          const t = document.createElement('div');
+          t.className = 'spGlitchTxt ' + (isRed ? 'redTok' : 'purTok');
+          t.textContent = toks[i % toks.length];
+          const side = i % 2 === 0 ? (2 + Math.random() * 20) : (72 + Math.random() * 22);
+          t.style.left = side.toFixed(1) + '%';
+          t.style.top = (4 + Math.random() * 90).toFixed(1) + '%';
+          t.style.fontSize = Math.round(10 + Math.random() * 6) + 'px';
+          t.style.animationDelay = (Math.random() * 1.4).toFixed(2) + 's';
+          fxLayer.appendChild(t);
+        }
+
+        function drawPatch(cx, cy, pw, ph, density){
+          const rows = Math.max(2, Math.floor(ph / 2));
+          for(let ry = 0; ry < rows; ry++){
+            const y = Math.floor(cy - ph / 2 + ry * 2);
+            if(y < 0 || y >= sh) continue;
+            const rowSpan = pw * (0.45 + Math.random() * 0.7);
+            const xStart = Math.floor(cx - rowSpan / 2 + (Math.random() - 0.5) * (pw * 0.25));
+            const xEnd = Math.min(sw, Math.floor(xStart + rowSpan));
+            for(let x = Math.max(0, xStart); x < xEnd; x += 2){
+              if(Math.random() > density) continue;
+              const r = Math.random();
+              if(r < 0.52){
+                if(isRed){
+                  const rr = 140 + Math.floor(Math.random() * 95);
+                  sCtx.fillStyle = 'rgba(' + rr + ',18,44,' + (0.28 + Math.random() * 0.42).toFixed(2) + ')';
+                }else{
+                  const rb = 145 + Math.floor(Math.random() * 95);
+                  sCtx.fillStyle = 'rgba(' + Math.floor(rb * 0.62) + ',' + Math.floor(rb * 0.34) + ',' + rb + ',' + (0.26 + Math.random() * 0.40).toFixed(2) + ')';
+                }
+              }else if(r < 0.82){
+                const g = 70 + Math.floor(Math.random() * 85);
+                sCtx.fillStyle = isRed
+                  ? 'rgba(' + g + ',' + Math.floor(g * 0.62) + ',' + Math.floor(g * 0.68) + ',' + (0.18 + Math.random() * 0.26).toFixed(2) + ')'
+                  : 'rgba(' + Math.floor(g * 0.82) + ',' + Math.floor(g * 0.72) + ',' + g + ',' + (0.18 + Math.random() * 0.26).toFixed(2) + ')';
+              }else{
+                sCtx.fillStyle = 'rgba(0,0,0,' + (0.45 + Math.random() * 0.35).toFixed(2) + ')';
+              }
+              sCtx.fillRect(x, y, 2, 2);
+            }
+          }
+        }
+
+        let lastTs = 0;
+        function loop(ts){
+          if(!overlay.isConnected || !sp.classList.contains('on')) return;
+          if(ts - lastTs > 55){
+            lastTs = ts;
+            sCtx.clearRect(0, 0, sw, sh);
+            // Scattered snow patches across whole screen
+            for(let i = 0; i < 16; i++){
+              drawPatch(Math.random() * sw, Math.random() * sh, 14 + Math.random() * 34, 4 + Math.random() * 12, 0.42);
+            }
+            // Occasional horizontal static scanline band
+            if(Math.random() < 0.55){
+              drawPatch(sw * Math.random(), Math.random() * sh, sw * (0.45 + Math.random() * 0.55), 3 + Math.random() * 4, 0.48);
+            }
+          }
+          requestAnimationFrame(loop);
+        }
+        requestAnimationFrame(loop);
+      }
+
+      setTimeout(()=>{
+        if(!sp.classList.contains('on')) return;
+        sp.appendChild(overlay);
+        sp.classList.remove('glitch');
+        startColFx();
+      }, 160);
+    }
+
+    function spEnableFleeBtn(btn){
+      if(!btn || btn._fleeReady) return;
+      if(spFleeCleanup){ spFleeCleanup(); spFleeCleanup = null; }
+      btn._fleeReady = true;
+      btn._fled = false;
+      btn._justNudgedAt = 0;
+      btn.classList.add('spBtnFlee');
+      const txt = btn.textContent || '我不爱你';
+      btn.innerHTML = Array.from(txt).map(ch => '<span class="spFleeChar">' + ch + '</span>').join('');
+      const spans = Array.from(btn.querySelectorAll('.spFleeChar'));
+
+      // Record each char's resting offset relative to button's top-left once (no transition drift!)
+      const btnRect0 = btn.getBoundingClientRect();
+      const relBases = spans.map(s=>{
+        const r = s.getBoundingClientRect();
+        return { rx: r.left + r.width / 2 - btnRect0.left, ry: r.top + r.height / 2 - btnRect0.top };
+      });
+      const state = spans.map(()=>({ x: 0, y: 0, vx: 0, vy: 0 }));
+
+      let pointer = null; // { x, y }
+      let rafId = null;
+
+      function tick(){
+        rafId = null;
+        const br = btn.getBoundingClientRect();
+        const vw = window.innerWidth || 390, vh = window.innerHeight || 844;
+        const radius = 30;
+        let moving = false;
+        let farCount = 0;
+
+        spans.forEach((s, i)=>{
+          const bx = br.left + relBases[i].rx;
+          const by = br.top + relBases[i].ry;
+          const st = state[i];
+
+          if(pointer){
+            const cx = bx + st.x, cy = by + st.y;
+            let dx = cx - pointer.x, dy = cy - pointer.y;
+            const dist = Math.hypot(dx, dy);
+            if(dist < radius){
+              if(dist < 0.5){
+                const ang = (i - 1.5) * 0.75;
+                dx = Math.cos(ang); dy = Math.sin(ang);
+              }else{
+                dx /= dist; dy /= dist;
+              }
+              const overlap = radius - dist;
+              st.vx += dx * overlap * 0.28;
+              st.vy += dy * overlap * 0.28;
+              btn._justNudgedAt = Date.now();
+            }
+          }
+
+          st.x += st.vx;
+          st.y += st.vy;
+          st.vx *= 0.72;
+          st.vy *= 0.72;
+
+          // Keep gently within viewport
+          const minX = 16 - bx, maxX = vw - 16 - bx;
+          const minY = 20 - by, maxY = vh - 20 - by;
+          st.x = Math.max(minX, Math.min(maxX, st.x));
+          st.y = Math.max(minY, Math.min(maxY, st.y));
+
+          s.style.transform = 'translate3d(' + st.x.toFixed(1) + 'px,' + st.y.toFixed(1) + 'px,0)';
+          if(Math.abs(st.vx) > 0.08 || Math.abs(st.vy) > 0.08) moving = true;
+          if(Math.hypot(st.x, st.y) > 20) farCount++;
+        });
+
+        if(farCount >= 3) btn._fled = true;
+        if(moving || pointer) rafId = requestAnimationFrame(tick);
+      }
+
+      function kick(){
+        if(!rafId) rafId = requestAnimationFrame(tick);
+      }
+
+      const onTouchStart = e=>{
+        const t = e.touches && e.touches[0];
+        if(t){ pointer = { x: t.clientX, y: t.clientY }; kick(); }
+      };
+      const onTouchMove = e=>{
+        const t = e.touches && e.touches[0];
+        if(t){ pointer = { x: t.clientX, y: t.clientY }; kick(); }
+      };
+      const onTouchEnd = ()=>{ pointer = null; };
+      const onMouseMove = e=>{ pointer = { x: e.clientX, y: e.clientY }; kick(); };
+      const onMouseLeave = ()=>{ pointer = null; };
+
+      sp.addEventListener('touchstart', onTouchStart, { passive: true });
+      sp.addEventListener('touchmove', onTouchMove, { passive: true });
+      sp.addEventListener('touchend', onTouchEnd, { passive: true });
+      sp.addEventListener('touchcancel', onTouchEnd, { passive: true });
+      sp.addEventListener('mousemove', onMouseMove);
+      sp.addEventListener('mouseleave', onMouseLeave);
+      spFleeCleanup = ()=>{
+        if(rafId){ cancelAnimationFrame(rafId); rafId = null; }
+        pointer = null;
+        sp.removeEventListener('touchstart', onTouchStart);
+        sp.removeEventListener('touchmove', onTouchMove);
+        sp.removeEventListener('touchend', onTouchEnd);
+        sp.removeEventListener('touchcancel', onTouchEnd);
+        sp.removeEventListener('mousemove', onMouseMove);
+        sp.removeEventListener('mouseleave', onMouseLeave);
+      };
+    }
+
     box.querySelector('#spYesLove').onclick = ()=>finishSplash('c');
     const noBtn = box.querySelector('#spNoLove');
     const msgEl = box.querySelector('#spLoveMsg');
     const lines = (_TS.loadConfirmNoLines || []).map(s => ebTpl(s));
-    noBtn.onclick = ()=>{
+    noBtn.onclick = e=>{
+      if(spNoLoveCount === 2 && noBtn._fleeReady){
+        if(!noBtn._fled){
+          return;
+        }
+        if(Date.now() - (noBtn._justNudgedAt || 0) < 320) return;
+      }
       spNoLoveCount++;
       if(hadOther) spTriggerModalJolt(box);
       else { box.classList.remove('spShakeOnce'); void box.offsetWidth; box.classList.add('spShakeOnce'); }
       if(msgEl) msgEl.textContent = lines[Math.min(spNoLoveCount - 1, lines.length - 1)];
       curLoadLv = Math.min(4, curLoadLv + 1);
       applyLoadGlitch(curLoadLv, true);
-      if(spNoLoveCount >= 3) noBtn.remove();
+      if(spNoLoveCount === 1){
+        spSetLoadImg('sprites/c_glitch1.webp');
+      }else if(spNoLoveCount === 2){
+        spSetLoadImg('sprites/c_glitch4.webp');
+        spEnableFleeBtn(noBtn);
+      }else if(spNoLoveCount >= 3){
+        spSetLoadImg('sprites/c_glitch4.webp');
+        noBtn.remove();
+        spShowLoveColumnHijack();
+      }
     };
   }
 
@@ -879,13 +1154,22 @@
       wl.appendChild(box);
     }
     box.className = 'spWarnBox spEndBox ' + (isA ? 'spEndA' : 'spEndB');
-    spSetModalTop(box, !!fromBtn || isFirst);
+    spSetModalTop(box, true);
     box.innerHTML = spWinHtml(
       isA ? 'SAKEN · 左见' : 'RINSO · 林创',
       isA ? ((_TS.otherConfirm && _TS.otherConfirm.a) || '') : ((_TS.otherConfirm && _TS.otherConfirm.b) || ''),
       '<button type="button" class="pri" id="spGoOther">' + (isA ? '握住他的手' : '走向他') + '</button>'
     );
-    spBindUnclosableX(box);
+    const endX = box.querySelector('.spWinX');
+    if(endX){
+      endX.title = '关闭';
+      endX.onclick = e=>{
+        e.stopPropagation();
+        spClearPopTimers();
+        wl.innerHTML = '';
+        spSetLit('c');
+      };
+    }
     spTriggerModalJolt(box);
     box.querySelector('#spGoOther').onclick = ()=>finishSplash(k);
 
@@ -979,10 +1263,13 @@
     }
     spSetModalTop(main, true);
 
+    spSetLit('c');
+    spSetLoadImg('sprites/c_glitch3.webp');
+    const erasedTpl = (_TS.erasedMsgByKey && _TS.erasedMsgByKey[targetKey]) || _TS.erasedMsg || '';
     if(!spDeleted[otherKey]){
       main.innerHTML = spWinHtml(
         'ENTITY ERASED · ' + (targetKey==='a'?'SAKEN':'RINSO'),
-        ebTpl(_TS.erasedMsg || '', { name: tName }),
+        ebTpl(erasedTpl, { name: tName }),
         '<button type="button" class="pri" id="swLoadOnly">选择 Load</button>'
       );
       spBindUnclosableX(main);
@@ -1009,12 +1296,15 @@
     if(sub) sub.textContent = _TS.subOnlyLoad || '';
 
     function renderRestoreBox(){
-      const btnLabels = ['还回来', '还给我', '你能不能别再这样了..'];
+      const btnLabels = (_TS.restoreBtns && _TS.restoreBtns.length) ? _TS.restoreBtns : ['还回来', '还给我', '你能不能别再这样了..', '我走了'];
       const loadLines = (_TS.restoreLoadLines || []).map(s => ebTpl(s));
+      if(spRestoreClicks === 0) spSetLoadImg('sprites/c_sp_dark.webp');
+      else if(spRestoreClicks === 1) spSetLoadImg('sprites/c_sp_smile.webp');
+      else spSetLoadImg('sprites/c_sp_shock.webp');
       main.innerHTML = spWinHtml(
         'WORLD_CLEAN · ONLY LOAD',
-        loadLines[Math.min(spRestoreClicks, loadLines.length-1)],
-        '<button type="button" class="force" id="swGiveBack">' + btnLabels[Math.min(spRestoreClicks, 2)] + '</button>'
+        loadLines[Math.min(spRestoreClicks, loadLines.length - 1)],
+        '<button type="button" class="force" id="swGiveBack">' + btnLabels[Math.min(spRestoreClicks, btnLabels.length - 1)] + '</button>'
         + '<button type="button" class="pri" id="swLoadFinal">选择 Load</button>'
       );
       spBindUnclosableX(main);
@@ -1025,7 +1315,7 @@
         spRestoreClicks++;
         spTriggerRgbSnap();
         main.classList.remove('spShakeOnce'); void main.offsetWidth; main.classList.add('spShakeOnce');
-        if(spRestoreClicks >= 3) spTriggerRestoreAll();
+        if(spRestoreClicks >= 4) spTriggerRestoreAll();
         else renderRestoreBox();
       };
     }
@@ -1047,7 +1337,7 @@
 
     const ic = document.getElementById('spImgC'), spC = sp.querySelector('.spC');
     if(spC){ spC.classList.remove('cold','purpleCalm'); spC.classList.add('purpleDeep'); }
-    if(ic) ic.src = 'sprites/c_shy.webp';
+    spSetLoadImg('sprites/c_glitch1.webp');
 
     ['a','b'].forEach(k=>{
       const ce = sp.querySelector(k==='a' ? '.spA' : '.spB');
@@ -1088,7 +1378,7 @@
       spFillGlitch(level, false);
       const ic = document.getElementById('spImgC'), spC = sp.querySelector('.spC');
       if(spC) spC.classList.add('purpleDeep');
-      if(ic) ic.src = level >= 2 ? 'sprites/c_closed.webp' : 'sprites/c_flat.webp';
+      spSetLoadImg(level === 1 ? 'sprites/c_flat.webp' : (level === 2 ? 'sprites/c_glitch1.webp' : 'sprites/c_glitch2.webp'));
 
       if(level === 1){
         main.innerHTML = spWinHtml(
@@ -1134,10 +1424,14 @@
     sp.classList.add('glitch', 'r2RedMode', 'g' + sev, 'sev' + sev);
     spFillGlitch(sev, true);
     const ic = document.getElementById('spImgC'), spC = sp.querySelector('.spC');
-    if(spC) spC.classList.add('purpleDeep');
-    if(ic) ic.src = 'sprites/c_closed.webp';
+    if(spC && !spC.classList.contains('dim')) spC.classList.add('purpleDeep');
+    spSetLoadImg(step >= 3 ? 'sprites/c_glitch3.webp' : 'sprites/c_glitch2.webp');
 
-    const r2Msgs = (_TS.r2Msgs || []).map(s => ebTpl(s, { name: tName }));
+    const otherKey = targetKey === 'a' ? 'b' : 'a';
+    const otherErased = !!spDeleted[otherKey];
+    const erasedName = otherKey === 'a' ? '左见' : '林创';
+    const r2Src = (otherErased && _TS.r2MsgsAfterOne && _TS.r2MsgsAfterOne.length) ? _TS.r2MsgsAfterOne : (_TS.r2Msgs || []);
+    const r2Msgs = r2Src.map(s => ebTpl(s, { name: tName, erasedName: erasedName }));
     const r2Btns = (_TS.r2Btns || ['还是选{name}','继续无视','强行靠近{name}','不许删他','硬闯过去']).map(s => ebTpl(s, { name: tName }));
     const burstCnt = 5 + step * 3;
     const amp = 1 + (sev - 2) * 0.45;
@@ -1174,9 +1468,10 @@
     sp.classList.add('glitch','r2','r2RedMode','g' + lv,'sev' + lv);
     spFillGlitch(lv, true, false, hasExisting);
 
+    spSetLit('c');
     const ic = document.getElementById('spImgC'), spC = sp.querySelector('.spC');
-    if(spC){ spC.classList.remove('cold','purpleCalm'); spC.classList.add('purpleDeep'); }
-    if(ic) ic.src = 'sprites/c_closed.webp';
+    if(spC){ spC.classList.remove('cold','purpleCalm','dim'); spC.classList.add('purpleDeep'); }
+    spSetLoadImg('sprites/c_glitch4.webp');
 
     const charEl = sp.querySelector(targetKey==='a' ? '.spA' : '.spB');
     const btnEl = sp.querySelector('.spBtn[data-k="'+targetKey+'"]');
@@ -1196,18 +1491,24 @@
     spSetModalTop(main, true);
 
     const B_TAGS = ['系统警告','[BETRAYAL]','[ERR::0x4C]','[PURGE_ENTITY]','[ONLY_LOAD]'];
-    const B_LINES = [
-      '你只能有我你只能有我…', '为什么还要点别人？！', '明明已经选了我…',
-      '删掉他删掉他删掉他', '你后悔了？为什么为什么为什么…', '不要离开我不要离开我'
-    ];
+    const B_LINES = (_TS.betrayLines && _TS.betrayLines.length) ? _TS.betrayLines : ['你只能有我你只能有我…'];
+    const tName = targetKey === 'a' ? '左见' : '林创';
     spSpawnGhostBurst(wl, B_TAGS, B_LINES, spBetrayDelCount >= 2 ? 10 : 6, 55, true, B_LINES, spBetrayDelCount >= 2 ? 1.8 : 1.3);
 
     if(spBetrayDelCount === 1){
-      main.innerHTML = spWinHtml('ENTITY ERASED · ' + (targetKey==='a'?'SAKEN':'RINSO'), '你只能有我你只能有我…', '<button type="button" class="pri" id="swBetrayLoad">选择 Load</button>');
+      main.innerHTML = spWinHtml(
+        'ENTITY ERASED · ' + (targetKey==='a'?'SAKEN':'RINSO'),
+        ebTpl(_TS.betrayMsg1 || '刚刚不是已经选我了吗？当着我的面去点别人……{name}不需要存在了。', { name: tName }),
+        '<button type="button" class="pri" id="swBetrayLoad">选择 Load</button>'
+      );
     }else{
       const sub = document.getElementById('spSub');
       if(sub) sub.textContent = _TS.subBetrayLock || '';
-      main.innerHTML = spWinHtml('WORLD_LOCKED · ONLY LOAD', '你后悔了？为什么为什么为什么…', '<button type="button" class="pri" id="swBetrayLoad">选择 Load</button>');
+      main.innerHTML = spWinHtml(
+        'WORLD_LOCKED · ONLY LOAD',
+        ebTpl(_TS.betrayMsg2 || '你后悔了？为什么为什么为什么……现在这里彻底只剩我和你了。'),
+        '<button type="button" class="pri" id="swBetrayLoad">选择 Load</button>'
+      );
     }
     spBindUnclosableX(main);
     spTriggerModalJolt(main);
@@ -1231,10 +1532,9 @@
     }
     if(spDeleted[k]) return;
     if(spPickedLoad){ spBetrayDelete(k); return; }
+    spSetLit(k);
     if(spForgiven){ showOtherConfirmModal(k, fromBtn); return; }
     const targetImg = document.getElementById(k==='a'?'spImgA':'spImgB');
-    const targetBox = sp.querySelector(k==='a'?'.spA':'.spB');
-    if(targetBox) targetBox.classList.add('lit');
     if(targetImg) targetImg.src = k==='a' ? 'sprites/a_laugh.webp' : 'sprites/b_smile.webp';
     if(spRound < 2){
       spAttempts++;
