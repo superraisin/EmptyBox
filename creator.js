@@ -15,7 +15,9 @@
   let creatorOn = false;
   let petKey = ''; // '' | 'c' | 'a' | 'b'
   let stateSnapshot = null;
+  let cfgSnapshot = null;
   let origSave = null;
+  let lastPetLiveReply = { c:'', a:'', b:'' };
   let origFetch = null;
   let phObserver = null;
   let errLogs = [];
@@ -102,13 +104,31 @@
     saveCreatorMem();
   }
 
+  function syncCreatorCfg(){
+    if(typeof CFG === 'undefined' || !CFG) return;
+    if(!cfgSnapshot){
+      cfgSnapshot = { base: CFG.base || '', key: CFG.key || '', model: CFG.model || '' };
+    }
+    const a = CM.api || {};
+    if(creatorOn && a.mainMode === 'custom' && a.mainBase && a.mainKey){
+      CFG.base = a.mainBase.trim();
+      CFG.key = a.mainKey.trim();
+      if(a.mainModel) CFG.model = a.mainModel.trim();
+    }else if(cfgSnapshot){
+      CFG.base = cfgSnapshot.base;
+      CFG.key = cfgSnapshot.key;
+      CFG.model = cfgSnapshot.model;
+    }
+  }
+
   function getCreatorMainApi(){
     const a = CM.api || {};
     if(a.mainMode === 'custom' && a.mainBase && a.mainKey){
-      return { enabled:true, custom:true, base:ebApiEndpoint(a.mainBase), key:a.mainKey.trim(), model:(a.mainModel || (CFG && CFG.model) || '').trim() };
+      return { enabled:true, custom:true, base:ebApiEndpoint(a.mainBase), key:a.mainKey.trim(), model:(a.mainModel || (cfgSnapshot && cfgSnapshot.model) || (CFG && CFG.model) || '').trim() };
     }
-    const ok = !!(typeof CFG !== 'undefined' && CFG.base && CFG.key);
-    return { enabled:ok, custom:false, base: ok ? ebApiEndpoint(CFG.base) : '', key: ok ? CFG.key : '', model: ok ? CFG.model : '' };
+    const src = cfgSnapshot || (typeof CFG !== 'undefined' ? CFG : {});
+    const ok = !!(src.base && src.key);
+    return { enabled:ok, custom:false, base: ok ? ebApiEndpoint(src.base) : '', key: ok ? src.key : '', model: ok ? (src.model || '') : '' };
   }
   function getCreatorPetApi(){
     const a = CM.api || {};
@@ -404,6 +424,7 @@
       const out = (await res.json())?.choices?.[0]?.message?.content?.trim();
       if(out && creatorOn && petKey){
         const clean = stripMeta(out);
+        lastPetLiveReply[petKey] = clean;
         CM.soloMsgs[petKey] = CM.soloMsgs[petKey] || [];
         CM.soloMsgs[petKey].push({ r:'assistant', c:'（桌宠插嘴）' + clean });
         saveCreatorMem();
@@ -562,9 +583,26 @@
     petBubTimer = setTimeout(()=>bub.classList.remove('on'), stayMs || 5200);
   }
 
+  function getLastPetLiveText(k){
+    if(lastPetLiveReply[k]) return lastPetLiveReply[k];
+    const arr = (CM.soloMsgs && CM.soloMsgs[k]) || [];
+    for(let i = arr.length - 1; i >= 0; i--){
+      if(arr[i] && arr[i].r === 'assistant' && arr[i].c){
+        return String(arr[i].c).replace(/^（桌宠插嘴）/, '').trim();
+      }
+    }
+    return '';
+  }
+
   let lastPetIdx = -1;
   function pokePet(){
     if(!petKey) return;
+    const api = getCreatorPetApi();
+    if(api.enabled){
+      const lastTx = getLastPetLiveText(petKey);
+      showPetBubble(lastTx || '（已连上接口，点右上角「聊一句」直接跟我说话）', 6800);
+      return;
+    }
     const pool = PET_LINES[petKey] || PET_LINES.c;
     let idx = Math.floor(Math.random() * pool.length);
     if(pool.length > 1 && idx === lastPetIdx) idx = (idx + 1) % pool.length;
@@ -608,7 +646,12 @@
         })
       });
       const out = (await res.json())?.choices?.[0]?.message?.content?.trim();
-      const reply = out ? stripMeta(out) : (PET_LINES[petKey][0]);
+      if(!out){
+        showPetBubble('（接口返回为空，请检查模型设置）', 4200);
+        return;
+      }
+      const reply = stripMeta(out);
+      lastPetLiveReply[petKey] = reply;
       const aMsg = { r:'assistant', c:reply };
       if(ci >= 0 && typeof S === 'object' && S && S.data && S.data[ci] && Array.isArray(S.data[ci].msgs)){
         S.data[ci].msgs.push(aMsg);
@@ -818,13 +861,15 @@
         petModel: mask.querySelector('#devPetModel').value.trim()
       };
       saveCreatorMem();
-      grpToast('造物主独立 API 已保存');
+      syncCreatorCfg();
+      grpToast('造物主独立 API 已保存并立即生效');
     };
 
     mask.querySelector('#devClrMemBtn').onclick = async ()=>{
       if(!await ebModalConfirm({ title:'清空造物主专属记忆', msg:'仅清空造物主后台的时间戳、共享动态与后台私聊（保留后台 API 配置与正式存档）。确定清空吗？', danger:true, okText:'确认清空' })) return;
       const keepApi = CM.api, keepChime = CM.petChime;
       CM = defCreatorMem();
+      lastPetLiveReply = { c:'', a:'', b:'' };
       CM.api = keepApi; CM.petChime = keepChime;
       CM.openCount = 1; CM.lastOpenAt = Date.now();
       CM.sessions.push({ in: nowBjFull(), out: '', inTs: CM.lastOpenAt, outTs: 0 });
@@ -868,6 +913,7 @@
     window.ebCreatorOn = true;
 
     try{ stateSnapshot = JSON.stringify(S); }catch(e){ stateSnapshot = null; }
+    syncCreatorCfg();
     if(!origSave && typeof window.save === 'function'){
       origSave = window.save;
       window.save = function(){ saveCreatorMem(); };
@@ -926,6 +972,12 @@
     document.body.classList.remove('ebCreator', 'ebPowOffSolo');
     if(phObserver){ phObserver.disconnect(); phObserver = null; }
     if(origSave){ window.save = origSave; origSave = null; }
+    if(cfgSnapshot && typeof CFG !== 'undefined' && CFG){
+      CFG.base = cfgSnapshot.base;
+      CFG.key = cfgSnapshot.key;
+      CFG.model = cfgSnapshot.model;
+      cfgSnapshot = null;
+    }
 
     if(stateSnapshot){
       try{
