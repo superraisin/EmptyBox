@@ -6,6 +6,7 @@
 (function(){
   const AUTH_HASH = '3d575e59'; // 口令哈希（源码不存明文）
   const MEM_KEY = 'eb_creator_mem';
+  const CREATOR_MAX_TOK = 200000;
   const PET_IMG = { c:'sprites/pet_c.webp', a:'sprites/pet_a.webp', b:'sprites/pet_b.webp' };
   const PET_FALLBACK = { c:'sprites/c_smile.webp', a:'sprites/a_smile.webp', b:'sprites/b_smile.webp' };
   const CHAR_NAME = { c:'Load', a:'左见', b:'林创' };
@@ -317,6 +318,7 @@
               });
               if(bodyObj && cMain.model) bodyObj.model = cMain.model;
             }
+            if(bodyObj) bodyObj.max_tokens = CREATOR_MAX_TOK;
             if(bodyObj && Array.isArray(bodyObj.messages) && bodyObj.messages.length){
               const first = bodyObj.messages[0];
               if(first && first.role === 'system' && typeof first.content === 'string'){
@@ -395,7 +397,7 @@
         method:'POST',
         headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + api.key },
         body: JSON.stringify({
-          model: api.model, temperature: +((CFG && CFG.temp) || 0.85), max_tokens: 160,
+          model: api.model, temperature: +((CFG && CFG.temp) || 0.85), max_tokens: CREATOR_MAX_TOK,
           messages: [{ role:'system', content:sys }, { role:'user', content:'（她刚才对' + targetName + '说：' + userTxt + '）' }]
         })
       });
@@ -574,8 +576,12 @@
     if(!petKey) return;
     const ci = (typeof CHARS !== 'undefined') ? CHARS.findIndex(c=>c.key===petKey) : 0;
     const ch = (ci >= 0 && CHARS[ci]) ? CHARS[ci] : CHARS[0];
+    const uMsg = { r:'user', c:'（对桌宠说）' + userTxt };
+    if(ci >= 0 && typeof S === 'object' && S && S.data && S.data[ci] && Array.isArray(S.data[ci].msgs)){
+      S.data[ci].msgs.push(uMsg);
+    }
     CM.soloMsgs[petKey] = CM.soloMsgs[petKey] || [];
-    CM.soloMsgs[petKey].push({ r:'user', c:'（对桌宠说）' + userTxt });
+    CM.soloMsgs[petKey].push(uMsg);
     if(/bug|代码|开屏|桌宠|立绘|改|测|功能|累|困|熬夜|小手机|文案/i.test(userTxt)){
       addSharedNote('桌宠·' + CHAR_NAME[petKey], userTxt);
     }
@@ -590,17 +596,24 @@
       const sys = ch.persona + buildCreatorPrompt()
         + '\n【桌宠形态】你现在正以 Q 版小桌宠形态蹲在她屏幕角落陪她写代码/测试网站。请简短自然地回复她（1~2句，45字以内，不要加标签）。';
       const hist = CM.soloMsgs[petKey].slice(-8).map(m => ({ role:m.r, content:m.c }));
+      if(!hist.length || hist[hist.length - 1].role !== 'user'){
+        hist.push({ role:'user', content:'（对桌宠说）' + userTxt });
+      }
       const res = await origFetch(api.base, {
         method:'POST',
         headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + api.key },
         body: JSON.stringify({
-          model: api.model, temperature: +((CFG && CFG.temp) || 0.85), max_tokens: 240,
+          model: api.model, temperature: +((CFG && CFG.temp) || 0.85), max_tokens: CREATOR_MAX_TOK,
           messages: [{ role:'system', content:sys }].concat(hist)
         })
       });
       const out = (await res.json())?.choices?.[0]?.message?.content?.trim();
       const reply = out ? stripMeta(out) : (PET_LINES[petKey][0]);
-      CM.soloMsgs[petKey].push({ r:'assistant', c:reply });
+      const aMsg = { r:'assistant', c:reply };
+      if(ci >= 0 && typeof S === 'object' && S && S.data && S.data[ci] && Array.isArray(S.data[ci].msgs)){
+        S.data[ci].msgs.push(aMsg);
+      }
+      CM.soloMsgs[petKey].push(aMsg);
       saveCreatorMem();
       showPetBubble(reply, 6800);
     }catch(e){
@@ -694,7 +707,7 @@
       const js = await (await origFetch(url, {
         method:'POST',
         headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + keyVal },
-        body: JSON.stringify({ model: modelVal, max_tokens: 128, messages:[{ role:'user', content:'回复：好' }] })
+        body: JSON.stringify({ model: modelVal, max_tokens: CREATOR_MAX_TOK, messages:[{ role:'user', content:'回复：好' }] })
       })).json();
       if(js?.choices?.[0]?.message) grpToast('连接成功！模型响应正常 ✓');
       else grpToast('返回异常：' + String(js?.error?.message || '').slice(0, 50));
