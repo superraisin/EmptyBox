@@ -156,6 +156,7 @@
     const tf = document.getElementById('spTypeFlood');
     const inner = document.getElementById('spTfInner');
     if(!sp || !tf || !inner) return;
+    spClearSnapTimers();
     spClearTypeFlood();
     spTriggerRgbSnap();
     tf.classList.remove('fadeOut');
@@ -488,6 +489,7 @@
     spForgiven = false;
     spCrushZ = 520;
     spXTriggered = false;
+    spClearSnapTimers();
     spClearTypeFlood();
     if(spFleeCleanup){ spFleeCleanup(); spFleeCleanup = null; }
     spClearPopTimers();
@@ -499,7 +501,7 @@
     spSetLoadImg(spRound >= 2 ? 'sprites/c_closed.webp' : 'sprites/c_normal.webp');
     if(ib) ib.src = 'sprites/b_normal.webp';
     el.classList.remove('g1','g2','g3','g4','g5','r2','r2RedMode','glitch','sev2','sev3','sev4','sev5','spRgbHit','spShakeMild');
-    el.querySelectorAll('.spChar').forEach(c=>c.classList.remove('lit','dim','cold','purpleDeep','purpleCalm','spDeleting','spGone','spRestoring'));
+    el.querySelectorAll('.spChar').forEach(c=>c.classList.remove('lit','dim','purpleDeep','purpleCalm','spDeleting','spGone','spRestoring'));
     el.querySelectorAll('.spBtn').forEach(b=>b.classList.remove('spGone'));
     const sub = document.getElementById('spSub');
     if(spRound >= 2){
@@ -518,6 +520,7 @@
   function finishSplash(k){
     sessionStorage.setItem('eb_splash_done', '1');
     if(spFleeCleanup){ spFleeCleanup(); spFleeCleanup = null; }
+    spClearSnapTimers();
     spClearTypeFlood();
     spStopFxLoops();
     spStopBgm();
@@ -792,8 +795,8 @@
 
     spSetLit('c');
     sp.classList.remove('g1','g2','g3','g4','g5','r2','r2RedMode','glitch','sev2','sev3','sev4','sev5','spShakeMild');
-    const ic = document.getElementById('spImgC'), spC = sp.querySelector('.spC');
-    if(spC){ spC.classList.remove('cold','purpleDeep','dim'); spC.classList.add('purpleCalm'); }
+    const spC = sp.querySelector('.spC');
+    if(spC){ spC.classList.remove('purpleDeep','dim'); spC.classList.add('purpleCalm'); }
     spSetLoadImg('sprites/c_blush_smile.webp');
     wl.innerHTML = '';
 
@@ -1138,7 +1141,7 @@
     }
   }
 
-  function showOtherConfirmModal(k, fromBtn){
+  function showOtherConfirmModal(k){
     const sp = document.getElementById('ebSplash'), wl = document.getElementById('spWarnLayer');
     if(!sp || !wl) return;
     spTriggerRgbSnap();
@@ -1335,8 +1338,8 @@
     wl.innerHTML = '';
     spFillGlitch(5, true);
 
-    const ic = document.getElementById('spImgC'), spC = sp.querySelector('.spC');
-    if(spC){ spC.classList.remove('cold','purpleCalm'); spC.classList.add('purpleDeep'); }
+    const spC = sp.querySelector('.spC');
+    if(spC){ spC.classList.remove('purpleCalm'); spC.classList.add('purpleDeep'); }
     spSetLoadImg('sprites/c_glitch1.webp');
 
     ['a','b'].forEach(k=>{
@@ -1376,7 +1379,7 @@
       sp.classList.remove('glitch','g1','g2','g3'); void sp.offsetWidth;
       sp.classList.add('glitch', level===1?'g1':(level===2?'g2':'g3'));
       spFillGlitch(level, false);
-      const ic = document.getElementById('spImgC'), spC = sp.querySelector('.spC');
+      const spC = sp.querySelector('.spC');
       if(spC) spC.classList.add('purpleDeep');
       spSetLoadImg(level === 1 ? 'sprites/c_flat.webp' : (level === 2 ? 'sprites/c_glitch1.webp' : 'sprites/c_glitch2.webp'));
 
@@ -1423,7 +1426,7 @@
     void sp.offsetWidth;
     sp.classList.add('glitch', 'r2RedMode', 'g' + sev, 'sev' + sev);
     spFillGlitch(sev, true);
-    const ic = document.getElementById('spImgC'), spC = sp.querySelector('.spC');
+    const spC = sp.querySelector('.spC');
     if(spC && !spC.classList.contains('dim')) spC.classList.add('purpleDeep');
     spSetLoadImg(step >= 3 ? 'sprites/c_glitch3.webp' : 'sprites/c_glitch2.webp');
 
@@ -1469,8 +1472,8 @@
     spFillGlitch(lv, true, false, hasExisting);
 
     spSetLit('c');
-    const ic = document.getElementById('spImgC'), spC = sp.querySelector('.spC');
-    if(spC){ spC.classList.remove('cold','purpleCalm','dim'); spC.classList.add('purpleDeep'); }
+    const spC = sp.querySelector('.spC');
+    if(spC){ spC.classList.remove('purpleCalm','dim'); spC.classList.add('purpleDeep'); }
     spSetLoadImg('sprites/c_glitch4.webp');
 
     const charEl = sp.querySelector(targetKey==='a' ? '.spA' : '.spB');
@@ -1533,7 +1536,7 @@
     if(spDeleted[k]) return;
     if(spPickedLoad){ spBetrayDelete(k); return; }
     spSetLit(k);
-    if(spForgiven){ showOtherConfirmModal(k, fromBtn); return; }
+    if(spForgiven){ showOtherConfirmModal(k); return; }
     const targetImg = document.getElementById(k==='a'?'spImgA':'spImgB');
     if(targetImg) targetImg.src = k==='a' ? 'sprites/a_laugh.webp' : 'sprites/b_smile.webp';
     if(spRound < 2){

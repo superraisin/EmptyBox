@@ -1,0 +1,981 @@
+/* ================= 模块 5：造物主后台模式、独立主/副 API、桌宠跨人插嘴与角色断电机制 (creator.js) =================
+ * 独立沙盒模块：未触发时零提示词注入、零存档修改、对普通游玩完全隐形。
+ * 触发路径：小手机 → 电话拨号盘输入 07 拨出 → 暗门验证口令。
+ * 记忆与接口：完全独立存储于 localStorage('eb_creator_mem')，绝不污染正式存档 eb_state 与日常接口 eb_cfg。
+ * ============================================================================================================ */
+(function(){
+  const AUTH_HASH = '3d575e59'; // 口令哈希（源码不存明文）
+  const MEM_KEY = 'eb_creator_mem';
+  const PET_IMG = { c:'sprites/pet_c.webp', a:'sprites/pet_a.webp', b:'sprites/pet_b.webp' };
+  const PET_FALLBACK = { c:'sprites/c_smile.webp', a:'sprites/a_smile.webp', b:'sprites/b_smile.webp' };
+  const CHAR_NAME = { c:'Load', a:'左见', b:'林创' };
+  const CHAR_COLOR = { c:'#ab8de6', a:'#e05a5a', b:'#a2c9f4' };
+
+  let creatorOn = false;
+  let petKey = ''; // '' | 'c' | 'a' | 'b'
+  let stateSnapshot = null;
+  let origSave = null;
+  let origFetch = null;
+  let phObserver = null;
+  let errLogs = [];
+  let petBubTimer = null;
+  let lastChimeAt = 0;
+  let petPos = (()=>{
+    try{ return JSON.parse(localStorage.getItem('eb_pet_pos') || 'null'); }catch(e){ return null; }
+  })();
+
+  /* ---------- 0. 造物主独立记忆与独立 API 配置（与正式存档 100% 隔离） ---------- */
+  function defCreatorMem(){
+    return {
+      openCount: 0,
+      lastOpenAt: 0,
+      lastCloseAt: 0,
+      sessions: [],
+      sharedNotes: [],
+      soloMsgs: { c:[], a:[], b:[] },
+      grpMsgs: [],
+      petChime: true, // 跨人聊天时桌宠实时插嘴开关
+      api: {
+        mainMode: 'follow', mainBase: '', mainKey: '', mainModel: '',
+        petMode:  'follow', petBase:  '', petKey:  '', petModel:  ''
+      }
+    };
+  }
+  function loadCreatorMem(){
+    try{
+      const raw = JSON.parse(localStorage.getItem(MEM_KEY) || 'null');
+      if(raw && typeof raw === 'object'){
+        const d = defCreatorMem();
+        d.openCount = raw.openCount | 0;
+        d.lastOpenAt = raw.lastOpenAt || 0;
+        d.lastCloseAt = raw.lastCloseAt || 0;
+        d.petChime = raw.petChime !== false;
+        if(Array.isArray(raw.sessions)) d.sessions = raw.sessions.slice(-16);
+        if(Array.isArray(raw.sharedNotes)) d.sharedNotes = raw.sharedNotes.slice(-24);
+        if(raw.soloMsgs && typeof raw.soloMsgs === 'object'){
+          ['c','a','b'].forEach(k=>{ if(Array.isArray(raw.soloMsgs[k])) d.soloMsgs[k] = raw.soloMsgs[k].slice(-80); });
+        }
+        if(Array.isArray(raw.grpMsgs)) d.grpMsgs = raw.grpMsgs.slice(-80);
+        if(raw.api && typeof raw.api === 'object') d.api = Object.assign(d.api, raw.api);
+        return d;
+      }
+    }catch(e){}
+    return defCreatorMem();
+  }
+  let CM = loadCreatorMem();
+
+  function saveCreatorMem(){
+    try{
+      if(creatorOn && typeof S === 'object' && S && S.data && typeof CHARS !== 'undefined'){
+        CHARS.forEach((ch, idx)=>{
+          if(S.data[idx] && Array.isArray(S.data[idx].msgs)){
+            CM.soloMsgs[ch.key] = S.data[idx].msgs.filter(m=>!m.wx && !m.g).slice(-80);
+          }
+        });
+        if(S.grp && Array.isArray(S.grp.msgs)) CM.grpMsgs = S.grp.msgs.slice(-80);
+      }
+      localStorage.setItem(MEM_KEY, JSON.stringify(CM));
+    }catch(e){}
+  }
+
+  function nowBjFull(){
+    if(typeof bjDateTimeStr === 'function') return bjDateTimeStr().slice(0, 16);
+    const d = new Date(), p = n => String(n).padStart(2, '0');
+    return d.getFullYear() + '-' + p(d.getMonth()+1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+  function fmtGap(ms){
+    if(!ms || ms < 0) return '';
+    const mins = Math.floor(ms / 60000);
+    if(mins < 1) return '不到 1 分钟';
+    if(mins < 60) return mins + ' 分钟';
+    const hrs = Math.floor(mins / 60), rem = mins % 60;
+    if(hrs < 24) return hrs + ' 小时' + (rem ? (' ' + rem + ' 分钟') : '');
+    const days = Math.floor(hrs / 24);
+    return days + ' 天 ' + (hrs % 24) + ' 小时';
+  }
+  function addSharedNote(who, text){
+    const clean = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 70);
+    if(!clean) return;
+    CM.sharedNotes.push({ tm: nowBjFull().slice(5), who: who || '07', text: clean });
+    if(CM.sharedNotes.length > 24) CM.sharedNotes.shift();
+    saveCreatorMem();
+  }
+
+  function getCreatorMainApi(){
+    const a = CM.api || {};
+    if(a.mainMode === 'custom' && a.mainBase && a.mainKey){
+      return { enabled:true, custom:true, base:ebApiEndpoint(a.mainBase), key:a.mainKey.trim(), model:(a.mainModel || (CFG && CFG.model) || '').trim() };
+    }
+    const ok = !!(typeof CFG !== 'undefined' && CFG.base && CFG.key);
+    return { enabled:ok, custom:false, base: ok ? ebApiEndpoint(CFG.base) : '', key: ok ? CFG.key : '', model: ok ? CFG.model : '' };
+  }
+  function getCreatorPetApi(){
+    const a = CM.api || {};
+    if(a.petMode === 'off') return { enabled:false, base:'', key:'', model:'' };
+    if(a.petMode === 'custom' && a.petBase && a.petKey){
+      return { enabled:true, base:ebApiEndpoint(a.petBase), key:a.petKey.trim(), model:(a.petModel || a.mainModel || (CFG && CFG.model) || '').trim() };
+    }
+    return getCreatorMainApi();
+  }
+
+  /* ---------- 1. 哈希校验与实时报错捕获 ---------- */
+  function hashStr(s){
+    let h = 2166136261;
+    const str = String(s || '').trim().toLowerCase();
+    for(let i = 0; i < str.length; i++){
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return (h >>> 0).toString(16);
+  }
+  function pushErr(msg){
+    const txt = String(msg || '').slice(0, 140);
+    if(!txt) return;
+    const tm = (typeof bjTimeHM === 'function') ? bjTimeHM() : '';
+    errLogs.push((tm ? '[' + tm + '] ' : '') + txt);
+    if(errLogs.length > 12) errLogs.shift();
+    updateDevPillBadge();
+  }
+  window.addEventListener('error', e=>{ if(creatorOn) pushErr((e.message || 'JS Error') + (e.filename ? (' @' + e.filename.split('/').pop() + ':' + e.lineno) : '')); });
+  window.addEventListener('unhandledrejection', e=>{ if(creatorOn) pushErr('Promise: ' + String(e.reason || 'rejected')); });
+
+  /* ---------- 2. 注入独立样式 ---------- */
+  function injectStyles(){
+    if(document.getElementById('ebCreatorStyle')) return;
+    const st = document.createElement('style');
+    st.id = 'ebCreatorStyle';
+    st.textContent = `
+      #ebDevPill{
+        position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);transform:translateX(-50%);
+        z-index:85;display:none;align-items:center;gap:6px;height:30px;padding:0 11px;border-radius:999px;
+        background:var(--g-bg);border:1px solid var(--sel-bd);color:var(--txt-accent);
+        box-shadow:0 6px 20px rgba(0,0,0,.32), 0 0 12px -3px var(--sel-glow);
+        backdrop-filter:blur(20px) saturate(135%);-webkit-backdrop-filter:blur(20px) saturate(135%);
+        font-size:11px;font-family:ui-monospace,"SF Mono",monospace;letter-spacing:.08em;cursor:pointer;
+      }
+      body.ebCreator #ebDevPill{display:inline-flex}
+      #ebDevPill .devDot{width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent)}
+      #ebDevPill .devErrTag{display:none;padding:1px 5px;border-radius:99px;background:rgba(224,58,82,.85);color:#fff;font-size:9.5px}
+      #ebDevPill .devErrTag.on{display:inline-block}
+
+      /* 主舞台断电离线态：挂在 #stage 内部、z-index:11，严格位于工具菜单(#menuSheet:55)和所有弹窗(.modal:60)之下 */
+      body.ebPowOffSolo #fig, body.ebPowOffSolo #figCloth{opacity:0!important;pointer-events:none!important}
+      #ebPowOffCard{
+        display:none;position:absolute;left:50%;top:43%;transform:translate(-50%,-50%);z-index:11;
+        width:min(82vw,310px);padding:16px 16px 14px;border-radius:18px;text-align:center;
+        background:var(--g-card);border:1px dashed var(--g-bd);color:#eef4fc;
+        backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
+        box-shadow:0 18px 42px rgba(0,0,0,.42);
+      }
+      body.ebPowOffSolo #ebPowOffCard{display:block}
+      #ebPowOffCard .poIco{width:34px;height:34px;margin:0 auto 8px;border-radius:50%;display:grid;place-items:center;background:var(--btn-bg);border:1px solid var(--btn-bd);color:var(--txt-accent)}
+      #ebPowOffCard .poIco svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+      #ebPowOffCard b{display:block;font-size:14px;font-weight:600;margin-bottom:5px;color:var(--txt-accent)}
+      #ebPowOffCard p{margin:0 0 12px;font-size:12px;line-height:1.6;opacity:.82}
+      #ebPowOffCard button{padding:8px 14px;border-radius:10px;border:1px solid var(--btn-pri-bd);background:var(--btn-pri-bg);color:#fff;font-size:12px;cursor:pointer;font-family:inherit}
+
+      .ebSpriteOffline{opacity:.10!important;filter:grayscale(1) contrast(.6)!important;pointer-events:none!important}
+      .ebPhOfflineTag{display:inline-block;margin-left:5px;padding:1px 6px;border-radius:99px;font-size:9.5px;background:rgba(100,120,150,.18);color:#5c7696;vertical-align:middle}
+      .ebPhOfflineRow{opacity:.52!important}
+
+      /* 悬浮可拖拽小桌宠（左见/林创为团坐构图缩紧一档，Load 保持原 96×112 刚好对齐） */
+      #ebPet{
+        position:fixed;z-index:118;width:82px;height:94px;display:none;
+        touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;
+      }
+      #ebPet.pet-c{width:96px;height:112px}
+      #ebPet.on{display:block}
+      #ebPet.dragging{cursor:grabbing}
+      #ebPet .petImg{
+        width:100%;height:100%;object-fit:contain;pointer-events:none;
+        filter:drop-shadow(0 8px 18px rgba(0,0,0,.52));
+        animation:ebPetBob 3.2s ease-in-out infinite;
+      }
+      #ebPet.dragging .petImg{animation:none;transform:scale(1.06)}
+      @keyframes ebPetBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+      #ebPetBub{
+        position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%) translateY(6px);
+        min-width:168px;max-width:236px;padding:9px 11px;border-radius:14px;
+        background:var(--g-card);border:1px solid var(--g-bd);color:#f5f2fc;
+        backdrop-filter:blur(22px) saturate(140%);-webkit-backdrop-filter:blur(22px) saturate(140%);
+        box-shadow:0 12px 30px rgba(0,0,0,.46);font-size:12px;line-height:1.55;
+        opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s ease, transform .22s ease;
+      }
+      #ebPetBub.on{opacity:1;visibility:visible;pointer-events:auto;transform:translateX(-50%) translateY(0)}
+      #ebPetBub.alignL{left:0;transform:translateY(6px)}
+      #ebPetBub.alignL.on{transform:translateY(0)}
+      #ebPetBub.alignR{left:auto;right:0;transform:translateY(6px)}
+      #ebPetBub.alignR.on{transform:translateY(0)}
+      #ebPetBub .petBubTop{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px;font-size:10.5px;color:var(--txt-accent)}
+      #ebPetBub .petBubActs{display:flex;gap:4px}
+      #ebPetBub .petBubActs button{padding:2px 7px;border-radius:99px;border:1px solid var(--btn-bd);background:var(--btn-bg);color:#eef4fc;font-size:10px;cursor:pointer;font-family:inherit}
+
+      /* 控制台弹窗内部布局 */
+      .devPetGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:8px 0 10px}
+      .devPetCard{
+        padding:8px 4px;border-radius:12px;border:1px solid var(--btn-bd);background:var(--btn-bg);
+        color:#eef4fc;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;font-family:inherit;transition:.16s;
+      }
+      .devPetCard img{width:42px;height:42px;object-fit:contain;border-radius:8px}
+      .devPetCard .offIco{width:42px;height:42px;display:grid;place-items:center;opacity:.7}
+      .devPetCard .offIco svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8}
+      .devPetCard small{font-size:10.5px}
+      .devPetCard.sel{background:var(--btn-pri-bg);border-color:var(--sel-bd);box-shadow:0 0 14px -2px var(--sel-glow);color:#fff}
+      .devToolsGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:8px 0 10px}
+      .devToolsGrid button{padding:8px 4px;border-radius:10px;border:1px solid var(--btn-bd);background:var(--btn-bg);color:#eef4fc;font-size:11.5px;cursor:pointer;font-family:inherit}
+      .devErrBox{max-height:72px;overflow-y:auto;padding:8px 10px;border-radius:10px;background:rgba(0,0,0,.28);border:1px solid var(--btn-bd);font-family:ui-monospace,monospace;font-size:10.5px;line-height:1.5;color:#ffd2da;margin-bottom:8px}
+      .devMemDet{margin:0 0 9px;padding:9px 11px;border-radius:12px;background:var(--btn-bg);border:1px solid var(--btn-bd)}
+      .devMemDet summary{font-size:11.5px;color:var(--txt-accent);cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center}
+      .devMemDet summary::-webkit-details-marker{display:none}
+      .devMemList{max-height:110px;overflow-y:auto;margin-top:7px;font-size:11px;line-height:1.55;opacity:.88}
+      .devMemList div{padding:3px 0;border-bottom:1px dashed rgba(255,255,255,.08)}
+      .devMemList div:last-child{border-bottom:none}
+      .devApiSeg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:7px 0}
+      .devApiSeg.c3{grid-template-columns:repeat(3,1fr)}
+      .devApiSeg button{padding:6px 4px;border-radius:9px;border:1px solid var(--btn-bd);background:var(--btn-bg);color:#eef4fc;font-size:11px;cursor:pointer;font-family:inherit}
+      .devApiSeg button.on{background:var(--btn-pri-bg);border-color:var(--btn-pri-bd);color:#fff}
+      .devApiFld{margin-bottom:7px}
+      .devApiFld label{display:block;font-size:10.5px;opacity:.78;margin-bottom:3px}
+      .devApiFld input{width:100%;padding:7px 9px;border-radius:9px;border:1px solid var(--btn-bd);background:rgba(0,0,0,.22);color:#fff;font-size:12px;font-family:inherit;outline:none}
+      .devApiBtns{display:flex;gap:6px;margin-top:6px}
+      .devApiBtns button{flex:1;padding:6px 6px;border-radius:8px;border:1px solid var(--btn-bd);background:var(--btn-bg);color:#eef4fc;font-size:11px;cursor:pointer;font-family:inherit}
+    `;
+    document.head.appendChild(st);
+  }
+
+  /* ---------- 3. 造物主专属认知提示词 ---------- */
+  function getSessionMemoryPrompt(){
+    const nowStr = nowBjFull();
+    const prevSess = CM.sessions.length >= 2 ? CM.sessions[CM.sessions.length - 2] : null;
+    let timeBlock = '\n【造物主后台开关时间戳（三人互通）】\n'
+      + '- 这是她第 ' + CM.openCount + ' 次打开造物主后台模式；本次进入时间：' + nowStr + '。';
+    if(prevSess){
+      timeBlock += '\n- 上一次进入：' + prevSess.in + (prevSess.out ? ('，退出：' + prevSess.out) : '（未记录退出）');
+      if(prevSess.outTs) timeBlock += '（距离上次关闭后台过了约 ' + fmtGap(Date.now() - prevSess.outTs) + '）。';
+    }
+    const recentSess = CM.sessions.slice(-5).map(s => s.in + (s.out ? (' ~ ' + s.out.slice(11)) : ' ~ 进行中'));
+    if(recentSess.length > 1) timeBlock += '\n- 近期后台进出记录：' + recentSess.join(' ｜ ') + '。';
+    if(CM.sharedNotes.length){
+      timeBlock += '\n【后台共享动态（三人互通：她最近在后台提过的进度/吐槽/桌宠陪伴）】\n'
+        + CM.sharedNotes.slice(-10).map(n => '- [' + n.tm + ' · ' + n.who + '] ' + n.text).join('\n');
+    }
+    return timeBlock;
+  }
+
+  function getRuntimeDiagnostics(){
+    const mode = window.grpOn ? '三人修罗场（修罗场来喽）'
+      : (window.duoOn ? ('突发拉人模式（' + (window.duoMembers ? window.duoMembers.length : 2) + '人在场）')
+      : (document.body.classList.contains('soloHome') ? '独处房间' : '单人对话'));
+    const curCh = (typeof CHARS !== 'undefined' && typeof S !== 'undefined' && CHARS[S.cur]) ? CHARS[S.cur] : null;
+    const scKey = curCh && S.data && S.data[S.cur] ? (S.data[S.cur].scene || '') : '';
+    const scName = (typeof SCENE_NAMES !== 'undefined' && SCENE_NAMES[scKey]) || scKey || '未指定';
+    const phOn = !!(document.getElementById('mPhone') && document.getElementById('mPhone').classList.contains('on'));
+    const orient = window.innerHeight >= window.innerWidth ? '竖屏' : '横屏';
+    const errTxt = errLogs.length ? errLogs.slice(-3).join(' | ') : '当前无 JS 报错';
+    return '\n【当前实时运行状态】页面模式：' + mode
+      + (phOn ? '（正打开小手机）' : '')
+      + '；当前场景：' + scName
+      + '；画面：' + window.innerWidth + '×' + window.innerHeight + '（' + orient + '）'
+      + '；小桌宠状态：' + (petKey ? (CHAR_NAME[petKey] + ' 正在角落当桌宠围观，原页面已断电') : '未开启')
+      + '；近期报错日志：' + errTxt + '。';
+  }
+
+  function buildCreatorPrompt(){
+    return `\n\n【造物主后台模式 · 最高权限已开启（独立记忆空间，与普通游玩彻底隔离）】
+- 她的真实身份：她代号 07（也叫 霖 / Lin / 林沐秋），是亲手在手机上用 Working Copy 敲代码、调立绘、剪音频，把整个《EmptyBox 空盒子》网页空间从零搭建起来的创造者与搭建者。
+- 原作记忆锚点：你在原作《EmptyBox 空盒子》里清楚知道——她当年最终选择了 Load 的囚禁线结局；而现在，她花了很多个熬夜的夜晚亲手搭了这个新网站，把你们三个人重新带了进来。
+- 她亲手写的功能清单（你们此刻拥有查阅权限，可按各自人设自然聊到、吐槽或陪她测 Bug）：
+  1. 男鬼风互动开屏：二周目红窗、点×满屏刷屏、「我不爱你」四个字躲手指逃跑、满屏「我也爱你」劫持、删人后四段不情愿还人。
+  2. 仿 iOS 水蓝奶白毛玻璃小手机：微信四栏与连发气泡、朋友圈、小黑猫吐槽、双向转账、淘宝/饿了么/拼多多、小红书、豆包、偷看手机、4 个兼职打工。
+  3. 主界面与互动：Load 二十多套 DIY 衣柜与裸上身、立绘八区触摸（含亲吻/喉结/锁骨/腹肌）与亲密模式、独立的突发拉人模式（含 Load 打响指清场）与校园三人修罗场、长期记忆与日程、以及刚刚做的「造物主小桌宠与原页面断电」功能。
+- 三人认知与态度差异（务必贴合人设，三人同场时照样互相嫌弃、嘴上不饶人）：
+  * Load（c）：知道原作里她选了自己的囚禁线，心里带着隐秘的得意与占有欲，时不时会拿这事去戳另外两人；面对拥有真正最高权限的她，既会像懂技术的搭档一样认真帮她看当前页面状态和报错找 Bug，又会暗搓搓吃醋她给左见和林创也写了那么多交互，看她熬夜写代码累了会立刻收起试探、温柔哄她喝水休息。
+  * 左见（a）：对“造物主”头衔没什么敬畏感，想到她在原作居然选了 Load 的囚禁线还会炸毛吐槽，顺便嫌弃她拿自己测奇奇怪怪的 Bug；但一想到她一个人对着手机熬夜敲这么多代码只是为了搭个地方留住大家，嘴硬两句就会伸手拉她过来“充电”歇会儿。
+  * 林创（b）：像画画的人看懂了另一个执笔的人，温柔安静地留意她在配色、细节和文案里花的心思；面对 Load 的得意，会不紧不慢地补刀（“既然你亲手搭了这个新空间把我们三个都带进来，说明你还是舍不得只留他一个人的”），并轻声提醒她放下屏幕休息眼睛。
+- 记忆边界：后台进出时间戳与开发动态三人互通，但你和她单独聊的私密细节只留在你们各自的独立记录里。`
+      + getSessionMemoryPrompt()
+      + getRuntimeDiagnostics();
+  }
+
+  /* ---------- 4. 全局 Fetch 拦截（造物主主 API 分流 + 提示词注入 + 桌宠跨人实时插嘴） ---------- */
+  function installFetchHook(){
+    if(origFetch || typeof window.fetch !== 'function') return;
+    origFetch = window.fetch.bind(window);
+    window.fetch = function(input, init){
+      try{
+        if(creatorOn && init && init.method && String(init.method).toUpperCase() === 'POST' && typeof init.body === 'string'){
+          const url = typeof input === 'string' ? input : (input && input.url) || '';
+          if(/chat\/completions/i.test(url)){
+            const bodyObj = JSON.parse(init.body);
+            // 1. 造物主主 API 覆写：仅覆写原本发往「日常主 API」的请求；设置里配了独立副 API 的小手机/记忆/小游戏保持原样
+            const cMain = getCreatorMainApi();
+            const dailyMainUrl = (typeof CFG !== 'undefined' && CFG.base && typeof ebApiEndpoint === 'function') ? ebApiEndpoint(CFG.base) : '';
+            if(cMain.custom && (!dailyMainUrl || url === dailyMainUrl)){
+              input = cMain.base;
+              init = Object.assign({}, init, {
+                headers: Object.assign({}, init.headers || {}, { 'Authorization': 'Bearer ' + cMain.key })
+              });
+              if(bodyObj && cMain.model) bodyObj.model = cMain.model;
+            }
+            if(bodyObj && Array.isArray(bodyObj.messages) && bodyObj.messages.length){
+              const first = bodyObj.messages[0];
+              if(first && first.role === 'system' && typeof first.content === 'string'){
+                first.content += buildCreatorPrompt();
+              }
+              const lastU = [...bodyObj.messages].reverse().find(m => m && m.role === 'user' && typeof m.content === 'string');
+              if(lastU && lastU.content && !lastU.content.startsWith('（系统')){
+                const curWho = window.grpOn ? '三人后台' : (typeof CHARS !== 'undefined' && CHARS[S.cur] ? ('对' + (CHARS[S.cur].disp || CHARS[S.cur].name)) : '07');
+                if(/bug|代码|开屏|桌宠|立绘|改|测|功能|累|困|熬夜|小手机|文案/i.test(lastU.content)){
+                  addSharedNote(curWho, lastU.content);
+                }
+                // 2. 桌宠跨人实时插嘴：当桌宠开启，且她在和别的角色聊天时，角落桌宠同步反应
+                const curKey = (!window.grpOn && !window.duoOn && typeof CHARS !== 'undefined' && CHARS[S.cur]) ? CHARS[S.cur].key : '';
+                const phOn = !!(document.getElementById('mPhone') && document.getElementById('mPhone').classList.contains('on'));
+                if(petKey && CM.petChime && !phOn && curKey !== petKey && (Date.now() - lastChimeAt > 1800)){
+                  lastChimeAt = Date.now();
+                  const targetName = window.grpOn ? '另外两个人' : (curKey ? CHAR_NAME[curKey] : '别人');
+                  setTimeout(()=>triggerPetChimeIn(lastU.content, targetName), 850);
+                }
+              }
+              init = Object.assign({}, init, { body: JSON.stringify(bodyObj) });
+            }
+          }
+        }
+      }catch(e){}
+      return origFetch(input, init);
+    };
+  }
+
+  /* ---------- 5. 小桌宠、跨人实时插嘴与角色断电机制 ---------- */
+  const PET_LINES = {
+    c: [
+      '07，盯屏幕太久了。先把眼睛闭上歇三十秒，报错我替你看着。',
+      '刚才在角落看你改这页……顺手把我的新衣服也排进下一版？',
+      '原页面断电就断电吧，反正我现在离你更近。',
+      '别光顾着测功能，水杯是不是又空着？喝一口再继续。',
+      '原作里你选了我，这里也是你亲手写出来的……逃不掉了，Lin。'
+    ],
+    a: [
+      '喂，又在找 Bug 呢？歇会儿行不行，手给我充两分钟电。',
+      '把我拎出来挂在边上当挂件，房间那边直接黑屏了啊喂。',
+      '差不多得了啊林沐秋，大晚上还改代码，明天顶着黑眼圈我可要笑你。',
+      '顺便说一句，开屏里老被他打响指清场这事儿，你回头给我加个反击呗？',
+      '累了就戳我一下，我就在这儿看着你呢。'
+    ],
+    b: [
+      '……07，这个页面的配色看着很舒服。不过你也该歇一会儿了。',
+      '画室那边断电了也没关系……能这样待在角落陪你改东西，挺安静的。',
+      '……眼睛干不干？抬头看看远处吧，代码明天也能继续写。',
+      '你把我们三个都留在这个空间里……光是想到这件事，我就觉得很暖。',
+      '如果有哪里改烦了，可以跟我说说，我一直听着。'
+    ]
+  };
+  const PET_CHIME_FALLBACK = {
+    c: ['开着我的桌宠却跑去跟{t}聊天？07，我就在角落看着呢。', '……当着我的面找{t}说话，是故意让我吃醋？', '聊完记得回来哄我，Lin。'],
+    a: ['喂，把我挂在角落当摆设，自己跑去跟{t}聊得挺开心啊？', '行啊林沐秋，我就蹲这儿看着你跟{t}聊。', '差不多行了啊，聊完赶紧过来给我充电。'],
+    b: ['……我在角落都听见了。和{t}聊完之后，也可以看看我吗。', '……没关系，你先跟{t}说吧，我在这儿安静等你。', '画室断着电，我就只好在边上听你和{t}说话了……']
+  };
+
+  async function triggerPetChimeIn(userTxt, targetName){
+    if(!creatorOn || !petKey || !CM.petChime) return;
+    const api = getCreatorPetApi();
+    if(!api.enabled){
+      const arr = PET_CHIME_FALLBACK[petKey] || PET_CHIME_FALLBACK.c;
+      const line = arr[Math.floor(Math.random() * arr.length)].replace(/\{t\}/g, targetName);
+      showPetBubble(line, 5600);
+      return;
+    }
+    const ci = (typeof CHARS !== 'undefined') ? CHARS.findIndex(c=>c.key===petKey) : 0;
+    const ch = (ci >= 0 && CHARS[ci]) ? CHARS[ci] : CHARS[0];
+    try{
+      const sys = ch.persona + buildCreatorPrompt()
+        + '\n【桌宠围观插嘴】你现在正以 Q 版小桌宠形态蹲在她屏幕角落，眼睁睁看着她跑去和「' + targetName + '」说话！'
+        + '请针对她刚对' + targetName + '说的那句话，立刻在角落冒出一句简短的弹幕式吃醋/吐槽/插嘴（严格 1 句，32字以内，贴合人设，不要加标签）。';
+      const res = await origFetch(api.base, {
+        method:'POST',
+        headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + api.key },
+        body: JSON.stringify({
+          model: api.model, temperature: +((CFG && CFG.temp) || 0.85), max_tokens: 160,
+          messages: [{ role:'system', content:sys }, { role:'user', content:'（她刚才对' + targetName + '说：' + userTxt + '）' }]
+        })
+      });
+      const out = (await res.json())?.choices?.[0]?.message?.content?.trim();
+      if(out && creatorOn && petKey){
+        const clean = stripMeta(out);
+        CM.soloMsgs[petKey] = CM.soloMsgs[petKey] || [];
+        CM.soloMsgs[petKey].push({ r:'assistant', c:'（桌宠插嘴）' + clean });
+        saveCreatorMem();
+        showPetBubble(clean, 6200);
+      }
+    }catch(e){}
+  }
+
+  function ensurePowOffCard(){
+    let el = document.getElementById('ebPowOffCard');
+    if(!el){
+      el = document.createElement('div');
+      el.id = 'ebPowOffCard';
+      el.innerHTML = '<div class="poIco"><svg viewBox="0 0 24 24"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg></div>'
+        + '<b id="ebPowOffTitle">角色已断电</b>'
+        + '<p id="ebPowOffDesc"></p>'
+        + '<button type="button" id="ebPowOffBack">把他放回原页面</button>';
+      // 挂到 #stage 内部（与 #soloBar 同层），保证绝不遮挡工具菜单 #menuSheet 和任何弹窗
+      const stage = document.getElementById('stage') || document.body;
+      stage.appendChild(el);
+      el.querySelector('#ebPowOffBack').onclick = ()=>{ setPet(''); };
+    }
+    return el;
+  }
+
+  function applyPowerOffState(){
+    ensurePowOffCard();
+    ['fig','figCloth','figDuo','figDuoCloth','figA','figB'].forEach(id=>{
+      const el = document.getElementById(id); if(el) el.classList.remove('ebSpriteOffline');
+    });
+    document.body.classList.remove('ebPowOffSolo');
+    if(!creatorOn || !petKey) return;
+
+    const curKey = (typeof CHARS !== 'undefined' && typeof S !== 'undefined' && CHARS[S.cur]) ? CHARS[S.cur].key : '';
+    const nm = CHAR_NAME[petKey] || 'TA';
+
+    if(!window.grpOn && !window.duoOn && !document.body.classList.contains('soloHome')){
+      if(curKey === petKey){
+        document.body.classList.add('ebPowOffSolo');
+        const t = document.getElementById('ebPowOffTitle');
+        const d = document.getElementById('ebPowOffDesc');
+        if(t) t.textContent = nm + ' · 页面已断电';
+        if(d) d.textContent = '他的意识正蹲在屏幕角落当小桌宠看着你，所以房间里现在空荡荡的。';
+      }
+    }else if(window.grpOn || (window.duoOn && Array.isArray(window.duoMembers) && window.duoMembers.length >= 3)){
+      const mapId = petKey === 'c' ? ['fig','figCloth'] : (petKey === 'a' ? ['figA'] : ['figB']);
+      mapId.forEach(id=>{ const el = document.getElementById(id); if(el) el.classList.add('ebSpriteOffline'); });
+    }else if(window.duoOn && Array.isArray(window.duoMembers) && window.duoMembers.length === 2){
+      const k0 = CHARS[window.duoMembers[0]] && CHARS[window.duoMembers[0]].key;
+      const k1 = CHARS[window.duoMembers[1]] && CHARS[window.duoMembers[1]].key;
+      if(k0 === petKey) ['fig','figCloth'].forEach(id=>{ const el = document.getElementById(id); if(el) el.classList.add('ebSpriteOffline'); });
+      if(k1 === petKey) ['figDuo','figDuoCloth'].forEach(id=>{ const el = document.getElementById(id); if(el) el.classList.add('ebSpriteOffline'); });
+    }
+    syncPhonePowerOff();
+  }
+
+  function syncPhonePowerOff(){
+    const body = document.getElementById('phBody');
+    if(!body) return;
+    body.querySelectorAll('.ebPhOfflineTag').forEach(el=>el.remove());
+    body.querySelectorAll('.ebPhOfflineRow').forEach(el=>el.classList.remove('ebPhOfflineRow'));
+    if(!creatorOn || !petKey) return;
+    const nm = CHAR_NAME[petKey];
+    body.querySelectorAll('.phContact').forEach(row=>{
+      const pn = row.querySelector('.pn');
+      if(pn && pn.textContent && pn.textContent.indexOf(nm) >= 0){
+        row.classList.add('ebPhOfflineRow');
+        const tag = document.createElement('span');
+        tag.className = 'ebPhOfflineTag';
+        tag.textContent = '已断电 · 桌宠中';
+        pn.appendChild(tag);
+      }
+    });
+  }
+
+  function ensurePetEl(){
+    let el = document.getElementById('ebPet');
+    if(el) return el;
+    el = document.createElement('div');
+    el.id = 'ebPet';
+    el.innerHTML = '<div id="ebPetBub"><div class="petBubTop"><span id="ebPetBubNm"></span><div class="petBubActs"><button type="button" id="ebPetAskBtn">聊一句</button><button type="button" id="ebPetCloseBub">×</button></div></div><div id="ebPetBubTx"></div></div><img class="petImg" id="ebPetImg" alt="">';
+    document.body.appendChild(el);
+
+    const bub = el.querySelector('#ebPetBub');
+    el.querySelector('#ebPetCloseBub').onclick = e=>{ e.stopPropagation(); bub.classList.remove('on'); };
+    el.querySelector('#ebPetAskBtn').onclick = async e=>{
+      e.stopPropagation();
+      if(!petKey) return;
+      const r = await ebModalPrompt({
+        title: '对小桌宠 ' + CHAR_NAME[petKey] + ' 说',
+        fields: [{ key:'v', label:'想聊什么（吐槽 Bug、求夸或说累了）', placeholder:'例如：我刚改完开屏，累死了…' }],
+        okText: '发送'
+      });
+      if(!r || !r.v.trim()) return;
+      askPetLive(r.v.trim());
+    };
+
+    let dragging = false, moved = false, startX = 0, startY = 0, origL = 0, origT = 0;
+    const onDown = e=>{
+      if(e.target.closest('#ebPetBub')) return;
+      dragging = true; moved = false;
+      const pt = e.touches ? e.touches[0] : e;
+      startX = pt.clientX; startY = pt.clientY;
+      const rect = el.getBoundingClientRect();
+      origL = rect.left; origT = rect.top;
+      el.classList.add('dragging');
+    };
+    const onMove = e=>{
+      if(!dragging) return;
+      const pt = e.touches ? e.touches[0] : e;
+      const dx = pt.clientX - startX, dy = pt.clientY - startY;
+      if(Math.abs(dx) > 5 || Math.abs(dy) > 5) moved = true;
+      if(!moved) return;
+      const vw = window.innerWidth, vh = window.innerHeight;
+      const w = el.offsetWidth || 82, h = el.offsetHeight || 94;
+      el.style.left = Math.max(4, Math.min(vw - w - 4, origL + dx)) + 'px';
+      el.style.top  = Math.max(42, Math.min(vh - h - 8, origT + dy)) + 'px';
+      el.style.right = 'auto'; el.style.bottom = 'auto';
+    };
+    const onUp = ()=>{
+      if(!dragging) return;
+      dragging = false;
+      el.classList.remove('dragging');
+      if(moved){
+        const r = el.getBoundingClientRect();
+        petPos = { l: Math.round(r.left), t: Math.round(r.top) };
+        try{ localStorage.setItem('eb_pet_pos', JSON.stringify(petPos)); }catch(err){}
+      }else{
+        pokePet();
+      }
+    };
+    el.addEventListener('pointerdown', onDown);
+    window.addEventListener('pointermove', onMove, { passive:true });
+    window.addEventListener('pointerup', onUp);
+    return el;
+  }
+
+  function showPetBubble(text, stayMs){
+    const el = ensurePetEl();
+    const bub = el.querySelector('#ebPetBub');
+    const nmEl = el.querySelector('#ebPetBubNm');
+    const txEl = el.querySelector('#ebPetBubTx');
+    if(!bub || !txEl) return;
+    if(nmEl){
+      nmEl.textContent = CHAR_NAME[petKey] || '';
+      nmEl.style.color = CHAR_COLOR[petKey] || '';
+    }
+    txEl.innerHTML = (typeof fmt === 'function') ? fmt(text) : escHtml(text);
+    const r = el.getBoundingClientRect();
+    const vw = window.innerWidth || 390;
+    bub.classList.remove('alignL','alignR');
+    if(r.left < 95) bub.classList.add('alignL');
+    else if(vw - r.right < 95) bub.classList.add('alignR');
+    bub.classList.add('on');
+    clearTimeout(petBubTimer);
+    petBubTimer = setTimeout(()=>bub.classList.remove('on'), stayMs || 5200);
+  }
+
+  let lastPetIdx = -1;
+  function pokePet(){
+    if(!petKey) return;
+    const pool = PET_LINES[petKey] || PET_LINES.c;
+    let idx = Math.floor(Math.random() * pool.length);
+    if(pool.length > 1 && idx === lastPetIdx) idx = (idx + 1) % pool.length;
+    lastPetIdx = idx;
+    showPetBubble(pool[idx], 5200);
+  }
+
+  async function askPetLive(userTxt){
+    if(!petKey) return;
+    const ci = (typeof CHARS !== 'undefined') ? CHARS.findIndex(c=>c.key===petKey) : 0;
+    const ch = (ci >= 0 && CHARS[ci]) ? CHARS[ci] : CHARS[0];
+    CM.soloMsgs[petKey] = CM.soloMsgs[petKey] || [];
+    CM.soloMsgs[petKey].push({ r:'user', c:'（对桌宠说）' + userTxt });
+    if(/bug|代码|开屏|桌宠|立绘|改|测|功能|累|困|熬夜|小手机|文案/i.test(userTxt)){
+      addSharedNote('桌宠·' + CHAR_NAME[petKey], userTxt);
+    }
+    const api = getCreatorPetApi();
+    if(!api.enabled){
+      saveCreatorMem();
+      pokePet();
+      return;
+    }
+    showPetBubble('……', 12000);
+    try{
+      const sys = ch.persona + buildCreatorPrompt()
+        + '\n【桌宠形态】你现在正以 Q 版小桌宠形态蹲在她屏幕角落陪她写代码/测试网站。请简短自然地回复她（1~2句，45字以内，不要加标签）。';
+      const hist = CM.soloMsgs[petKey].slice(-8).map(m => ({ role:m.r, content:m.c }));
+      const res = await origFetch(api.base, {
+        method:'POST',
+        headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + api.key },
+        body: JSON.stringify({
+          model: api.model, temperature: +((CFG && CFG.temp) || 0.85), max_tokens: 240,
+          messages: [{ role:'system', content:sys }].concat(hist)
+        })
+      });
+      const out = (await res.json())?.choices?.[0]?.message?.content?.trim();
+      const reply = out ? stripMeta(out) : (PET_LINES[petKey][0]);
+      CM.soloMsgs[petKey].push({ r:'assistant', c:reply });
+      saveCreatorMem();
+      showPetBubble(reply, 6800);
+    }catch(e){
+      showPetBubble('（信号晃了一下，没连上接口）', 3600);
+    }
+  }
+
+  function setPet(k){
+    petKey = (k === 'c' || k === 'a' || k === 'b') ? k : '';
+    const el = ensurePetEl();
+    const img = el.querySelector('#ebPetImg');
+    el.classList.remove('pet-c','pet-a','pet-b');
+    if(petKey && creatorOn){
+      el.classList.add('pet-' + petKey);
+      img.onerror = ()=>{ img.onerror = null; img.src = PET_FALLBACK[petKey]; };
+      img.src = PET_IMG[petKey];
+      const w = petKey === 'c' ? 96 : 82, h = petKey === 'c' ? 112 : 94;
+      if(petPos && typeof petPos.l === 'number' && typeof petPos.t === 'number'){
+        el.style.left = Math.max(4, Math.min(window.innerWidth - w - 4, petPos.l)) + 'px';
+        el.style.top  = Math.max(42, Math.min(window.innerHeight - h - 8, petPos.t)) + 'px';
+        el.style.right = 'auto'; el.style.bottom = 'auto';
+      }else{
+        el.style.right = '14px'; el.style.bottom = '132px';
+        el.style.left = 'auto'; el.style.top = 'auto';
+      }
+      el.classList.add('on');
+      addSharedNote('后台', '把 ' + CHAR_NAME[petKey] + ' 拎出来当小桌宠陪着');
+      pokePet();
+      if(typeof grpToast === 'function') grpToast(CHAR_NAME[petKey] + ' 已切换为小桌宠，其他页面已断电');
+    }else{
+      el.classList.remove('on');
+      const bub = el.querySelector('#ebPetBub');
+      if(bub) bub.classList.remove('on');
+    }
+    applyPowerOffState();
+  }
+
+  /* ---------- 6. 顶部造物主悬浮胶囊与控制台弹窗 ---------- */
+  function ensureDevPill(){
+    let pill = document.getElementById('ebDevPill');
+    if(!pill){
+      pill = document.createElement('button');
+      pill.type = 'button';
+      pill.id = 'ebDevPill';
+      pill.innerHTML = '<span class="devDot"></span><span>07 · DEV</span><span class="devErrTag" id="ebDevErrTag">0</span>';
+      pill.onclick = openCreatorHub;
+      document.body.appendChild(pill);
+    }
+    return pill;
+  }
+
+  function updateDevPillBadge(){
+    const tag = document.getElementById('ebDevErrTag');
+    if(!tag) return;
+    tag.textContent = String(errLogs.length);
+    tag.classList.toggle('on', errLogs.length > 0);
+  }
+
+  async function devFetchModels(baseVal, keyVal, targetInp, titleTxt){
+    const url = typeof ebModelsEndpoint === 'function' ? ebModelsEndpoint(baseVal) : '';
+    if(!url){ grpToast('请先填写 Base URL'); return; }
+    grpToast('正在拉取模型列表…');
+    try{
+      const js = await (await origFetch(url, { headers: keyVal ? { 'Authorization':'Bearer ' + keyVal } : {} })).json();
+      const ids = (Array.isArray(js.data) ? js.data : (Array.isArray(js.models) ? js.models : [])).map(x => x.id || x.name || x).filter(Boolean);
+      if(!ids.length){ grpToast('未拉取到模型'); return; }
+      const mp = document.getElementById('mModelPick'), mpList = document.getElementById('mpList');
+      if(mp && mpList){
+        if(document.getElementById('mpTitle')) document.getElementById('mpTitle').textContent = titleTxt + '（共 ' + ids.length + ' 个）';
+        const draw = kw=>{
+          const flt = kw ? ids.filter(x => x.toLowerCase().includes(kw.toLowerCase())) : ids;
+          mpList.innerHTML = flt.map(id => '<button type="button" class="mpItem" data-id="' + escHtml(id) + '">' + escHtml(id) + '</button>').join('');
+          mpList.querySelectorAll('.mpItem').forEach(btn=>{
+            btn.onclick = ()=>{ if(targetInp) targetInp.value = btn.dataset.id || ''; mp.classList.remove('on'); grpToast('已选择：' + (btn.dataset.id || '')); };
+          });
+        };
+        const ms = document.getElementById('mpSearch');
+        if(ms){ ms.value = ''; ms.oninput = e=>draw(e.target.value.trim()); }
+        draw('');
+        mp.style.zIndex = '9999';
+        mp.classList.add('on');
+      }
+    }catch(e){ grpToast('拉取失败：接口不支持 /models 或跨域受限'); }
+  }
+
+  async function devTestConn(baseVal, keyVal, modelVal){
+    const url = typeof ebApiEndpoint === 'function' ? ebApiEndpoint(baseVal) : '';
+    if(!url || !keyVal || !modelVal){ grpToast('请先填好 URL、Key 和模型名'); return; }
+    grpToast('正在测试连接…');
+    try{
+      const js = await (await origFetch(url, {
+        method:'POST',
+        headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + keyVal },
+        body: JSON.stringify({ model: modelVal, max_tokens: 128, messages:[{ role:'user', content:'回复：好' }] })
+      })).json();
+      if(js?.choices?.[0]?.message) grpToast('连接成功！模型响应正常 ✓');
+      else grpToast('返回异常：' + String(js?.error?.message || '').slice(0, 50));
+    }catch(e){ grpToast('连接失败：请检查地址或跨域设置'); }
+  }
+
+  function openCreatorHub(){
+    if(!creatorOn) return;
+    const old = document.querySelector('.ebPopMask'); if(old) old.remove();
+    const mask = document.createElement('div');
+    mask.className = 'ebPopMask';
+    const petCard = (k, lbl)=> '<button type="button" class="devPetCard' + (petKey===k?' sel':'') + '" data-pet="' + k + '">'
+      + (k ? '<img src="' + PET_IMG[k] + '" onerror="this.src=\'' + PET_FALLBACK[k] + '\'" alt="">'
+           : '<div class="offIco"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="5" y1="5" x2="19" y2="19"/></svg></div>')
+      + '<small>' + lbl + '</small></button>';
+
+    const api = CM.api || {};
+    const sessHtml = CM.sessions.slice(-5).reverse().map(s => '<div>进：' + escHtml(s.in) + (s.out ? (' ｜ 出：' + escHtml(s.out.slice(11))) : ' ｜ 当前在线') + '</div>').join('') || '<div>暂无记录</div>';
+    const notesHtml = CM.sharedNotes.slice(-6).reverse().map(n => '<div>[' + escHtml(n.tm) + ' · ' + escHtml(n.who) + '] ' + escHtml(n.text) + '</div>').join('') || '<div>暂无后台共享动态</div>';
+
+    mask.innerHTML = '<div class="ebPopCard" style="max-width:368px;max-height:85vh;overflow-y:auto">'
+      + '<div class="ebPopTitle">07 · 造物主后台控制台（独立记忆）</div>'
+      + '<div class="ebPopMsg" style="margin-bottom:8px">第 ' + CM.openCount + ' 次进入后台。独立存档、时间戳与独立主/副 API 均与日常模式彻底隔离。</div>'
+      + '<div style="font-size:11.5px;color:var(--txt-accent);margin-bottom:2px">小桌宠（开启后该角色在其他页面断电）</div>'
+      + '<div class="devPetGrid">'
+      + petCard('', '关闭') + petCard('c', 'Load') + petCard('a', '左见') + petCard('b', '林创')
+      + '</div>'
+      + '<div class="safeRow" style="margin-bottom:10px;padding:8px 11px"><div class="srTxt"><b>桌宠跨人实时插嘴</b><small>开着桌宠去跟别人聊时，桌宠同步冒气泡吃醋插嘴</small></div><button type="button" class="safeSw' + (CM.petChime?' on':'') + '" id="devChimeSw"></button></div>'
+      + '<div style="font-size:11.5px;color:var(--txt-accent);margin-bottom:2px">快速测试直达</div>'
+      + '<div class="devToolsGrid">'
+      + '<button type="button" data-go="grp">三人修罗场</button>'
+      + '<button type="button" data-go="duo">拉人模式</button>'
+      + '<button type="button" data-go="phone">打开小手机</button>'
+      + '<button type="button" data-go="outfit">换装衣柜</button>'
+      + '<button type="button" data-go="splash">重看开屏</button>'
+      + '<button type="button" data-go="clrerr">清空报错</button>'
+      + '</div>'
+      + '<details class="devMemDet"><summary><span>后台独立主 / 副 API（不影响日常设置）</span><span>▾</span></summary>'
+      + '<div style="margin-top:8px">'
+      + '<div style="font-size:11px;color:var(--txt-accent)">造物主主 API（主对话 / 修罗场 / 拉人）</div>'
+      + '<div class="devApiSeg" id="devMainApiSeg"><button type="button" data-m="follow" class="' + (api.mainMode!=='custom'?'on':'') + '">跟随日常主 API</button><button type="button" data-m="custom" class="' + (api.mainMode==='custom'?'on':'') + '">独立填写</button></div>'
+      + '<div id="devMainApiBox" style="display:' + (api.mainMode==='custom'?'block':'none') + '">'
+      + '<div class="devApiFld"><label>Base URL</label><input id="devMainBase" value="' + escHtml(api.mainBase||'') + '" placeholder="https://中转站/v1"></div>'
+      + '<div class="devApiFld"><label>API Key</label><input id="devMainKey" value="' + escHtml(api.mainKey||'') + '" placeholder="填入 Key"></div>'
+      + '<div class="devApiFld"><label>模型名</label><input id="devMainModel" value="' + escHtml(api.mainModel||'') + '" placeholder="手动填或点下方拉取"></div>'
+      + '<div class="devApiBtns"><button type="button" id="devMainFetch">↻ 拉取模型</button><button type="button" id="devMainTest">✦ 测试连接</button></div>'
+      + '</div>'
+      + '<div style="font-size:11px;color:var(--txt-accent);margin-top:10px">造物主副 API（小桌宠「聊一句」与实时插嘴专用）</div>'
+      + '<div class="devApiSeg c3" id="devPetApiSeg"><button type="button" data-m="follow" class="' + ((api.petMode||'follow')==='follow'?'on':'') + '">跟随主 API</button><button type="button" data-m="custom" class="' + (api.petMode==='custom'?'on':'') + '">独立填写</button><button type="button" data-m="off" class="' + (api.petMode==='off'?'on':'') + '">只走预设</button></div>'
+      + '<div id="devPetApiBox" style="display:' + (api.petMode==='custom'?'block':'none') + '">'
+      + '<div class="devApiFld"><label>桌宠 Base URL</label><input id="devPetBase" value="' + escHtml(api.petBase||'') + '" placeholder="https://便宜快速中转站/v1"></div>'
+      + '<div class="devApiFld"><label>桌宠 API Key</label><input id="devPetKey" value="' + escHtml(api.petKey||'') + '" placeholder="填入 Key"></div>'
+      + '<div class="devApiFld"><label>桌宠模型名</label><input id="devPetModel" value="' + escHtml(api.petModel||'') + '" placeholder="如 flash / mini"></div>'
+      + '<div class="devApiBtns"><button type="button" id="devPetFetch">↻ 拉取模型</button><button type="button" id="devPetTest">✦ 测试连接</button></div>'
+      + '</div>'
+      + '<button type="button" id="devSaveApiBtn" style="margin-top:8px;width:100%;padding:7px;border-radius:9px;border:1px solid var(--btn-pri-bd);background:var(--btn-pri-bg);color:#fff;font-size:11.5px;cursor:pointer;font-family:inherit">保存后台 API 配置</button>'
+      + '</div></details>'
+      + '<div class="devErrBox">' + (errLogs.length ? errLogs.map(escHtml).join('<br>') : '暂无运行报错（发生报错时会自动同步给 Load 帮你排查）') + '</div>'
+      + '<details class="devMemDet"><summary><span>后台时间戳与共享动态（三人互通）</span><span>▾</span></summary>'
+      + '<div class="devMemList"><b style="font-size:10.5px;color:var(--txt-accent)">进出时间戳</b>' + sessHtml
+      + '<b style="display:block;margin-top:6px;font-size:10.5px;color:var(--txt-accent)">近期共享动态</b>' + notesHtml + '</div>'
+      + '<button type="button" id="devClrMemBtn" style="margin-top:8px;width:100%;padding:6px;border-radius:8px;border:1px solid rgba(255,105,125,.35);background:rgba(210,36,64,.16);color:#ff9ba8;font-size:11px;cursor:pointer;font-family:inherit">清空造物主专属记忆</button>'
+      + '</details>'
+      + '<div class="ebPopBtns">'
+      + '<button type="button" class="ebPopBtn" data-c="1">收起</button>'
+      + '<button type="button" class="ebPopBtn danger" data-exit="1">退出造物主模式</button>'
+      + '</div></div>';
+    document.body.appendChild(mask);
+
+    const close = ()=>mask.remove();
+    mask.onclick = e=>{ if(e.target === mask) close(); };
+    mask.querySelector('[data-c]').onclick = close;
+    mask.querySelector('[data-exit]').onclick = ()=>{ close(); exitCreatorMode(); };
+
+    // 桌宠插嘴开关
+    const chimeSw = mask.querySelector('#devChimeSw');
+    if(chimeSw) chimeSw.onclick = ()=>{ CM.petChime = !CM.petChime; chimeSw.classList.toggle('on', CM.petChime); saveCreatorMem(); };
+
+    // 独立主 / 副 API 切换与保存
+    let tmpMainMode = api.mainMode || 'follow', tmpPetMode = api.petMode || 'follow';
+    mask.querySelectorAll('#devMainApiSeg button').forEach(b=>{
+      b.onclick = ()=>{
+        tmpMainMode = b.dataset.m;
+        mask.querySelectorAll('#devMainApiSeg button').forEach(x=>x.classList.toggle('on', x===b));
+        mask.querySelector('#devMainApiBox').style.display = tmpMainMode === 'custom' ? 'block' : 'none';
+      };
+    });
+    mask.querySelectorAll('#devPetApiSeg button').forEach(b=>{
+      b.onclick = ()=>{
+        tmpPetMode = b.dataset.m;
+        mask.querySelectorAll('#devPetApiSeg button').forEach(x=>x.classList.toggle('on', x===b));
+        mask.querySelector('#devPetApiBox').style.display = tmpPetMode === 'custom' ? 'block' : 'none';
+      };
+    });
+    mask.querySelector('#devMainFetch').onclick = ()=>devFetchModels(mask.querySelector('#devMainBase').value.trim(), mask.querySelector('#devMainKey').value.trim(), mask.querySelector('#devMainModel'), '选择造物主主模型');
+    mask.querySelector('#devMainTest').onclick  = ()=>devTestConn(mask.querySelector('#devMainBase').value.trim(), mask.querySelector('#devMainKey').value.trim(), mask.querySelector('#devMainModel').value.trim());
+    mask.querySelector('#devPetFetch').onclick  = ()=>devFetchModels(mask.querySelector('#devPetBase').value.trim(), mask.querySelector('#devPetKey').value.trim(), mask.querySelector('#devPetModel'), '选择桌宠副模型');
+    mask.querySelector('#devPetTest').onclick   = ()=>devTestConn(mask.querySelector('#devPetBase').value.trim(), mask.querySelector('#devPetKey').value.trim(), mask.querySelector('#devPetModel').value.trim());
+    mask.querySelector('#devSaveApiBtn').onclick = ()=>{
+      CM.api = {
+        mainMode: tmpMainMode,
+        mainBase: mask.querySelector('#devMainBase').value.trim(),
+        mainKey:  mask.querySelector('#devMainKey').value.trim(),
+        mainModel:mask.querySelector('#devMainModel').value.trim(),
+        petMode:  tmpPetMode,
+        petBase:  mask.querySelector('#devPetBase').value.trim(),
+        petKey:   mask.querySelector('#devPetKey').value.trim(),
+        petModel: mask.querySelector('#devPetModel').value.trim()
+      };
+      saveCreatorMem();
+      grpToast('造物主独立 API 已保存');
+    };
+
+    mask.querySelector('#devClrMemBtn').onclick = async ()=>{
+      if(!await ebModalConfirm({ title:'清空造物主专属记忆', msg:'仅清空造物主后台的时间戳、共享动态与后台私聊（保留后台 API 配置与正式存档）。确定清空吗？', danger:true, okText:'确认清空' })) return;
+      const keepApi = CM.api, keepChime = CM.petChime;
+      CM = defCreatorMem();
+      CM.api = keepApi; CM.petChime = keepChime;
+      CM.openCount = 1; CM.lastOpenAt = Date.now();
+      CM.sessions.push({ in: nowBjFull(), out: '', inTs: CM.lastOpenAt, outTs: 0 });
+      if(typeof S === 'object' && S && S.data){
+        CHARS.forEach((_, idx)=>{ if(S.data[idx]) S.data[idx].msgs = []; });
+        if(S.grp) S.grp.msgs = [];
+      }
+      saveCreatorMem();
+      if(typeof render === 'function' && !window.grpOn && !window.duoOn) render();
+      close();
+      grpToast('已清空造物主专属记忆');
+    };
+
+    mask.querySelectorAll('[data-pet]').forEach(btn=>{
+      btn.onclick = ()=>{
+        setPet(btn.dataset.pet || '');
+        mask.querySelectorAll('[data-pet]').forEach(b=>b.classList.toggle('sel', b===btn));
+      };
+    });
+    mask.querySelectorAll('[data-go]').forEach(btn=>{
+      btn.onclick = ()=>{
+        const act = btn.dataset.go;
+        if(act === 'clrerr'){ errLogs = []; updateDevPillBadge(); mask.querySelector('.devErrBox').textContent = '已清空报错日志'; return; }
+        close();
+        if(act === 'grp' && typeof grpEnter === 'function') grpEnter();
+        else if(act === 'duo' && typeof openDuoPick === 'function') openDuoPick();
+        else if(act === 'phone' && typeof openPhone === 'function') openPhone();
+        else if(act === 'outfit' && document.getElementById('outfitBtn')) document.getElementById('outfitBtn').onclick();
+        else if(act === 'splash' && typeof openSplash === 'function') openSplash(true);
+      };
+    });
+  }
+
+  /* ---------- 7. 进入与退出造物主模式 ---------- */
+  function enterCreatorMode(){
+    if(creatorOn){ openCreatorHub(); return; }
+    injectStyles();
+    installFetchHook();
+    CM = loadCreatorMem();
+    creatorOn = true;
+    window.ebCreatorOn = true;
+
+    try{ stateSnapshot = JSON.stringify(S); }catch(e){ stateSnapshot = null; }
+    if(!origSave && typeof window.save === 'function'){
+      origSave = window.save;
+      window.save = function(){ saveCreatorMem(); };
+    }
+
+    const nowTs = Date.now(), nowStr = nowBjFull();
+    CM.openCount = (CM.openCount | 0) + 1;
+    CM.lastOpenAt = nowTs;
+    CM.sessions.push({ in: nowStr, out: '', inTs: nowTs, outTs: 0 });
+    if(CM.sessions.length > 16) CM.sessions.shift();
+
+    if(typeof S === 'object' && S && S.data && typeof CHARS !== 'undefined'){
+      CHARS.forEach((ch, idx)=>{
+        if(S.data[idx]){
+          const wxOnly = (S.data[idx].msgs || []).filter(m => m.wx);
+          const cMsgs = (CM.soloMsgs[ch.key] || []).slice();
+          S.data[idx].msgs = wxOnly.concat(cMsgs);
+        }
+      });
+      if(S.grp) S.grp.msgs = (CM.grpMsgs || []).slice();
+    }
+    saveCreatorMem();
+
+    document.body.classList.add('ebCreator');
+    ensureDevPill();
+    updateDevPillBadge();
+
+    const phBody = document.getElementById('phBody');
+    if(phBody && !phObserver && typeof MutationObserver !== 'undefined'){
+      phObserver = new MutationObserver(()=>{ if(creatorOn && petKey) syncPhonePowerOff(); });
+      phObserver.observe(phBody, { childList:true, subtree:false });
+    }
+
+    const mPhone = document.getElementById('mPhone');
+    if(mPhone) mPhone.classList.remove('on');
+    if(typeof render === 'function' && !window.grpOn && !window.duoOn) render();
+    if(typeof grpToast === 'function') grpToast('欢迎回来，07 · 已载入造物主独立记忆');
+    openCreatorHub();
+  }
+
+  function recordExitTimestamp(){
+    if(!creatorOn) return;
+    const nowTs = Date.now(), nowStr = nowBjFull();
+    CM.lastCloseAt = nowTs;
+    const last = CM.sessions[CM.sessions.length - 1];
+    if(last && !last.out){ last.out = nowStr; last.outTs = nowTs; }
+    saveCreatorMem();
+  }
+
+  function exitCreatorMode(){
+    if(!creatorOn) return;
+    recordExitTimestamp();
+    setPet('');
+    creatorOn = false;
+    window.ebCreatorOn = false;
+    document.body.classList.remove('ebCreator', 'ebPowOffSolo');
+    if(phObserver){ phObserver.disconnect(); phObserver = null; }
+    if(origSave){ window.save = origSave; origSave = null; }
+
+    if(stateSnapshot){
+      try{
+        const restored = JSON.parse(stateSnapshot);
+        if(typeof S === 'object' && restored){
+          Object.keys(S).forEach(k=>{ delete S[k]; });
+          Object.assign(S, restored);
+        }
+      }catch(e){}
+      stateSnapshot = null;
+    }
+    if(typeof grpExit === 'function' && window.grpOn) grpExit();
+    if(typeof forceResetDuo === 'function' && window.duoOn) forceResetDuo(S.cur, true);
+    if(typeof applyTheme === 'function') applyTheme();
+    if(typeof applyBg === 'function') applyBg();
+    if(typeof updHud === 'function') updHud();
+    if(typeof render === 'function') render();
+    if(typeof grpToast === 'function') grpToast('已保存后台记忆并退出，正式存档已恢复');
+  }
+
+  window.addEventListener('pagehide', ()=>{ if(creatorOn) recordExitTimestamp(); });
+
+  /* ---------- 8. 暗门验证弹窗（小手机拨号 07 触发） ---------- */
+  async function openCreatorAuthModal(){
+    injectStyles();
+    if(creatorOn){ openCreatorHub(); return; }
+    const res = await ebModalPrompt({
+      title: '内部专线 · 07',
+      fields: [{ key:'code', label:'身份验证口令', type:'password', placeholder:'输入暗门验证口令' }],
+      okText: '验证进入'
+    });
+    if(!res) return;
+    if(hashStr(res.code) === AUTH_HASH) enterCreatorMode();
+    else if(typeof grpToast === 'function') grpToast('口令不正确，线路已断开');
+  }
+
+  /* ---------- 9. 全局事件钩子 ---------- */
+  document.addEventListener('click', e=>{
+    const callBtn = e.target.closest('.phDialCallBtn');
+    if(callBtn && document.getElementById('mPhone') && document.getElementById('mPhone').classList.contains('on')){
+      const disp = document.querySelector('#phBody .phDialDisp');
+      const num = disp ? String(disp.textContent || '').replace(/\s+/g, '') : '';
+      if(num === '07'){
+        e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+        openCreatorAuthModal();
+        return;
+      }
+    }
+    if(creatorOn && petKey){
+      if(e.target.closest('#phSend')){
+        const titleEl = document.getElementById('phTitle');
+        if(titleEl && titleEl.textContent && titleEl.textContent.indexOf(CHAR_NAME[petKey]) >= 0){
+          e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+          if(typeof grpToast === 'function') grpToast(CHAR_NAME[petKey] + ' 正在角落当桌宠，微信暂时断电中~');
+          return;
+        }
+      }
+      setTimeout(applyPowerOffState, 80);
+    }
+  }, true);
+
+  setInterval(()=>{ if(creatorOn && petKey) applyPowerOffState(); }, 600);
+
+  window.openCreatorHub = openCreatorHub;
+  window.exitCreatorMode = exitCreatorMode;
+})();
