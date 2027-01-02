@@ -474,24 +474,77 @@ function bubble(who, txt, isSys){
 }
 function clearText(){ textEl.innerHTML = ''; optsEl.innerHTML = ''; }
 
-let typing = false, typeTimer = null;
-function skipTyping(){ if(typing){ typing = false; clearTimeout(typeTimer); } }
+let typing = false, typeTimer = null, typeFullRaw = '', typeDoneCb = null;
+function splitShortSegs(raw){
+  const s = String(raw || '').replace(/\r/g, '').trim();
+  if(!s) return [''];
+  const segs = [];
+  let buf = '', depth = 0;
+  for(let i = 0; i < s.length; i++){
+    const ch = s[i];
+    if(ch === '（' || ch === '(') depth++;
+    else if((ch === '）' || ch === ')') && depth > 0) depth--;
+    if(ch === '\n' && depth === 0){
+      if(buf.trim()) segs.push(buf.trim());
+      buf = ''; continue;
+    }
+    buf += ch;
+    if(depth === 0 && /[。！？!?]/.test(ch)){
+      while(i + 1 < s.length && /[。！？!?…~”"’'）)]/.test(s[i + 1])){ buf += s[++i]; }
+      if(buf.trim().length >= 4){ segs.push(buf.trim()); buf = ''; }
+    }
+  }
+  if(buf.trim()) segs.push(buf.trim());
+  return segs.length ? segs : [s];
+}
+function finishTypeNow(){
+  if(!typing) return;
+  typing = false; clearTimeout(typeTimer);
+  const segs = splitShortSegs(typeFullRaw);
+  textEl.innerHTML = segs.map(seg => '<p>' + fmt(seg) + '</p>').join('');
+  textEl.scrollTop = textEl.scrollHeight;
+  const cb = typeDoneCb; typeDoneCb = null;
+  if(cb) cb();
+}
+function skipTyping(){ if(typing){ typing = false; clearTimeout(typeTimer); typeDoneCb = null; } }
 function typeOut(raw, done, trigs){
-  const html = fmt(raw), plain = raw.replace(/\{b\}|\{\/b\}/g,''), trig = (trigs||[]).slice();
-  textEl.innerHTML = ''; const holder = document.createElement('p'); holder.dataset.raw = raw; textEl.appendChild(holder);
-  let i = 0; typing = true;
+  skipTyping();
+  typeFullRaw = String(raw || '');
+  typeDoneCb = done || null;
+  const segs = splitShortSegs(typeFullRaw), trig = (trigs||[]).slice();
+  textEl.innerHTML = '';
+  let segIdx = 0, charIdx = 0, totalChars = 0;
+  let curP = document.createElement('p');
+  textEl.appendChild(curP);
+  typing = true;
   const step = ()=>{
     if(!typing) return;
-    i += Math.max(1, Math.round(plain.length / 90));
-    holder.textContent = plain.slice(0, i);
-    while(trig.length && i >= trig[0].pos){ const t = trig.shift(); if(window.ttsOn) ttsPlayClip(t.clip); }
+    const seg = segs[segIdx] || '';
+    const plain = seg.replace(/\{b\}|\{\/b\}/g, '');
+    charIdx++; totalChars++;
+    curP.textContent = plain.slice(0, charIdx);
+    while(trig.length && totalChars >= trig[0].pos){ const t = trig.shift(); if(window.ttsOn) ttsPlayClip(t.clip); }
     textEl.scrollTop = textEl.scrollHeight;
-    if(i < plain.length) typeTimer = setTimeout(step, 26);
-    else { holder.innerHTML = html; typing = false; done && done(); }
+    if(charIdx < plain.length){
+      typeTimer = setTimeout(step, 46);
+    }else{
+      curP.innerHTML = fmt(seg);
+      segIdx++;
+      if(segIdx < segs.length){
+        charIdx = 0;
+        curP = document.createElement('p');
+        textEl.appendChild(curP);
+        typeTimer = setTimeout(step, 380);
+      }else{
+        typing = false;
+        const cb = typeDoneCb; typeDoneCb = null;
+        if(cb) cb();
+      }
+    }
   };
   step();
 }
-textEl.addEventListener('click', ()=>{ if(typing){ typing = false; clearTimeout(typeTimer); const p = textEl.lastElementChild; if(p) p.innerHTML = fmt(p.dataset.raw || p.innerHTML); } });
+textEl.addEventListener('click', ()=>{ if(typing) finishTypeNow(); });
 
 function render(){
   clearText();
@@ -629,7 +682,7 @@ function buildMessages(imgDataUrl){
     + (d.lastTouchHint ? ('\n【刚刚的肢体互动】' + d.lastTouchHint + '（请自然承接刚才被她触碰的反应）') : '')
     + (typeof window.getIntimatePrompt === 'function' ? window.getIntimatePrompt(S.cur) : '')
     + (isL ? ('\n【专属喜好】\n' + favText(S.cur)) : '')
-    + '\n【输出格式】1~3句自然聊天，动作放圆括号。结尾可加 [emo:'+ch.emos.join('/')+'] [love:±数] [desire:±数] [anger:±数]。'
+    + '\n【输出格式】严格控制在 1~2 句短句（总共不超过 55 字，禁止长篇大论）；日常聊天自然说话即可，不必每句都加动作描写，只在神态或肢体明显变化时偶尔加一处简短圆括号动作；两句之间用句号或换行隔开。结尾可加 [emo:'+ch.emos.join('/')+'] [love:±数] [desire:±数] [anger:±数]。'
     + '\n' + timePromptOf(d._prevAt != null ? d._prevAt : d.lastAt, ch.key)
     + sceneOutfitPrompt(S.cur) + memoryPromptOf(S.cur) + getCalLightPrompt();
   if(S.cur === 0 && typeof loadSurveillancePrompt === 'function') sys += loadSurveillancePrompt();
@@ -644,8 +697,15 @@ function buildMessages(imgDataUrl){
   const merged = [{role:'system', content:sys}];
   for(const cur of hist){
     const prev = merged[merged.length - 1];
-    if(prev && prev.role === cur.role && typeof prev.content === 'string' && typeof cur.content === 'string') prev.content += '\n' + cur.content;
-    else merged.push(cur);
+    if(prev && prev.role === cur.role){
+      if(typeof prev.content === 'string' && typeof cur.content === 'string') prev.content += '\n' + cur.content;
+      else if(typeof prev.content === 'string' && Array.isArray(cur.content)){
+        const txtPart = cur.content.find(p => p && p.type === 'text');
+        if(txtPart) txtPart.text = prev.content + '\n' + (txtPart.text || '');
+        else cur.content.unshift({type:'text', text:prev.content});
+        prev.content = cur.content;
+      }else merged.push(cur);
+    }else merged.push(cur);
   }
   return merged;
 }
@@ -952,7 +1012,7 @@ function saveMemoAreaToData(k){
   if($('imgInp')) $('imgInp').onchange = async ()=>{
     const f = $('imgInp').files && $('imgInp').files[0]; if(!f) return;
     try{
-      pendingImg = { full:await compressImage(f, 1024, 0.78), thumb:await compressImage(f, 200, 0.6), name:f.name||'图片' };
+      pendingImg = { full:await compressImage(f, 800, 0.75), thumb:await compressImage(f, 200, 0.6), name:f.name||'图片' };
       $('imgPrevThumb').src = pendingImg.thumb; $('imgPrevName').textContent = pendingImg.name; $('imgPrev').classList.add('on');
     }catch(e){ grpToast('图片处理失败'); }
   };
@@ -1820,6 +1880,8 @@ const INTIMATE_PROMPT_CORE = _T.intimatePromptCore || '';
         if(out){ const p = parse(out); if(p.text) line = p.text; if(p.emo){ d.lastEmo = p.emo; showFig(p.emo, false); } }
       }catch(e){}
     }
+    d.msgs.push({ r:'user', c:'（对你' + KLABEL[kind] + '）' });
+    d.msgs.push({ r:'assistant', c:'[emo:' + (d.lastEmo||ch.base) + ']' + line });
     showTouchBubble('嘴唇 · ' + KLABEL[kind], line, kind==='deep' || kind==='tease');
     save();
     if((d.mood|0) >= 100) setTimeout(()=>window.checkIntimateTrigger(), 1100);
@@ -1872,6 +1934,8 @@ const INTIMATE_PROMPT_CORE = _T.intimatePromptCore || '';
         if(out){ const p = parse(out); if(p.text) line = p.text; if(p.emo){ d.lastEmo = p.emo; showFig(p.emo, false); } }
       }catch(e){}
     }
+    d.msgs.push({ r:'user', c:'（对你的' + ZONE_LABEL[zone] + actLbl + '）' });
+    d.msgs.push({ r:'assistant', c:'[emo:' + (d.lastEmo||ch.base) + ']' + line });
     showTouchBubble(ZONE_LABEL[zone] + ' · ' + actLbl, line, isIntense);
     save();
     if((d.mood|0) >= 100) setTimeout(()=>window.checkIntimateTrigger(), 1100);
@@ -1927,6 +1991,8 @@ const INTIMATE_PROMPT_CORE = _T.intimatePromptCore || '';
         if(out){ const p = parse(out); if(p.text) line = p.text; if(p.emo){ d.lastEmo = p.emo; showFig(p.emo, false); } }
       }catch(e){}
     }
+    d.msgs.push({ r:'user', c:'（对你的喉结' + NLABEL[kind] + '）' });
+    d.msgs.push({ r:'assistant', c:'[emo:' + (d.lastEmo||ch.base) + ']' + line });
     showTouchBubble('喉结 · ' + NLABEL[kind], line, isIntense);
     save();
     if((d.mood|0) >= 100) setTimeout(()=>window.checkIntimateTrigger(), 1100);
@@ -2187,7 +2253,7 @@ const INTIMATE_PROMPT_CORE = _T.intimatePromptCore || '';
     }
 
     let line = fb.t;
-    if((isBurst || (typeof ebShouldRt==='function' && ebShouldRt('touch_single'))) && CFG.base && CFG.key && (CFG.autoApiMode !== 'off' && CFG.autoApiMode !== 'preset')){
+    if(CFG.base && CFG.key && (CFG.autoApiMode !== 'off' && CFG.autoApiMode !== 'preset')){
       showTouchBubble(ZONE_LABEL[zone] + (isBurst ? ' · 连触升温' : ''), '……', isBurst);
       try{
         const msgs = buildMessages();
@@ -2201,6 +2267,8 @@ const INTIMATE_PROMPT_CORE = _T.intimatePromptCore || '';
       }catch(e){}
     }
     const zLbl = (zone === 'chest' && ch.key === 'c' && ch.outfit === 'bare') ? '胸口' : ZONE_LABEL[zone];
+    d.msgs.push({ r:'user', c: isBurst ? ('（连着摸了你的' + zLbl + '）') : ('（轻触了你的' + zLbl + '）') });
+    d.msgs.push({ r:'assistant', c:'[emo:' + (d.lastEmo||ch.base) + ']' + line });
     showTouchBubble(zLbl + (isBurst ? ' · 连触升温' : ''), line, isBurst);
     save();
     if((d.mood|0) >= 100) setTimeout(()=>window.checkIntimateTrigger(), 1100);

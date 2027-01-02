@@ -40,7 +40,8 @@
       petChime: true, // 跨人聊天时桌宠实时插嘴开关
       api: {
         mainMode: 'follow', mainBase: '', mainKey: '', mainModel: '',
-        petMode:  'follow', petBase:  '', petKey:  '', petModel:  ''
+        petMode:  'follow', petBase:  '', petKey:  '', petModel:  '',
+        histN: 20, temp: 0.85, maxTok: 200000
       }
     };
   }
@@ -104,20 +105,38 @@
     saveCreatorMem();
   }
 
+  function getDevMaxTok(){ return Math.max(256, parseInt((CM.api && CM.api.maxTok), 10) || CREATOR_MAX_TOK); }
+  function getDevTemp(){ const v = parseFloat(CM.api && CM.api.temp); return isNaN(v) ? 0.85 : Math.max(0, Math.min(1.4, v)); }
+  function getDevHistN(){ return Math.max(6, Math.min(200, parseInt((CM.api && CM.api.histN), 10) || 20)); }
+
   function syncCreatorCfg(){
     if(typeof CFG === 'undefined' || !CFG) return;
     if(!cfgSnapshot){
-      cfgSnapshot = { base: CFG.base || '', key: CFG.key || '', model: CFG.model || '' };
+      cfgSnapshot = {
+        base: CFG.base || '', key: CFG.key || '', model: CFG.model || '',
+        histN: CFG.histN || 20, temp: CFG.temp != null ? CFG.temp : 0.85,
+        maxTokens: CFG.maxTokens || 4096, autoApiMode: CFG.autoApiMode || 'balanced',
+        rtTouchSingle: !!CFG.rtTouchSingle
+      };
     }
     const a = CM.api || {};
-    if(creatorOn && a.mainMode === 'custom' && a.mainBase && a.mainKey){
-      CFG.base = a.mainBase.trim();
-      CFG.key = a.mainKey.trim();
-      if(a.mainModel) CFG.model = a.mainModel.trim();
+    if(creatorOn){
+      if(a.mainMode === 'custom' && a.mainBase && a.mainKey){
+        CFG.base = a.mainBase.trim();
+        CFG.key = a.mainKey.trim();
+        if(a.mainModel) CFG.model = a.mainModel.trim();
+      }else{
+        CFG.base = cfgSnapshot.base;
+        CFG.key = cfgSnapshot.key;
+        CFG.model = cfgSnapshot.model;
+      }
+      CFG.histN = getDevHistN();
+      CFG.temp = getDevTemp();
+      CFG.maxTokens = getDevMaxTok();
+      CFG.autoApiMode = 'api';
+      CFG.rtTouchSingle = true;
     }else if(cfgSnapshot){
-      CFG.base = cfgSnapshot.base;
-      CFG.key = cfgSnapshot.key;
-      CFG.model = cfgSnapshot.model;
+      Object.assign(CFG, cfgSnapshot);
     }
   }
 
@@ -338,17 +357,25 @@
               });
               if(bodyObj && cMain.model) bodyObj.model = cMain.model;
             }
-            if(bodyObj) bodyObj.max_tokens = CREATOR_MAX_TOK;
+            if(bodyObj){ bodyObj.max_tokens = getDevMaxTok(); bodyObj.temperature = getDevTemp(); }
             if(bodyObj && Array.isArray(bodyObj.messages) && bodyObj.messages.length){
               const first = bodyObj.messages[0];
               if(first && first.role === 'system' && typeof first.content === 'string'){
                 first.content += buildCreatorPrompt();
               }
-              const lastU = [...bodyObj.messages].reverse().find(m => m && m.role === 'user' && typeof m.content === 'string');
-              if(lastU && lastU.content && !lastU.content.startsWith('（系统')){
+              const lastUMsg = [...bodyObj.messages].reverse().find(m => m && m.role === 'user');
+              let lastUTxt = '';
+              if(lastUMsg){
+                if(typeof lastUMsg.content === 'string') lastUTxt = lastUMsg.content;
+                else if(Array.isArray(lastUMsg.content)){
+                  const tp = lastUMsg.content.find(p => p && p.type === 'text' && p.text);
+                  lastUTxt = tp ? tp.text : '（发了一张图片）';
+                }
+              }
+              if(lastUTxt && !lastUTxt.startsWith('（系统')){
                 const curWho = window.grpOn ? '三人后台' : (typeof CHARS !== 'undefined' && CHARS[S.cur] ? ('对' + (CHARS[S.cur].disp || CHARS[S.cur].name)) : '07');
-                if(/bug|代码|开屏|桌宠|立绘|改|测|功能|累|困|熬夜|小手机|文案/i.test(lastU.content)){
-                  addSharedNote(curWho, lastU.content);
+                if(/bug|代码|开屏|桌宠|立绘|改|测|功能|累|困|熬夜|小手机|文案/i.test(lastUTxt)){
+                  addSharedNote(curWho, lastUTxt);
                 }
                 // 2. 桌宠跨人实时插嘴：当桌宠开启，且她在和别的角色聊天时，角落桌宠同步反应
                 const curKey = (!window.grpOn && !window.duoOn && typeof CHARS !== 'undefined' && CHARS[S.cur]) ? CHARS[S.cur].key : '';
@@ -356,7 +383,7 @@
                 if(petKey && CM.petChime && !phOn && curKey !== petKey && (Date.now() - lastChimeAt > 1800)){
                   lastChimeAt = Date.now();
                   const targetName = window.grpOn ? '另外两个人' : (curKey ? CHAR_NAME[curKey] : '别人');
-                  setTimeout(()=>triggerPetChimeIn(lastU.content, targetName), 850);
+                  setTimeout(()=>triggerPetChimeIn(lastUTxt, targetName), 850);
                 }
               }
               init = Object.assign({}, init, { body: JSON.stringify(bodyObj) });
@@ -806,6 +833,11 @@
       + '<div class="devApiFld"><label>桌宠模型名</label><input id="devPetModel" value="' + escHtml(api.petModel||'') + '" placeholder="如 flash / mini"></div>'
       + '<div class="devApiBtns"><button type="button" id="devPetFetch">↻ 拉取模型</button><button type="button" id="devPetTest">✦ 测试连接</button></div>'
       + '</div>'
+      + '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:10px">'
+      + '<div class="devApiFld"><label>上下文条数</label><input id="devHistN" type="number" min="6" max="200" step="2" value="' + getDevHistN() + '"></div>'
+      + '<div class="devApiFld"><label>温度</label><input id="devTemp" type="number" min="0" max="1.4" step="0.05" value="' + getDevTemp() + '"></div>'
+      + '<div class="devApiFld"><label>最大 Token</label><input id="devMaxTok" type="number" min="256" max="200000" step="1024" value="' + getDevMaxTok() + '"></div>'
+      + '</div>'
       + '<button type="button" id="devSaveApiBtn" style="margin-top:8px;width:100%;padding:7px;border-radius:9px;border:1px solid var(--btn-pri-bd);background:var(--btn-pri-bg);color:#fff;font-size:11.5px;cursor:pointer;font-family:inherit">保存后台 API 配置</button>'
       + '</div></details>'
       + '<div class="devErrBox">' + (errLogs.length ? errLogs.map(escHtml).join('<br>') : '暂无运行报错（发生报错时会自动同步给 Load 帮你排查）') + '</div>'
@@ -858,7 +890,10 @@
         petMode:  tmpPetMode,
         petBase:  mask.querySelector('#devPetBase').value.trim(),
         petKey:   mask.querySelector('#devPetKey').value.trim(),
-        petModel: mask.querySelector('#devPetModel').value.trim()
+        petModel: mask.querySelector('#devPetModel').value.trim(),
+        histN:    parseInt(mask.querySelector('#devHistN').value, 10) || 20,
+        temp:     parseFloat(mask.querySelector('#devTemp').value),
+        maxTok:   parseInt(mask.querySelector('#devMaxTok').value, 10) || CREATOR_MAX_TOK
       };
       saveCreatorMem();
       syncCreatorCfg();
@@ -973,9 +1008,7 @@
     if(phObserver){ phObserver.disconnect(); phObserver = null; }
     if(origSave){ window.save = origSave; origSave = null; }
     if(cfgSnapshot && typeof CFG !== 'undefined' && CFG){
-      CFG.base = cfgSnapshot.base;
-      CFG.key = cfgSnapshot.key;
-      CFG.model = cfgSnapshot.model;
+      Object.assign(CFG, cfgSnapshot);
       cfgSnapshot = null;
     }
 
