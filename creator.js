@@ -330,9 +330,9 @@
       #ebPetBub{
         position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%) translateY(6px);
         min-width:190px;max-width:252px;padding:10px 12px 9px;border-radius:16px;
-        background:var(--g-card);border:none;color:#f5f2fc;
-        backdrop-filter:blur(22px) saturate(140%);-webkit-backdrop-filter:blur(22px) saturate(140%);
-        box-shadow:inset 0 1px 0 rgba(255,255,255,.13), inset 0 -1px 0 rgba(255,255,255,.07), 0 12px 26px rgba(0,0,0,.26);font-size:12px;line-height:1.58;
+        background:linear-gradient(145deg, rgba(255,255,255,.14), rgba(18,20,26,.44));border:none;color:#f5f6fa;
+        backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.13), inset 0 -1px 0 rgba(255,255,255,.07), 0 10px 24px rgba(0,0,0,.22);font-size:12px;line-height:1.58;
         opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s ease, transform .22s ease;
       }
       #ebPetBub.on{opacity:1;visibility:visible;pointer-events:auto;transform:translateX(-50%) translateY(0)}
