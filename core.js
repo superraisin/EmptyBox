@@ -533,7 +533,7 @@ function splitPureSentences(str){
     buf += ch;
     if(/[。！？!?]/.test(ch)){
       while(i + 1 < s.length && /[。！？!?…~”"’']/.test(s[i + 1])){ buf += s[++i]; }
-      if(buf.trim().length >= 3){ segs.push(buf.trim()); buf = ''; }
+      if(buf.trim().length >= 1){ segs.push(buf.trim()); buf = ''; }
     }
   }
   if(buf.trim()) segs.push(buf.trim());
@@ -806,7 +806,7 @@ function buildMessages(imgDataUrl){
     + (d.lastTouchHint ? ('\n【刚刚的肢体互动】' + d.lastTouchHint + '（请自然承接刚才被她触碰的反应）') : '')
     + (typeof window.getIntimatePrompt === 'function' ? window.getIntimatePrompt(S.cur) : '')
     + (isL ? ('\n【专属喜好】\n' + favText(S.cur)) : '')
-    + '\n【输出格式与活人语感】严格控制在 1~2 句短句（总共不超过 55 字，允许三五个字极短回复）；日常聊天像真人自然口语说话，默认不加括号动作，只在神态或肢体明显变化时偶尔带一处简短动作；严禁“想极了、扣腕、收臂、耳廓、发顶、指尖、眸色、将你拉进怀里、耳尖发烫”等网文/AI套话，禁止每句以“快去睡/记得吃饭/拍给我看”这类客服式叮嘱结尾；短句之间用句号或换行隔开以便逐句显示。结尾可加 [emo:'+ch.emos.join('/')+'] [love:±数] [desire:±数] [anger:±数]。'
+    + '\n【输出格式与活人语感】说话有长有短、自然弹性：随口搭话可只回 1 句甚至三五个字，聊到正题、吃醋、哄她或情绪上头时可自然说到 3~5 句；允许先单独蹦出一个极短的词或短句（如“嗯。”“想你。”“骗你的。”）再换行或句号接下一句，营造视觉小说停顿感；日常聊天像真人自然口语说话，默认不加括号动作，只在神态或肢体明显变化时偶尔带一处简短动作；严禁“想极了、扣腕、收臂、耳廓、发顶、指尖、眸色、将你拉进怀里、耳尖发烫、牵稳了、只认你、认你一个人”等网文/AI套话和口癖，禁止每句以“快去睡/记得吃饭/拍给我看”这类客服式叮嘱结尾；短句之间用句号或换行隔开以便逐句点击显示。结尾可加 [emo:'+ch.emos.join('/')+'] [love:±数] [desire:±数] [anger:±数]。'
     + '\n' + timePromptOf(d._prevAt != null ? d._prevAt : d.lastAt, ch.key)
     + sceneOutfitPrompt(S.cur) + memoryPromptOf(S.cur) + getCalLightPrompt();
   if(S.cur === 0 && typeof loadSurveillancePrompt === 'function') sys += loadSurveillancePrompt();

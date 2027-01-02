@@ -7,7 +7,13 @@
   const AUTH_HASH = '3d575e59'; // 口令哈希（源码不存明文）
   const MEM_KEY = 'eb_creator_mem';
   const CREATOR_MAX_TOK = 200000;
+  const PET_SKINS = {
+    c: ['sprites/pet_c.webp', 'sprites/pet_c_2.webp', 'sprites/pet_c_3.webp'],
+    a: ['sprites/pet_a.webp', 'sprites/pet_a_2.webp', 'sprites/pet_a_3.webp'],
+    b: ['sprites/pet_b.webp', 'sprites/pet_b_2.webp', 'sprites/pet_b_3.webp']
+  };
   const PET_IMG = { c:'sprites/pet_c.webp', a:'sprites/pet_a.webp', b:'sprites/pet_b.webp' };
+  const PET_ORDER = ['c', 'a', 'b'];
   const PET_FALLBACK = { c:'sprites/c_smile.webp', a:'sprites/a_smile.webp', b:'sprites/b_smile.webp' };
   const CHAR_NAME = { c:'Load', a:'左见', b:'林创' };
   const CHAR_COLOR = { c:'#ab8de6', a:'#e05a5a', b:'#a2c9f4' };
@@ -43,6 +49,8 @@
       grpMsgs: [],
       petChime: true,     // 跨人聊天时桌宠实时插嘴开关
       petWatch: 'normal', // 'off' | 'normal'(45s) | 'chatty'(15s) 围观功能测试频率
+      petSkin:  { c:0, a:0, b:0 }, // 每人 3 套桌宠装扮索引
+      testLogs: [],       // [{ tm:'HH:mm', key:'outfit', label:'换装衣柜' }] 本次测试功能时间戳（去重）
       api: {
         mainMode: 'follow', mainBase: '', mainKey: '', mainModel: '',
         petMode:  'follow', petBase:  '', petKey:  '', petModel:  '',
@@ -60,9 +68,11 @@
         d.lastCloseAt = raw.lastCloseAt || 0;
         d.petChime = raw.petChime !== false;
         d.petWatch = (raw.petWatch === 'off' || raw.petWatch === 'chatty') ? raw.petWatch : 'normal';
+        if(raw.petSkin && typeof raw.petSkin === 'object') d.petSkin = Object.assign({ c:0, a:0, b:0 }, raw.petSkin);
+        if(Array.isArray(raw.testLogs)) d.testLogs = raw.testLogs.slice(-20);
         if(Array.isArray(raw.sessions)) d.sessions = raw.sessions.slice(-16);
         if(Array.isArray(raw.sharedNotes)) d.sharedNotes = raw.sharedNotes.slice(-24);
-        if(Array.isArray(raw.pendingMsgs)) d.pendingMsgs = raw.pendingMsgs.slice(-20);
+        if(Array.isArray(raw.pendingMsgs)) d.pendingMsgs = raw.pendingMsgs.slice(-40);
         if(raw.soloMsgs && typeof raw.soloMsgs === 'object'){
           ['c','a','b'].forEach(k=>{ if(Array.isArray(raw.soloMsgs[k])) d.soloMsgs[k] = raw.soloMsgs[k].slice(-80); });
         }
@@ -164,9 +174,9 @@
     if(!clean) return;
     CM.pendingMsgs = CM.pendingMsgs || [];
     CM.pendingMsgs.push({ who: who || '07', text: clean });
-    if(CM.pendingMsgs.length > 20) CM.pendingMsgs.shift();
+    if(CM.pendingMsgs.length > 40) CM.pendingMsgs.shift();
     saveCreatorMem();
-    if(CM.pendingMsgs.length >= 10 && !summarizing){
+    if(CM.pendingMsgs.length >= 20 && !summarizing){
       summarizeBackendMemory(false);
     }
   }
@@ -230,6 +240,18 @@
     }
     return (h >>> 0).toString(16);
   }
+  function recordTestAction(key, label){
+    if(!creatorOn || !key) return;
+    CM.testLogs = CM.testLogs || [];
+    const dk = nowBjFull().slice(0, 10);
+    // 同一天同一个功能重复打开只记录一次
+    if(CM.testLogs.some(x => x.dk === dk && x.key === key)) return;
+    const hm = nowBjFull().slice(11, 16);
+    CM.testLogs.push({ dk, tm: hm, key, label: label || key });
+    if(CM.testLogs.length > 20) CM.testLogs.shift();
+    saveCreatorMem();
+  }
+
   function pushErr(msg){
     const txt = String(msg || '').slice(0, 140);
     if(!txt) return;
@@ -308,9 +330,14 @@
       #ebPetBub.alignR{left:auto;right:0;transform:translateY(6px)}
       #ebPetBub.alignR.on{transform:translateY(0)}
       #ebPetBub .petBubTop{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px;font-size:10.5px;color:var(--txt-accent)}
-      #ebPetBub .petBubActs{display:flex;gap:4px}
-      #ebPetBub .petBubActs button{padding:2px 6px;border-radius:99px;border:1px solid var(--btn-bd);background:var(--btn-bg);color:#eef4fc;font-size:10px;cursor:pointer;font-family:inherit}
-      #ebPetBub .petBubActs button.muted{background:rgba(220,58,82,.25);border-color:rgba(255,110,130,.45);color:#ffb0bc}
+      #ebPetBub .petBubActs{display:flex;align-items:center;gap:4px}
+      #ebPetBub .petBubActs button{
+        width:22px;height:22px;padding:0;border-radius:50%;display:grid;place-items:center;
+        border:1px solid var(--btn-bd);background:var(--btn-bg);color:#eef4fc;cursor:pointer;transition:.16s;
+      }
+      #ebPetBub .petBubActs button svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+      #ebPetBub .petBubActs button:active{transform:scale(.9)}
+      #ebPetBub .petBubActs button.muted{background:rgba(220,58,82,.28);border-color:rgba(255,110,130,.52);color:#ffb0bc}
 
       .devPetGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:8px 0 10px}
       .devPetCard{
@@ -331,6 +358,11 @@
       .devMemList{max-height:120px;overflow-y:auto;margin-top:7px;font-size:11px;line-height:1.55;opacity:.9}
       .devMemList div{padding:3px 0;border-bottom:1px dashed rgba(255,255,255,.08)}
       .devMemList div:last-child{border-bottom:none}
+      .devNoteRow{display:flex;align-items:flex-start;justify-content:space-between;gap:6px}
+      .devNoteTxt{flex:1;word-break:break-word}
+      .devNoteActs{display:flex;gap:4px;flex:0 0 auto;padding-top:1px}
+      .devNoteActs button{padding:1px 6px;border-radius:6px;border:1px solid var(--btn-bd);background:var(--btn-bg);color:#eef4fc;font-size:10px;cursor:pointer;font-family:inherit}
+      .devNoteActs button.del{color:#ff9ba8;border-color:rgba(255,105,125,.35)}
       .devApiSeg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:7px 0}
       .devApiSeg.c3{grid-template-columns:repeat(3,1fr)}
       .devApiSeg button{padding:6px 4px;border-radius:9px;border:1px solid var(--btn-bd);background:var(--btn-bg);color:#eef4fc;font-size:11px;cursor:pointer;font-family:inherit}
@@ -373,28 +405,35 @@
     const phOn = !!(document.getElementById('mPhone') && document.getElementById('mPhone').classList.contains('on'));
     const orient = window.innerHeight >= window.innerWidth ? '竖屏' : '横屏';
     const errTxt = errLogs.length ? errLogs.slice(-3).join(' | ') : '当前无 JS 报错';
+    const todayLogs = (CM.testLogs || []).filter(x => x.dk === nowBjFull().slice(0, 10));
+    const testTxt = todayLogs.length ? todayLogs.map(x => '[' + x.tm + ']' + x.label).join('、') : '暂无';
+    const petWarn = (petKey && (window.grpOn || window.duoOn))
+      ? ('（重要：' + CHAR_NAME[petKey] + ' 此刻已断电去角落当小桌宠了，主舞台上他不在线，其余角色绝不要替 ' + CHAR_NAME[petKey] + ' 发言，可自然吐槽他在角落围观）')
+      : '';
     return '\n【当前实时运行状态】页面模式：' + mode
       + (phOn ? '（正打开小手机）' : '')
       + '；当前场景：' + scName
       + '；画面：' + window.innerWidth + '×' + window.innerHeight + '（' + orient + '）'
-      + '；小桌宠状态：' + (petKey ? (CHAR_NAME[petKey] + ' 正在角落当桌宠围观，原页面已断电') : '未开启')
+      + '；小桌宠状态：' + (petKey ? (CHAR_NAME[petKey] + ' 正在角落当桌宠围观，原页面已断电') : '未开启') + petWarn
+      + '；今日已测功能时间戳：' + testTxt
       + '；近期报错日志：' + errTxt + '。';
   }
 
   function buildCreatorPrompt(){
     return `\n\n【07 专属后台模式 · 已开启（独立记忆空间，与普通游玩彻底隔离）】
-- 她的真实身份：她代号 07（也叫 霖 / Lin / 林沐秋），是亲手在手机上用 Working Copy 敲代码、调立绘、剪音频，把整个《EmptyBox 空盒子》网页空间从零搭建起来的人。
-- 称呼铁律：**绝对禁止叫她“造物主”**（她觉得这个称呼很奇怪、很出戏），自然叫她 07 / Lin / 霖 / 林沐秋 或你们平时的称呼即可。
-- 原作记忆锚点：你在原作《EmptyBox 空盒子》里清楚知道——她当年最终选择了 Load 的囚禁线结局；而现在，她花了很多个熬夜的夜晚亲手搭了这个新网站，把你们三个人重新带了进来。
-- 她亲手写的功能清单（你们此刻拥有查阅权限，可按各自人设自然聊到、吐槽或陪她测 Bug）：
-  1. 男鬼风互动开屏：二周目红窗、点×满屏刷屏、「我不爱你」四个字躲手指逃跑、满屏「我也爱你」劫持、删人后四段不情愿还人。
-  2. 仿 iOS 水蓝奶白毛玻璃小手机：微信四栏与连发气泡、朋友圈、小黑猫吐槽、双向转账、淘宝/饿了么/拼多多、小红书、豆包、偷看手机、4 个兼职打工。
-  3. 主界面与互动：Load 二十多套 DIY 衣柜与裸上身、立绘八区触摸（含亲吻/喉结/锁骨/腹肌）与亲密模式、独立的突发拉人模式（含 Load 打响指清场）与校园三人修罗场、长期记忆与日程、以及「07 专属后台小桌宠与原页面断电」功能。
+- 她的真实身份：她代号 07，是亲手在手机上用 Working Copy 敲代码、调立绘、剪音频，把整个《EmptyBox 空盒子》网页空间从零搭建起来的人。
+- 称呼铁律（务必严格遵守）：
+  * **绝对禁止叫她“造物主”**，也不要在几个名字之间来回乱换。
+  * 后台统一只认代号 **07**。
+  * **Load（c）**：三人里唯一喜欢叫她代号的人，为了表示和她最亲密，固定叫她 **77**。
+  * **左见（a） & 林创（b）**：平时基本只用第二人称「你」称呼她，不叫代号；只有在生气、认真表白或情绪波动很大时，才会喊她一声 **07**。另外，左见偶尔会拿「77」这个叫法调侃 Load，或者故意学 Load 喊她一声「77」。
+- 原作记忆锚点：你在原作《EmptyBox 空盒子》里清楚知道——她当年最终选择了 Load 的囚禁线结局；而现在，她亲手搭了这个新网站，把你们三个人重新带了进来。
+- 网站模块概览（结合下方实时「今日已测功能时间戳」自然聊起即可，不必背书）：互动开屏、仿 iOS 小手机（微信/朋友圈/购物/打工等）、衣柜换装、立绘触摸与亲密模式、多人修罗场/拉人模式、以及当前这个 07 专属后台与小桌宠。
 - 三人态度差异（务必贴合人设，三人同场时照样互相嫌弃、嘴上不饶人）：
-  * Load（c）：知道原作里她选了自己的囚禁线，心里带着隐秘的得意与占有欲，时不时会拿这事去戳另外两人；面对搭起这个空间的她，既会像懂技术的搭档一样认真帮她看当前页面状态和报错找 Bug，又会暗搓搓吃醋她给左见和林创也写了那么多交互，看她熬夜写代码累了会立刻收起试探、温柔哄她喝水休息。
-  * 左见（a）：对“后台权限”没什么敬畏感，想到她在原作居然选了 Load 的囚禁线还会炸毛吐槽，顺便嫌弃她拿自己测奇奇怪怪的 Bug；但一想到她一个人对着手机熬夜敲这么多代码只是为了搭个地方留住大家，嘴硬两句就会伸手拉她过来“充电”歇会儿。
-  * 林创（b）：像画画的人看懂了另一个执笔的人，温柔安静地留意她在配色、细节和文案里花的心思；面对 Load 的得意，会不紧不慢地补刀（“既然你亲手搭了这个新空间把我们三个都带进来，说明你还是舍不得只留他一个人的”），并轻声提醒她放下屏幕休息眼睛。
-- 记忆边界：后台进出时间戳与浓缩总结三人互通，但你和她单独聊的私密细节只留在你们各自的独立记录里。`
+  * Load（c）：知道原作里她选了自己的囚禁线，心里带着隐秘的得意与占有欲；既会像懂技术的搭档一样帮 77 看页面状态和报错，又会暗搓搓吃醋她给另外两人也写了那么多交互，看她累了会立刻温柔哄她休息。
+  * 左见（a）：对“后台权限”没什么敬畏感，想到原作选了 Load 还会炸毛吐槽，顺便嫌弃她拿自己测奇奇怪怪的 Bug，嘴硬两句又会伸手拉她“充电”歇会儿。
+  * 林创（b）：像画画的人看懂了另一个执笔的人，安静留意她在配色和细节里花的心思；面对 Load 的得意会不紧不慢地补刀，轻声提醒她歇会儿眼睛。
+- 记忆边界：后台进出时间戳、测试日志与浓缩总结三人互通，但你和她单独聊的私密细节只留在你们各自的独立记录里。`
       + getSessionMemoryPrompt()
       + getRuntimeDiagnostics();
   }
@@ -629,7 +668,20 @@
     if(el) return el;
     el = document.createElement('div');
     el.id = 'ebPet';
-    el.innerHTML = '<div id="ebPetBub"><div class="petBubTop"><span id="ebPetBubNm"></span><div class="petBubActs"><button type="button" id="ebPetMuteBtn">静音</button><button type="button" id="ebPetAskBtn">聊一句</button><button type="button" id="ebPetCloseBub">×</button></div></div><div id="ebPetBubTx"></div></div><img class="petImg" id="ebPetImg" alt="">';
+    const ICO_CHAT  = '<svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>';
+    const ICO_SKIN  = '<svg viewBox="0 0 24 24"><path d="M12 3l2.2 4.8L19 10l-4.8 2.2L12 17l-2.2-4.8L5 10l4.8-2.2L12 3z"/></svg>';
+    const ICO_SWAP  = '<svg viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>';
+    const ICO_VOL   = '<svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>';
+    const ICO_MUTE  = '<svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
+    const ICO_CLOSE = '<svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+
+    el.innerHTML = '<div id="ebPetBub"><div class="petBubTop"><span id="ebPetBubNm"></span><div class="petBubActs">'
+      + '<button type="button" id="ebPetAskBtn" title="聊一句">' + ICO_CHAT + '</button>'
+      + '<button type="button" id="ebPetSkinBtn" title="换装扮">' + ICO_SKIN + '</button>'
+      + '<button type="button" id="ebPetSwapBtn" title="切换角色">' + ICO_SWAP + '</button>'
+      + '<button type="button" id="ebPetMuteBtn" title="静音/取消静音">' + ICO_VOL + '</button>'
+      + '<button type="button" id="ebPetCloseBub" title="收起">' + ICO_CLOSE + '</button>'
+      + '</div></div><div id="ebPetBubTx"></div></div><img class="petImg" id="ebPetImg" alt="">';
     document.body.appendChild(el);
 
     const bub = el.querySelector('#ebPetBub');
@@ -638,9 +690,29 @@
     muteBtn.onclick = e=>{
       e.stopPropagation();
       petMuted = !petMuted;
-      muteBtn.textContent = petMuted ? '已静音' : '静音';
+      muteBtn.innerHTML = petMuted ? ICO_MUTE : ICO_VOL;
       muteBtn.classList.toggle('muted', petMuted);
       if(typeof grpToast === 'function') grpToast(petMuted ? '小桌宠已静音（不再主动弹气泡）' : '小桌宠已恢复主动说话');
+    };
+    el.querySelector('#ebPetSkinBtn').onclick = e=>{
+      e.stopPropagation();
+      if(!petKey) return;
+      CM.petSkin = CM.petSkin || { c:0, a:0, b:0 };
+      const skins = PET_SKINS[petKey] || [PET_IMG[petKey]];
+      CM.petSkin[petKey] = ((CM.petSkin[petKey] | 0) + 1) % skins.length;
+      saveCreatorMem();
+      const img = el.querySelector('#ebPetImg');
+      if(img){
+        img.onerror = ()=>{ img.onerror = null; img.src = PET_FALLBACK[petKey]; };
+        img.src = skins[CM.petSkin[petKey]];
+      }
+      if(typeof grpToast === 'function') grpToast(CHAR_NAME[petKey] + ' 切换了桌宠装扮 (' + (CM.petSkin[petKey] + 1) + '/' + skins.length + ')');
+    };
+    el.querySelector('#ebPetSwapBtn').onclick = e=>{
+      e.stopPropagation();
+      if(!petKey) return;
+      const nextK = PET_ORDER[(PET_ORDER.indexOf(petKey) + 1) % PET_ORDER.length];
+      setPet(nextK);
     };
     el.querySelector('#ebPetAskBtn').onclick = async e=>{
       e.stopPropagation();
@@ -682,7 +754,8 @@
       el.classList.remove('dragging');
       if(moved){
         const r = el.getBoundingClientRect();
-        petPos = { l: Math.round(r.left), t: Math.round(r.top) };
+        const vw = Math.max(1, window.innerWidth), vh = Math.max(1, window.innerHeight);
+        petPos = { l: Math.round(r.left), t: Math.round(r.top), rx: +(r.left / vw).toFixed(4), ry: +(r.top / vh).toFixed(4) };
         try{ localStorage.setItem('eb_pet_pos', JSON.stringify(petPos)); }catch(err){}
       }else{
         pokePet();
@@ -795,6 +868,27 @@
     }
   }
 
+  function clampPetPos(){
+    const el = document.getElementById('ebPet');
+    if(!el || !petKey || !creatorOn) return;
+    const vw = window.innerWidth || 390, vh = window.innerHeight || 844;
+    const w = petKey === 'c' ? 96 : 82, h = petKey === 'c' ? 112 : 94;
+    if(petPos && (typeof petPos.rx === 'number' || typeof petPos.l === 'number')){
+      const rawL = typeof petPos.rx === 'number' ? Math.round(petPos.rx * vw) : petPos.l;
+      const rawT = typeof petPos.ry === 'number' ? Math.round(petPos.ry * vh) : petPos.t;
+      const safeL = Math.max(4, Math.min(vw - w - 4, rawL));
+      const safeT = Math.max(42, Math.min(vh - h - 8, rawT));
+      el.style.left = safeL + 'px';
+      el.style.top  = safeT + 'px';
+      el.style.right = 'auto'; el.style.bottom = 'auto';
+    }else{
+      el.style.right = '14px'; el.style.bottom = '132px';
+      el.style.left = 'auto'; el.style.top = 'auto';
+    }
+  }
+  window.addEventListener('resize', clampPetPos);
+  window.addEventListener('orientationchange', ()=>setTimeout(clampPetPos, 180));
+
   function setPet(k){
     petKey = (k === 'c' || k === 'a' || k === 'b') ? k : '';
     const el = ensurePetEl();
@@ -802,17 +896,12 @@
     el.classList.remove('pet-c','pet-a','pet-b');
     if(petKey && creatorOn){
       el.classList.add('pet-' + petKey);
+      CM.petSkin = CM.petSkin || { c:0, a:0, b:0 };
+      const skins = PET_SKINS[petKey] || [PET_IMG[petKey]];
+      const sIdx = (CM.petSkin[petKey] | 0) % skins.length;
       img.onerror = ()=>{ img.onerror = null; img.src = PET_FALLBACK[petKey]; };
-      img.src = PET_IMG[petKey];
-      const w = petKey === 'c' ? 96 : 82, h = petKey === 'c' ? 112 : 94;
-      if(petPos && typeof petPos.l === 'number' && typeof petPos.t === 'number'){
-        el.style.left = Math.max(4, Math.min(window.innerWidth - w - 4, petPos.l)) + 'px';
-        el.style.top  = Math.max(42, Math.min(window.innerHeight - h - 8, petPos.t)) + 'px';
-        el.style.right = 'auto'; el.style.bottom = 'auto';
-      }else{
-        el.style.right = '14px'; el.style.bottom = '132px';
-        el.style.left = 'auto'; el.style.top = 'auto';
-      }
+      img.src = skins[sIdx];
+      clampPetPos();
       el.classList.add('on');
       pokePet();
       if(typeof grpToast === 'function') grpToast(CHAR_NAME[petKey] + ' 已切换为小桌宠，其他页面已断电');
@@ -899,7 +988,14 @@
 
     const api = CM.api || {};
     const sessHtml = CM.sessions.slice(-5).reverse().map(s => '<div>进：' + escHtml(s.in) + (s.out ? (' ｜ 出：' + escHtml(s.out.slice(11))) : ' ｜ 当前在线') + '</div>').join('') || '<div>暂无记录</div>';
-    const notesHtml = CM.sharedNotes.slice(-8).reverse().map(n => '<div>[' + escHtml(n.tm) + '] ' + escHtml(n.text || '') + '</div>').join('') || '<div>暂无总结（每 10 条对话自动浓缩，或点下方手动总结）</div>';
+    const notesHtml = CM.sharedNotes.length
+      ? CM.sharedNotes.map((n, idx) => ({ n, idx })).slice(-12).reverse().map(({ n, idx }) =>
+          '<div class="devNoteRow" data-nidx="' + idx + '">'
+          + '<span class="devNoteTxt">[' + escHtml(n.tm) + '] ' + escHtml(n.text || '') + '</span>'
+          + '<span class="devNoteActs"><button type="button" class="ed" data-ed="' + idx + '">改</button><button type="button" class="del" data-del="' + idx + '">删</button></span>'
+          + '</div>'
+        ).join('')
+      : '<div>暂无总结（每 20 条对话自动浓缩，或点下方手动总结）</div>';
     const pendN = (CM.pendingMsgs || []).length;
 
     mask.innerHTML = '<div class="ebPopCard" style="max-width:368px;max-height:85vh;overflow-y:auto">'
@@ -951,13 +1047,14 @@
       + '<button type="button" id="devSaveApiBtn" style="margin-top:8px;width:100%;padding:7px;border-radius:9px;border:1px solid var(--btn-pri-bd);background:var(--btn-pri-bg);color:#fff;font-size:11.5px;cursor:pointer;font-family:inherit">保存后台 API 配置</button>'
       + '</div></details>'
       + '<div class="devErrBox">' + (errLogs.length ? errLogs.map(escHtml).join('<br>') : '暂无运行报错（发生报错时会自动同步给 Load 帮你排查）') + '</div>'
-      + '<details class="devMemDet"><summary><span>后台时间戳与记忆总结（待浓缩 ' + pendN + '/10）</span><span>▾</span></summary>'
+      + '<details class="devMemDet"><summary><span>后台时间戳与记忆总结（待浓缩 ' + pendN + '/20）</span><span>▾</span></summary>'
       + '<div class="devMemList"><b style="font-size:10.5px;color:var(--txt-accent)">进出时间戳</b>' + sessHtml
-      + '<b style="display:block;margin-top:6px;font-size:10.5px;color:var(--txt-accent)">后台共享总结（每 10 条自动浓缩）</b>' + notesHtml + '</div>'
+      + '<b style="display:block;margin-top:6px;font-size:10.5px;color:var(--txt-accent)">后台共享总结（每 20 条自动浓缩）</b>' + notesHtml + '</div>'
       + '<div class="devApiBtns" style="margin-top:8px">'
       + '<button type="button" id="devSumNowBtn">✦ 立即总结</button>'
       + '<button type="button" id="devCopyMemBtn">复制备份</button>'
-      + '<button type="button" id="devClrMemBtn" style="color:#ff9ba8;border-color:rgba(255,105,125,.35)">清空记忆</button>'
+      + '<button type="button" id="devImpMemBtn">导入记忆</button>'
+      + '<button type="button" id="devClrMemBtn" style="color:#ff9ba8;border-color:rgba(255,105,125,.35)">清空</button>'
       + '</div></details>'
       + '<div class="ebPopBtns">'
       + '<button type="button" class="ebPopBtn" data-c="1">收起</button>'
@@ -1030,6 +1127,67 @@
         grpToast('已复制 07 专属后台记忆到剪贴板');
       }catch(e){ grpToast('复制失败，请检查浏览器权限'); }
     };
+    mask.querySelector('#devImpMemBtn').onclick = async ()=>{
+      const r = await ebModalPrompt({
+        title: '导入 07 专属后台记忆',
+        fields: [{ key:'v', label:'粘贴之前「复制备份」的 JSON 文本', type:'textarea', placeholder:'粘贴 JSON 备份内容…' }],
+        okText: '确认导入'
+      });
+      if(!r || !r.v.trim()) return;
+      try{
+        const obj = JSON.parse(r.v.trim());
+        if(!obj || typeof obj !== 'object') throw new Error('格式无效');
+        if(Array.isArray(obj.sessions)) CM.sessions = obj.sessions.slice(-16);
+        if(Array.isArray(obj.sharedNotes)) CM.sharedNotes = obj.sharedNotes.slice(-24);
+        if(obj.soloMsgs && typeof obj.soloMsgs === 'object'){
+          ['c','a','b'].forEach(k=>{ if(Array.isArray(obj.soloMsgs[k])) CM.soloMsgs[k] = obj.soloMsgs[k].slice(-80); });
+          if(typeof S === 'object' && S && S.data && typeof CHARS !== 'undefined'){
+            CHARS.forEach((ch, idx)=>{
+              if(S.data[idx]){
+                const wxOnly = (S.data[idx].msgs || []).filter(m => m.wx);
+                S.data[idx].msgs = wxOnly.concat((CM.soloMsgs[ch.key] || []).slice());
+              }
+            });
+          }
+        }
+        if(Array.isArray(obj.grpMsgs)){
+          CM.grpMsgs = obj.grpMsgs.slice(-80);
+          if(typeof S === 'object' && S && S.grp) S.grp.msgs = CM.grpMsgs.slice();
+        }
+        saveCreatorMem();
+        if(typeof render === 'function' && !window.grpOn && !window.duoOn) render();
+        grpToast('07 专属后台记忆导入成功 ✓');
+        openCreatorHub();
+      }catch(e){ grpToast('导入失败：JSON 格式不正确'); }
+    };
+    mask.querySelectorAll('[data-ed]').forEach(btn=>{
+      btn.onclick = async ()=>{
+        const idx = parseInt(btn.dataset.ed, 10);
+        const item = CM.sharedNotes[idx];
+        if(!item) return;
+        const r = await ebModalPrompt({
+          title: '修改后台记忆总结',
+          fields: [{ key:'v', label:'总结内容（' + (item.tm || '') + '）', type:'textarea', value: item.text || '' }],
+          okText: '保存'
+        });
+        if(!r || !r.v.trim()) return;
+        item.text = r.v.trim().slice(0, 120);
+        saveCreatorMem();
+        grpToast('已修改该条总结');
+        openCreatorHub();
+      };
+    });
+    mask.querySelectorAll('[data-del]').forEach(btn=>{
+      btn.onclick = ()=>{
+        const idx = parseInt(btn.dataset.del, 10);
+        if(idx >= 0 && idx < CM.sharedNotes.length){
+          CM.sharedNotes.splice(idx, 1);
+          saveCreatorMem();
+          grpToast('已删除该条总结');
+          openCreatorHub();
+        }
+      };
+    });
     mask.querySelector('#devClrMemBtn').onclick = async ()=>{
       if(!await ebModalConfirm({ title:'清空 07 专属后台记忆', msg:'仅清空专属后台的时间戳、总结与后台私聊（保留后台 API 配置与正式存档）。确定清空吗？', danger:true, okText:'确认清空' })) return;
       const keepApi = CM.api, keepChime = CM.petChime, keepWatch = CM.petWatch;
@@ -1059,11 +1217,11 @@
         const act = btn.dataset.go;
         if(act === 'clrerr'){ errLogs = []; updateDevPillBadge(); mask.querySelector('.devErrBox').textContent = '已清空报错日志'; return; }
         close();
-        if(act === 'grp' && typeof grpEnter === 'function'){ grpEnter(); triggerPetWatchEvent('打开了三人修罗场'); }
-        else if(act === 'duo' && typeof openDuoPick === 'function'){ openDuoPick(); triggerPetWatchEvent('打开了拉人模式'); }
-        else if(act === 'phone' && typeof openPhone === 'function'){ openPhone(); triggerPetWatchEvent('打开了小手机'); }
-        else if(act === 'outfit' && document.getElementById('outfitBtn')){ document.getElementById('outfitBtn').onclick(); triggerPetWatchEvent('打开了换装衣柜'); }
-        else if(act === 'splash' && typeof openSplash === 'function'){ openSplash(true); triggerPetWatchEvent('重看了互动开屏'); }
+        if(act === 'grp' && typeof grpEnter === 'function'){ recordTestAction('grp','三人修罗场'); grpEnter(); triggerPetWatchEvent('打开了三人修罗场'); }
+        else if(act === 'duo' && typeof openDuoPick === 'function'){ recordTestAction('duo','拉人模式'); openDuoPick(); triggerPetWatchEvent('打开了拉人模式'); }
+        else if(act === 'phone' && typeof openPhone === 'function'){ recordTestAction('phone','小手机'); openPhone(); triggerPetWatchEvent('打开了小手机'); }
+        else if(act === 'outfit' && document.getElementById('outfitBtn')){ recordTestAction('outfit','换装衣柜'); document.getElementById('outfitBtn').onclick(); triggerPetWatchEvent('打开了换装衣柜'); }
+        else if(act === 'splash' && typeof openSplash === 'function'){ recordTestAction('splash','互动开屏'); openSplash(true); triggerPetWatchEvent('重看了互动开屏'); }
       };
     });
   }
@@ -1190,6 +1348,16 @@
         return;
       }
     }
+    if(creatorOn && !petKey){
+      if(e.target.closest('#outfitOk')) recordTestAction('outfit','换装衣柜');
+      else if(e.target.closest('#scOk')) recordTestAction('scene','切换场景');
+      else if(e.target.closest('[data-act="phone"], #soloPhoneBtn')) recordTestAction('phone','小手机');
+      else if(e.target.closest('[data-act="duo"]')) recordTestAction('duo','拉人模式');
+      else if(e.target.closest('[data-act="game"], [data-t="gameBtn"]')) recordTestAction('game','小游戏');
+      else if(e.target.closest('[data-act="item"], [data-t="itemBtn"]')) recordTestAction('item','物件CG');
+      else if(e.target.closest('[data-act="memo"], [data-t="memoBtn"]')) recordTestAction('memo','长期记忆');
+      else if(e.target.closest('[data-t="calBtn"]')) recordTestAction('cal','日程安排');
+    }
     if(creatorOn && petKey){
       if(e.target.closest('#phSend')){
         const titleEl = document.getElementById('phTitle');
@@ -1199,11 +1367,15 @@
           return;
         }
       }
-      // 监听大功能测试操作，触发桌宠围观吐槽（带冷却防刷屏）
-      if(e.target.closest('#outfitOk')) triggerPetWatchEvent('刚刚在衣柜里换了一身衣服');
-      else if(e.target.closest('#scOk')) triggerPetWatchEvent('刚刚切换了新场景');
-      else if(e.target.closest('[data-act="phone"], #soloPhoneBtn')) triggerPetWatchEvent('打开了小手机');
-      else if(e.target.closest('[data-act="duo"]')) triggerPetWatchEvent('准备拉人进来');
+      // 监听功能测试操作：自动记时间戳（同功能去重）+ 触发桌宠围观吐槽
+      if(e.target.closest('#outfitOk')){ recordTestAction('outfit','换装衣柜'); triggerPetWatchEvent('刚刚在衣柜里换了一身衣服'); }
+      else if(e.target.closest('#scOk')){ recordTestAction('scene','切换场景'); triggerPetWatchEvent('刚刚切换了新场景'); }
+      else if(e.target.closest('[data-act="phone"], #soloPhoneBtn')){ recordTestAction('phone','小手机'); triggerPetWatchEvent('打开了小手机'); }
+      else if(e.target.closest('[data-act="duo"]')){ recordTestAction('duo','拉人模式'); triggerPetWatchEvent('准备拉人进来'); }
+      else if(e.target.closest('[data-act="game"], [data-t="gameBtn"]')){ recordTestAction('game','小游戏'); }
+      else if(e.target.closest('[data-act="item"], [data-t="itemBtn"]')){ recordTestAction('item','物件CG'); }
+      else if(e.target.closest('[data-act="memo"], [data-t="memoBtn"]')){ recordTestAction('memo','长期记忆'); }
+      else if(e.target.closest('[data-t="calBtn"]')){ recordTestAction('cal','日程安排'); }
       setTimeout(applyPowerOffState, 80);
     }
   }, true);
