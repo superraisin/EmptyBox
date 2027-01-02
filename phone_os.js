@@ -109,7 +109,7 @@
     mask.className = 'phSheetMask';
     mask.innerHTML = '<div class="phSheet">' + innerHtml + '</div>';
     host.appendChild(mask);
-    bindFn(mask, ()=>mask.remove());
+    bindFn(mask, ()=>{ if(mask.classList.contains('closing')) return; mask.classList.add('closing'); setTimeout(()=>mask.remove(), 185); });
   }
   function phPickSheet({ title, options }){
     return new Promise(resolve=>{
@@ -119,7 +119,6 @@
         + '</div><div class="phSheetBtns"><button type="button" class="phSheetBtn" data-c="1">取消</button></div>';
       openPhSheet(html, (mask, close)=>{
         const done = v => { close(); resolve(v); };
-        mask.onclick = e=>{ if(e.target === mask) done(null); };
         mask.querySelector('[data-c]').onclick = ()=>done(null);
         mask.querySelectorAll('.phSheetOpt').forEach(b=>{ b.onclick = ()=>done(opts[+b.dataset.i].val); });
       });
@@ -136,7 +135,6 @@
         + '<div class="phSheetBtns"><button type="button" class="phSheetBtn" data-c="1">取消</button><button type="button" class="phSheetBtn pri" data-ok="1">'+esc(okText||'确定')+'</button></div>';
       openPhSheet(html, (mask, close)=>{
         const done = v => { close(); resolve(v); };
-        mask.onclick = e=>{ if(e.target === mask) done(null); };
         mask.querySelector('[data-c]').onclick = ()=>done(null);
         mask.querySelector('[data-ok]').onclick = ()=>{ const out = {}; flds.forEach(f=>{ const el = mask.querySelector('[data-k="'+f.key+'"]'); out[f.key] = el ? el.value : ''; }); done(out); };
         const first = mask.querySelector('input,textarea'); if(first) setTimeout(()=>first.focus(), 60);
@@ -150,7 +148,6 @@
         + '<div class="phSheetBtns"><button type="button" class="phSheetBtn" data-c="1">取消</button><button type="button" class="phSheetBtn '+(danger?'danger':'pri')+'" data-ok="1">'+esc(okText||'确定')+'</button></div>';
       openPhSheet(html, (mask, close)=>{
         const done = v => { close(); resolve(v); };
-        mask.onclick = e=>{ if(e.target === mask) done(false); };
         mask.querySelector('[data-c]').onclick = ()=>done(false);
         mask.querySelector('[data-ok]').onclick = ()=>done(true);
       });
@@ -210,11 +207,18 @@
     return (diff > 0 ? diff : 1) + ' 天';
   }
   async function genAutoLine(chKey, kind, promptHint, fallbackText){
-    const m = CFG.autoApiMode || 'balanced';
-    if(m === 'preset' || m === 'off') return fallbackText;
-    const balCore = ['read_no_reply','late_night','in_person_del','in_person_phone'];
-    const isPhoneEvt = !balCore.includes(kind);
-    if(m === 'balanced' && isPhoneEvt && !(typeof ebShouldRt==='function' && ebShouldRt('phone_event'))) return fallbackText;
+    const wxDaily = ['read_no_reply','pat','late_night','moment_reply','friend_req'];
+    const wxShop  = ['order','work'];
+    if(window._ebRtV2 && typeof ebShouldRt === 'function'){
+      const rtKey = wxDaily.includes(kind) ? 'wx_daily' : (wxShop.includes(kind) ? 'wx_shop' : 'wx_jealous');
+      if(!ebShouldRt(rtKey)) return fallbackText;
+    }else{
+      const m = CFG.autoApiMode || 'balanced';
+      if(m === 'preset' || m === 'off') return fallbackText;
+      const balCore = ['read_no_reply','late_night','in_person_del','in_person_phone'];
+      const isPhoneEvt = !balCore.includes(kind);
+      if(m === 'balanced' && isPhoneEvt && !(typeof ebShouldRt==='function' && ebShouldRt('phone_event'))) return fallbackText;
+    }
     const pApi = (isPhoneEvt && typeof getPhoneApi === 'function') ? getPhoneApi() : null;
     const useSub = !!(pApi && pApi.enabled);
     const apiUrl = useSub ? pApi.base : ebApiEndpoint(CFG.base);
@@ -292,8 +296,9 @@
   }
 
   function phNav(view, subKey, pushHist){
+    const prevView = phView;
     if(phView === 'chat' && view !== 'chat' && window.PH_HOOKS.onLeaveChat) window.PH_HOOKS.onLeaveChat(phSubKey);
-    if(pushHist !== false && phView && phView !== view){ phHistory.push({ v:phView, k:phSubKey, r:phReqId }); if(phHistory.length > 20) phHistory.shift(); }
+    if(pushHist === true && phView && phView !== view){ phHistory.push({ v:phView, k:phSubKey, r:phReqId }); if(phHistory.length > 20) phHistory.shift(); }
     phView = view;
     if(subKey !== undefined) phSubKey = subKey;
     if(view === 'chat'){
@@ -303,6 +308,14 @@
     if(view === 'new_friends'){ P.newReqDot = false; save(); }
     if(view === 'moments'){ P.newMomentDot = false; save(); }
     syncPhoneBadges(); paintPhone();
+    const bEl = $('phBody');
+    if(bEl){
+      const fromHome = (prevView === 'home' && pushHist === true);
+      const cls = pushHist === 'back' ? 'animBack' : (fromHome ? 'animApp' : (pushHist === false ? 'animFade' : 'animIn'));
+      bEl.classList.remove('animIn','animBack','animFade','animApp');
+      void bEl.offsetWidth;
+      bEl.classList.add(cls);
+    }
   }
 
   function openPhone(target){
@@ -348,24 +361,31 @@
     const rBtn = ov.querySelector('#phPinRight');
     const updDots = ()=>{ ov.querySelectorAll('.phPinDots i').forEach((d,i)=>d.classList.toggle('on', i < cur.length)); if(rBtn) rBtn.textContent = cur.length > 0 ? '删除' : '取消'; };
     ov.querySelector('#phPinEmerg').onclick = ()=>grpToast('紧急呼叫仅限演示');
-    rBtn.onclick = ()=>{ if(cur.length>0){ cur=cur.slice(0,-1); updDots(); } else ov.remove(); };
+    const closeOv = ()=>{ if(ov.classList.contains('closing')) return; ov.classList.add('closing'); setTimeout(()=>ov.remove(), 180); };
+    rBtn.onclick = ()=>{ if(cur.length>0){ cur=cur.slice(0,-1); updDots(); } else closeOv(); };
     ov.querySelectorAll('.phPinKey').forEach(b=>{
       b.onclick = ()=>{
         if(cur.length < 4){ cur += b.dataset.k; updDots(); }
-        if(cur.length === 4){ if(cur === P.lockPin){ ov.remove(); onOk && onOk(); } else { grpToast('密码错误'); cur = ''; updDots(); } }
+        if(cur.length === 4){ if(cur === P.lockPin){ closeOv(); onOk && onOk(); } else { grpToast('密码错误'); cur = ''; updDots(); } }
       };
     });
   }
 
   function openAvatarPicker(k){
     avPickChar = k || 'c'; avPickVal = phAvatarOf(avPickChar);
-    if($('avPickTitle')) $('avPickTitle').textContent = phNameOf(avPickChar) + ' · 更换头像';
-    const grid = $('avGrid'), presets = AVATAR_PRESETS[avPickChar] || AVATAR_PRESETS.c;
-    if(grid){
-      grid.innerHTML = presets.map(p=>'<button type="button" class="avOpt'+(avPickVal===p.src?' sel':'')+'" data-src="'+p.src+'"><img src="'+p.src+'" style="object-position:'+p.pos+'" alt=""><span>'+p.lbl+'</span></button>').join('');
-      grid.querySelectorAll('.avOpt').forEach(btn=>{ btn.onclick = ()=>{ avPickVal = btn.dataset.src; grid.querySelectorAll('.avOpt').forEach(x=>x.classList.toggle('sel', x===btn)); }; });
-    }
-    if($('mAvPick')) $('mAvPick').classList.add('on');
+    const presets = AVATAR_PRESETS[avPickChar] || AVATAR_PRESETS.c;
+    const html = '<div class="phSheetTitle">' + esc(phNameOf(avPickChar) + ' · 更换头像') + '</div>'
+      + '<div class="phAvGrid">' + presets.map(p=>'<button type="button" class="phAvOpt'+(avPickVal===p.src?' sel':'')+'" data-src="'+p.src+'"><img src="'+p.src+'" style="object-position:'+p.pos+'" alt=""><span>'+p.lbl+'</span></button>').join('') + '</div>'
+      + '<button type="button" class="phAvUpBtn" data-up="1">＋ 从相册上传自定义头像</button>'
+      + '<div class="phSheetBtns"><button type="button" class="phSheetBtn" data-c="1">取消</button><button type="button" class="phSheetBtn pri" data-ok="1">确定</button></div>';
+    openPhSheet(html, (mask, close)=>{
+      mask.querySelectorAll('.phAvOpt').forEach(btn=>{
+        btn.onclick = ()=>{ avPickVal = btn.dataset.src; mask.querySelectorAll('.phAvOpt').forEach(x=>x.classList.toggle('sel', x===btn)); };
+      });
+      mask.querySelector('[data-up]').onclick = ()=>{ close(); avTarget = avPickChar; if($('phAvInp')){ $('phAvInp').value=''; $('phAvInp').click(); } };
+      mask.querySelector('[data-c]').onclick = close;
+      mask.querySelector('[data-ok]').onclick = ()=>{ if(avPickVal){ P.avatars[avPickChar] = avPickVal; save(); paintPhone(); grpToast('头像已更新'); } close(); };
+    });
   }
 
   /* ---------- 6. 核心渲染调度 paintPhone() + OS 原生视图 ---------- */
@@ -555,9 +575,9 @@
   let _lastBackAt = 0;
   if($('phBack')) $('phBack').onclick = ()=>{
     const now = Date.now(); if(now - _lastBackAt < 180) return; _lastBackAt = now;
-    if(phHistory.length){ const prev = phHistory.pop(); phNav(prev.v, prev.k, false); }
-    else if(phView === 'chat') phNav('wx_chats', '', false);
-    else phNav('home', '', false);
+    if(phHistory.length){ const prev = phHistory.pop(); phNav(prev.v, prev.k, 'back'); }
+    else if(phView === 'chat') phNav('wx_chats', '', 'back');
+    else phNav('home', '', 'back');
   };
   let hbStartY = null, hbSwiped = false;
   if($('phHomeBar')){
@@ -570,16 +590,72 @@
   if($('phMore')) $('phMore').onclick = ()=>{ const fn = window.PH_APP_MORE[phView]; if(typeof fn === 'function') fn(); };
   if($('mPhone')) $('mPhone').onclick = e=>{ if(e.target===$('mPhone')) closePhone(); };
 
-  if($('phFrame') && $('phBack') && !$('phFrame')._ebEdgeV2){
-    $('phFrame')._ebEdgeV2 = true;
-    const phFrame = $('phFrame'), phInd = $('phEdgeBackInd'), phBackBtn = $('phBack');
-    let sx = 0, sy = 0, st = 0, tracking = false, lockedHoriz = false;
-    const canBack = ()=> phView !== 'lock' && phView !== 'home' && !phFrame.querySelector('.phPinOverlay');
-    const resetInd = ()=>{ tracking = false; lockedHoriz = false; if(phInd){ phInd.style.opacity='0'; phInd.style.transform='translateX(-100%)'; phInd.classList.remove('ready'); } };
-    phFrame.addEventListener('touchstart', e=>{ if(e.touches.length !== 1 || !canBack()){ tracking = false; return; } const t = e.touches[0], relX = t.clientX - phFrame.getBoundingClientRect().left; if(relX >= -4 && relX <= 28){ sx = t.clientX; sy = t.clientY; st = Date.now(); tracking = true; lockedHoriz = false; } else tracking = false; }, {passive:true});
-    phFrame.addEventListener('touchmove', e=>{ if(!tracking || e.touches.length !== 1) return; const t = e.touches[0], dx = t.clientX - sx, dy = t.clientY - sy; if(!lockedHoriz){ if(dx < -8 || (Math.abs(dy) > 22 && Math.abs(dy) > dx)){ resetInd(); return; } if(dx > 12 && Math.abs(dy) < dx * 0.8) lockedHoriz = true; } if(lockedHoriz){ if(e.cancelable) e.preventDefault(); if(phInd){ const pull = Math.min(1, Math.max(0, (dx - 8) / 52)); phInd.style.opacity = String(Math.min(1, pull * 1.15)); phInd.style.transform = 'translateX('+((-1+pull)*100).toFixed(1)+'%)'; phInd.classList.toggle('ready', dx >= 54); } } }, {passive:false});
-    phFrame.addEventListener('touchend', e=>{ if(!tracking) return; const t = e.changedTouches && e.changedTouches[0]; const ok = lockedHoriz && t && (t.clientX - sx) >= 54 && Math.abs(t.clientY - sy) < (t.clientX - sx) * 0.85 && (Date.now() - st) < 750 && canBack(); resetInd(); if(ok) phBackBtn.click(); }, {passive:true});
-    phFrame.addEventListener('touchcancel', resetInd, {passive:true});
+  if($('phFrame') && $('phBack') && !$('phFrame')._ebEdgeV3){
+    $('phFrame')._ebEdgeV3 = true;
+    const phFrame = $('phFrame'), phBodyEl = $('phBody'), phBackBtn = $('phBack');
+    let sx = 0, sy = 0, st = 0, lastDx = 0, tracking = false, lockedHoriz = false;
+    const canBack = ()=> phView !== 'lock' && phView !== 'home' && !phFrame.querySelector('.phPinOverlay, .phSheetMask');
+    const clearSwipeStyle = ()=>{
+      if(!phBodyEl) return;
+      phBodyEl.classList.remove('swiping','swipeSnap');
+      phBodyEl.style.transform = '';
+      phBodyEl.style.opacity = '';
+    };
+    const snapBack = ()=>{
+      tracking = false; lockedHoriz = false; lastDx = 0;
+      if(!phBodyEl) return;
+      phBodyEl.classList.remove('swiping');
+      phBodyEl.classList.add('swipeSnap');
+      phBodyEl.style.transform = 'translateX(0px)';
+      phBodyEl.style.opacity = '1';
+      setTimeout(clearSwipeStyle, 250);
+    };
+    phFrame.addEventListener('touchstart', e=>{
+      if(e.touches.length !== 1 || !canBack()){ tracking = false; return; }
+      const t = e.touches[0], relX = t.clientX - phFrame.getBoundingClientRect().left;
+      if(relX >= -4 && relX <= 36){
+        sx = t.clientX; sy = t.clientY; st = Date.now(); lastDx = 0;
+        tracking = true; lockedHoriz = false;
+      }else tracking = false;
+    }, {passive:true});
+    phFrame.addEventListener('touchmove', e=>{
+      if(!tracking || e.touches.length !== 1) return;
+      const t = e.touches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+      if(!lockedHoriz){
+        if(dx < -8 || (Math.abs(dy) > 18 && Math.abs(dy) > dx)){ tracking = false; return; }
+        if(dx > 10 && Math.abs(dy) < dx * 0.85){
+          lockedHoriz = true;
+          if(phBodyEl){ phBodyEl.classList.remove('animIn','animBack','animFade','animApp','swipeSnap'); phBodyEl.classList.add('swiping'); }
+        }
+      }
+      if(lockedHoriz){
+        if(e.cancelable) e.preventDefault();
+        lastDx = Math.max(0, dx);
+        if(phBodyEl){
+          const w = phFrame.clientWidth || 360;
+          const prog = Math.min(1, lastDx / w);
+          phBodyEl.style.transform = 'translateX(' + lastDx.toFixed(1) + 'px)';
+          phBodyEl.style.opacity = String((1 - prog * 0.35).toFixed(3));
+        }
+      }
+    }, {passive:false});
+    phFrame.addEventListener('touchend', ()=>{
+      if(!tracking) return;
+      const dt = Math.max(1, Date.now() - st), vel = lastDx / dt;
+      const w = phFrame.clientWidth || 360;
+      const ok = lockedHoriz && (lastDx >= w * 0.24 || (lastDx >= 36 && vel > 0.32)) && canBack();
+      tracking = false; lockedHoriz = false;
+      if(ok && phBodyEl){
+        phBodyEl.classList.remove('swiping');
+        phBodyEl.classList.add('swipeSnap');
+        phBodyEl.style.transform = 'translateX(' + Math.round(w * 0.38) + 'px)';
+        phBodyEl.style.opacity = '0';
+        setTimeout(()=>{ clearSwipeStyle(); phBackBtn.click(); }, 165);
+      }else{
+        snapBack();
+      }
+    }, {passive:true});
+    phFrame.addEventListener('touchcancel', snapBack, {passive:true});
   }
 
   if($('avPickCancel')) $('avPickCancel').onclick = ()=>$('mAvPick').classList.remove('on');

@@ -248,10 +248,9 @@ window.__EB_VER = Date.now();
     <details class="favDetails" id="phApiDetails">
       <summary>小手机独立 API（选填 · 默认跟随主 API）</summary>
       <p class="gsTip" style="margin:6px 0 8px;font-size:11px;line-height:1.5">负责：淘宝/饿了么/拼多多刷新、小红书热帖、豆包问答、微信小黑猫系统吐槽。</p>
-      <div class="segBtns" id="phApiModeSeg" style="margin:8px 0">
+      <div class="segBtns" id="phApiModeSeg" style="margin:8px 0;grid-template-columns:1fr 1fr">
         <button type="button" class="segBtn on" data-pm="follow">跟随主 API</button>
         <button type="button" class="segBtn" data-pm="custom">独立 API</button>
-        <button type="button" class="segBtn" data-pm="off">关闭（省钱）</button>
       </div>
       <div id="phApiCustomBox" style="display:none">
         <div class="fld" style="margin-bottom:8px;padding-bottom:6px"><label>小手机 Base URL</label><input id="phApiBase" placeholder="https://便宜中转站/v1"></div>
@@ -265,10 +264,9 @@ window.__EB_VER = Date.now();
     <details class="favDetails" id="memApiDetails">
       <summary>记忆与日程独立 API（选填 · 默认跟随主 API）</summary>
       <p class="gsTip" style="margin:6px 0 8px;font-size:11px;line-height:1.5">负责：每日事件记忆自动浓缩、永久档案 AI 一键整理去重、日历按人设生成日程。</p>
-      <div class="segBtns" id="memApiModeSeg" style="margin:8px 0">
+      <div class="segBtns" id="memApiModeSeg" style="margin:8px 0;grid-template-columns:1fr 1fr">
         <button type="button" class="segBtn on" data-mm="follow">跟随主 API</button>
         <button type="button" class="segBtn" data-mm="custom">独立 API</button>
-        <button type="button" class="segBtn" data-mm="off">关闭（省钱）</button>
       </div>
       <div id="memApiCustomBox" style="display:none">
         <div class="fld" style="margin-bottom:8px;padding-bottom:6px"><label>记忆 Base URL</label><input id="memApiBase" placeholder="https://中转站/v1"></div>
@@ -281,10 +279,9 @@ window.__EB_VER = Date.now();
     </details>
     <details class="favDetails" id="gmApiDetails">
       <summary>小游戏独立 API（选填 · 默认跟随主 API）</summary>
-      <div class="segBtns" id="gmApiModeSeg" style="margin:8px 0">
+      <div class="segBtns" id="gmApiModeSeg" style="margin:8px 0;grid-template-columns:1fr 1fr">
         <button type="button" class="segBtn on" data-gm="follow">跟随主 API</button>
         <button type="button" class="segBtn" data-gm="custom">独立 API</button>
-        <button type="button" class="segBtn" data-gm="off">关闭（省钱）</button>
       </div>
       <div id="gmApiCustomBox" style="display:none">
         <div class="fld" style="margin-bottom:8px;padding-bottom:6px"><label>小游戏 Base URL</label><input id="gmApiBase" placeholder="https://便宜中转站/v1"></div>
@@ -297,11 +294,10 @@ window.__EB_VER = Date.now();
     </details>
     <details class="favDetails" id="touchApiDetails">
       <summary>触摸互动独立 API（选填 · 默认跟随主 API）</summary>
-      <p class="gsTip" style="margin:6px 0 8px;font-size:11px;line-height:1.5">负责：立绘触摸（摸头/耳朵/嘴唇/喉结/裸上身等）实时反应；选「仅走预设」则 100% 秒出本地文案不耗额度。</p>
-      <div class="segBtns" id="touchApiModeSeg" style="margin:8px 0">
+      <p class="gsTip" style="margin:6px 0 8px;font-size:11px;line-height:1.5">负责：立绘触摸（摸头/耳朵/嘴唇/喉结/裸上身等）实时反应。</p>
+      <div class="segBtns" id="touchApiModeSeg" style="margin:8px 0;grid-template-columns:1fr 1fr">
         <button type="button" class="segBtn on" data-tm="follow">跟随主 API</button>
         <button type="button" class="segBtn" data-tm="custom">独立 API</button>
-        <button type="button" class="segBtn" data-tm="off">仅走预设</button>
       </div>
       <div id="touchApiCustomBox" style="display:none">
         <div class="fld" style="margin-bottom:8px;padding-bottom:6px"><label>触摸 Base URL</label><input id="touchApiBase" placeholder="https://便宜快速中转站/v1"></div>
@@ -313,33 +309,34 @@ window.__EB_VER = Date.now();
       </div>
     </details>
     <div class="fld"><label>上下文条数</label><input id="sHistN" type="number" min="6" max="200" step="2" placeholder="20"></div>
-    <div class="fld"><label>最大回复 Token（思考模型建议 4096~8192，防 MAX_TOKENS）</label><input id="sMaxTok" type="number" min="256" max="32768" step="256" placeholder="4096"></div>
+    <div class="fld"><label>温度</label><input id="sTemp" type="number" min="0" max="2" step="0.05" placeholder="0.85"></div>
+    <div class="fld"><label>最大回复 Token</label><input id="sMaxTok" type="number" min="256" max="200000" step="1024" placeholder="200000"></div>
     <div class="safeRow">
       <div class="srTxt"><b>角色语音</b><small id="ttsStatHint">已关闭</small></div>
       <button type="button" class="safeSw" id="ttsToggle" aria-label="角色语音开关"></button>
       <button id="ttsLang" style="display:none">念中文</button>
     </div>
-    <div class="segRow">
-      <div class="segHead"><b>自动互动模式</b><small id="autoApiHint">均衡 · 关键触发走 API</small></div>
-      <div class="segBtns" id="autoApiSeg">
-        <button type="button" class="segBtn" data-m="preset">全预设</button>
-        <button type="button" class="segBtn on" data-m="balanced">均衡</button>
-        <button type="button" class="segBtn" data-m="api">全实时</button>
-      </div>
-    </div>
     <details class="favDetails" id="rtDetails">
-      <summary>实时生成细项开关（按需单独开启 · 选全实时时自动全开）</summary>
-      <div class="safeRow" style="margin-top:8px">
-        <div class="srTxt"><b>立绘单点实时生成</b><small>摸头 / 牵手 / 戳脸等单点也走主 API（会有1~2秒加载）</small></div>
-        <button type="button" class="safeSw" id="sRtTouchSw" aria-label="立绘单点实时生成"></button>
+      <summary>实时 API 互动开关（关闭则走本地预设）</summary>
+      <div class="apiActRow" style="margin:8px 0 10px">
+        <button type="button" id="rtAllOnBtn">全部开启</button>
+        <button type="button" id="rtAllOffBtn">全部关闭（纯预设）</button>
       </div>
-      <div class="safeRow">
-        <div class="srTxt"><b>小手机全事件实时生成</b><small>快递签收 / 打工微信 / 小红书 / 偷看抓包 / 撬锁拉黑（优先走小手机副 API）</small></div>
-        <button type="button" class="safeSw" id="sRtPhoneSw" aria-label="小手机全事件实时生成"></button>
-      </div>
+      <div style="font-size:10.5px;color:var(--txt-accent);margin:6px 0 5px">主舞台互动</div>
+      <div class="safeRow"><div class="srTxt"><b>立绘触摸反应</b><small>摸头、戳脸、亲吻、喉结、裸上身等触摸气泡</small></div><button type="button" class="safeSw on" data-rt="touch"></button></div>
+      <div class="safeRow"><div class="srTxt"><b>衣柜换装评价</b><small>给角色换完衣服后的即时评价</small></div><button type="button" class="safeSw on" data-rt="outfit"></button></div>
+      <div class="safeRow"><div class="srTxt"><b>出门地图偶遇</b><small>去图书馆、老街、画室、菜鸟驿站等偶遇打招呼</small></div><button type="button" class="safeSw on" data-rt="map"></button></div>
+      <div class="safeRow"><div class="srTxt"><b>亲密模式开场</b><small>情欲满 100 进入亲密氛围时的第一句开场</small></div><button type="button" class="safeSw on" data-rt="intimate"></button></div>
+      <div class="safeRow"><div class="srTxt"><b>修罗场 / 拉人事件</b><small>三人偶遇开场、拉人进来、请人离开与留场承接</small></div><button type="button" class="safeSw on" data-rt="group"></button></div>
+      <div style="font-size:10.5px;color:var(--txt-accent);margin:10px 0 5px">小手机与社交</div>
+      <div class="safeRow"><div class="srTxt"><b>微信日常触发</b><small>已读不回追问、拍一拍回复、深夜催睡、朋友圈评论、好友申请</small></div><button type="button" class="safeSw on" data-rt="wx_daily"></button></div>
+      <div class="safeRow"><div class="srTxt"><b>购物与打工联动</b><small>网购寄给他签收、外卖投喂、打工结束后的微信反应</small></div><button type="button" class="safeSw on" data-rt="wx_shop"></button></div>
+      <div class="safeRow"><div class="srTxt"><b>吃醋与抓包事件</b><small>当面玩手机吃醋、偷看抓包、撬锁/拉黑/免打扰、小红书小号回复</small></div><button type="button" class="safeSw on" data-rt="wx_jealous"></button></div>
+      <div style="font-size:10.5px;color:var(--txt-accent);margin:10px 0 5px">记忆与日程</div>
+      <div class="safeRow"><div class="srTxt"><b>记忆自动总结</b><small>每满 20 条对话自动浓缩、亲密结束写入永久记忆</small></div><button type="button" class="safeSw on" data-rt="memo_sum"></button></div>
+      <div class="safeRow" style="margin-bottom:2px"><div class="srTxt"><b>日程 AI 生成</b><small>按人设一键填入一周日程</small></div><button type="button" class="safeSw on" data-rt="cal_ai"></button></div>
     </details>
 
-    <div class="fld"><label>温度 <span id="sTv">0.85</span></label><input id="sTemp" type="range" min="0" max="1.4" step="0.05" style="padding:0"></div>
     <details class="favDetails">
       <summary>Fish Audio 语音（选填 · 支持自定义克隆音色）</summary>
       <div class="fld" style="margin:8px 0 6px;padding-bottom:6px"><label>接口地址（默认官方，可填反代解决跨域）</label><input id="fishBase" placeholder="https://api.fish.audio/v1/tts"></div>
@@ -493,8 +490,13 @@ window.__EB_VER = Date.now();
     </div>
     <div id="memoSecDaily" style="display:none">
       <div class="memoTimeline" id="memoTimeline">暂无每日时间轴记录</div>
-      <p class="memoSubHint">每天最多自动记 8 条，累计较多时会自动总结浓缩（你也可以直接编辑）。</p>
-      <textarea id="memoDailyArea" style="width:100%;min-height:110px;max-height:30vh;padding:9px 11px;border-radius:11px;font-size:12.5px;line-height:1.65;color:#f4eef8;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);outline:none;font-family:inherit;resize:vertical" placeholder="例如：[2026-12-24] 一起做了饭，约好周末去游乐场"></textarea>
+      <p class="memoSubHint">每满 20 条对话自动总结，也可随时手动总结或直接编辑。</p>
+      <textarea id="memoDailyArea" style="width:100%;min-height:110px;max-height:30vh;padding:9px 11px;border-radius:11px;font-size:12.5px;line-height:1.65;color:var(--txt-hi);background:var(--btn-bg);border:1px solid var(--btn-bd);outline:none;font-family:inherit;resize:vertical" placeholder="例如：[2026-12-24] 一起做了饭，约好周末去游乐场"></textarea>
+      <div class="row" style="margin-top:7px"><button type="button" id="memoSumNowBtn">✦ 立即总结近期对话</button></div>
+      <details class="favDetails" style="margin-top:8px">
+        <summary>自定义总结要求（控制 AI 怎么总结）</summary>
+        <textarea id="memoSumPrompt" rows="3" style="width:100%;margin-top:8px;padding:8px 10px;border-radius:10px;font-size:12px;line-height:1.55;color:var(--txt-hi);background:var(--btn-bg);border:1px solid var(--btn-bd);outline:none;font-family:inherit;resize:vertical" placeholder="留空使用默认详细总结模板…"></textarea>
+      </details>
     </div>
     <details class="favDetails" style="margin-top:12px">
       <summary>记忆与存档 · 导入 / 导出</summary>

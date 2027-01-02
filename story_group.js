@@ -1,6 +1,11 @@
 /* ================= 模块 4A：音频、剧情 CG、多人同场与拉人修罗场模式 (story_group.js) ================= */
 (function(){
   const _T = window.EB_TEXTS || {};
+  function closePopMask(mask){
+    if(!mask || mask.classList.contains('closing')) return;
+    mask.classList.add('closing');
+    setTimeout(()=>mask.remove(), 185);
+  }
   /* ---------- 1. BGM、音效与音量控制 ---------- */
   let BGM_VOL = Math.max(0, Math.min(1, parseFloat(localStorage.getItem('eb_bgm_vol') || '0.30')));
   let _ebAudioCtx = null;
@@ -712,7 +717,7 @@
         const ci = grpIdx(k), d = S.data[ci]; if(!d) return;
         let txt = (fallbackMap && fallbackMap[k]) || '……刚才就这么走了？回我一下消息。';
         const api = (typeof getPhoneApi === 'function') ? getPhoneApi() : { enabled: !!(CFG.base && CFG.key), base: ebApiEndpoint(CFG.base), key: CFG.key, model: CFG.model };
-        if(api.enabled && CFG.autoApiMode !== 'off'){
+        if(api.enabled && (typeof ebShouldRt !== 'function' || ebShouldRt('group'))){
           try{
             const res = await fetch(api.base, {
               method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+api.key},
@@ -964,7 +969,7 @@
   }
 
   async function grpAskEvent(eventPrompt, fallbackList){
-    if(!CFG.base || !CFG.key || CFG.autoApiMode === 'off') return fallbackList;
+    if(!CFG.base || !CFG.key || (typeof ebShouldRt === 'function' && !ebShouldRt('group'))) return fallbackList;
     if($('grpWho')) $('grpWho').innerHTML = '';
     if($('grpTx')) $('grpTx').innerHTML = '<span style="color:#8f8296;font-size:13px">……</span>';
     try{
@@ -1157,13 +1162,13 @@
     mask.querySelectorAll('[data-go]').forEach(btn=>{
       btn.onclick = ()=>{
         const k = btn.dataset.go;
-        mask.remove();
+        closePopMask(mask);
         const others = ['c','a','b'].filter(x => x !== k);
         leaveGrpToSolo(k, CHAR_DEFAULT_SCENE[k], '', others);
       };
     });
     mask.querySelector('[data-stay]').onclick = async ()=>{
-      mask.remove();
+      closePopMask(mask);
       const stayFb = ((_T.grp && _T.grp.stay) || []).map(it => ({ k:it.k, emo:it.emo, t:ebTpl(it.t, { scene: grpSceneName() }) }));
       grpBusy = true;
       const lines = await grpAskEvent('她决定谁也不跟，就留在「'+grpSceneName()+'」继续和你们三个待在一起。', stayFb);
@@ -1192,13 +1197,13 @@
     mask.querySelectorAll('[data-go]').forEach(btn=>{
       btn.onclick = ()=>{
         const k = btn.dataset.go;
-        mask.remove();
+        closePopMask(mask);
         const others = ['c','a','b'].filter(x => x !== k);
         leaveGrpToSolo(k, matchSceneByReason(reasonTxt, k), reasonTxt, others);
       };
     });
     mask.querySelector('[data-no]').onclick = ()=>{
-      mask.remove();
+      closePopMask(mask);
       // 随机 1~2 位被拒绝的角色错峰发微信
       const pool = ['c','a','b'].sort(()=>Math.random()-0.5).slice(0, 2);
       leaveGrpToHome(reasonTxt, pool);
@@ -1221,8 +1226,7 @@
       + '<button type="button" class="ebPopBtn pri" data-ok="1">离开</button>'
       + '</div></div>';
     document.body.appendChild(mask);
-    const close = ()=>mask.remove();
-    mask.onclick = e=>{ if(e.target === mask) close(); };
+    const close = ()=>closePopMask(mask);
     mask.querySelector('[data-c]').onclick = close;
     mask.querySelector('[data-direct]').onclick = ()=>{
       close();
@@ -1302,6 +1306,18 @@
     grpRender(); save();
 
     grpBusy = true;
+    if(window.ebCreatorOn){
+      const devGrpFb = [
+        { k:'c', emo:'smile', t:'（他关掉后台悬浮日志，扫了眼旁边两人，冲你弯了弯眼）77，进后台测试三人同场了？先说好，待会儿报错我帮你看，另外两个多余的就别管了。' },
+        { k:'a', emo:'grin', t:'（左见抱起胳膊嗤笑一声）哟，刚进后台就摆起架子了？你别听他的，今天想测什么功能直接说，我配合。' },
+        { k:'b', emo:'smile', t:'（林创安静站在另一侧，轻声开口）……三个人都在后台，确实比平时热闹。别太累了，慢慢测就好。' }
+      ];
+      const devPrompt = '现在是 07 专属后台模式的三人同场！她刚打开后台三人模式进来测试或找你们聊天。注意称呼铁律：Load 叫她 77，左见和林创用「你」，绝对不要叫造物主，也不要演成普通校园偶遇。三个人照样互相吐槽、各自贴合人设打招呼。';
+      const lines = await grpAskEvent(devPrompt, devGrpFb);
+      await grpPlay(lines, { autoEnd: true });
+      grpBusy = false; save();
+      return;
+    }
     const openFb = campusOpenPreset(sc.name);
     const openPrompt = '你们三个在学校的「'+sc.name+'」意外撞见了她和彼此！三个人第一反应都有点无语无奈，而且都想把她单独带走。';
     const lines = await grpAskEvent(openPrompt, openFb);
@@ -1515,7 +1531,7 @@
   }
 
   async function duoAskEvent(eventDesc, orderIdxs, fallbackList, extraIdxs){
-    if(!CFG.base || !CFG.key || CFG.autoApiMode === 'off') return fallbackList;
+    if(!CFG.base || !CFG.key || (typeof ebShouldRt === 'function' && !ebShouldRt('group'))) return fallbackList;
     const wait = document.createElement('p'); wait.style.cssText = 'color:#8f8296;font-size:13px'; wait.textContent = '……';
     textEl.innerHTML = ''; textEl.appendChild(wait);
     try{
@@ -1630,7 +1646,7 @@
     const li = L_INDEX(), d = S.data[li]; if(!d) return;
     let txt = ebTpl((_T.duo && _T.duo.loadPostLeaveWx) || '');
     const api = (typeof getPhoneApi === 'function') ? getPhoneApi() : { enabled: !!(CFG.base && CFG.key), base: ebApiEndpoint(CFG.base), key: CFG.key, model: CFG.model };
-    if(api.enabled && CFG.autoApiMode !== 'off'){
+    if(api.enabled && (typeof ebShouldRt !== 'function' || ebShouldRt('group'))){
       try{
         const res = await fetch(api.base, {
           method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+api.key},
@@ -1892,8 +1908,7 @@
       + '<div class="ebPopBtns"><button type="button" class="ebPopBtn" data-c="1">取消</button><button type="button" class="ebPopBtn pri" data-ok="1">请他们离开</button></div>'
       + '</div>';
     document.body.appendChild(mask);
-    const close = ()=>mask.remove();
-    mask.onclick = e=>{ if(e.target === mask) close(); };
+    const close = ()=>closePopMask(mask);
     mask.querySelector('[data-c]').onclick = close;
     mask.querySelectorAll('.duoLeaveCard').forEach(btn=>{
       btn.onclick = ()=>{
@@ -2024,8 +2039,7 @@
       + '<div class="ebPopBtns"><button type="button" class="ebPopBtn" data-c="1">取消</button><button type="button" class="ebPopBtn pri" data-ok="1">拉进来</button></div>'
       + '</div>';
     document.body.appendChild(mask);
-    const close = ()=>mask.remove();
-    mask.onclick = e=>{ if(e.target === mask) close(); };
+    const close = ()=>closePopMask(mask);
     mask.querySelector('[data-c]').onclick = close;
     mask.querySelectorAll('.duoLeaveCard').forEach(btn=>{
       btn.onclick = ()=>{

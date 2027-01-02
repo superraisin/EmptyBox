@@ -244,10 +244,10 @@ body.grp #grpHistBtn{display:grid}
 .qhTitle svg,#qhClose svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2}
 .qhActs{display:flex;gap:6px}
 #qhOpenLog{padding:3px 9px;border-radius:999px;font-size:10.5px;color:#e8f0fc;background:var(--btn-bg);border:1px solid var(--btn-bd);cursor:pointer}
-#qhClose{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--btn-bg);border:1px solid var(--btn-bd);color:#e8f0fc;cursor:pointer}
-.qhList{max-height:28vh;overflow-y:auto;display:flex;flex-direction:column;gap:7px}
-.qhItem{font-size:12.5px;line-height:1.6;padding:6px 9px;border-radius:10px;background:var(--btn-bg);border:1px solid var(--btn-bd)}
-.qhWho{font-size:10.5px;font-weight:600;margin-right:6px}
+#qhClose{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;background:transparent;border:none;color:var(--txt-md);cursor:pointer}
+.qhList{max-height:28vh;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
+.qhItem{font-size:11.5px;line-height:1.55;padding:6px 9px;border-radius:10px;background:var(--btn-bg);border:1px solid var(--btn-bd);color:var(--txt-hi)}
+.qhWho{font-size:10px;font-weight:600;margin-right:6px}
 
 #opts{display:flex;flex-direction:column;gap:7px;margin-top:8px}
 #opts button{all:unset;padding:9px 13px;border-radius:11px;font-size:13px;color:#f2f6fc;background:var(--btn-bg);border:1px solid var(--btn-bd);cursor:pointer}
@@ -331,6 +331,7 @@ body.grp #grpHistBtn{display:grid}
 .sc,.it{position:relative;width:100%;height:0;padding-bottom:56.25%;border-radius:9px;overflow:hidden;border:1px solid rgba(255,255,255,.14);cursor:pointer}
 .sc img,.it img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .sc span,.it span{position:absolute;left:0;right:0;bottom:0;padding:3px 6px;font-size:10px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.82))}
+.sc .none{position:absolute;inset:0;display:grid;place-items:center;background:var(--btn-bg);color:var(--txt-md);font-size:12px;letter-spacing:.1em}
 .oc{padding:0;border-radius:12px;overflow:hidden;background:var(--btn-bg);border:1px solid var(--btn-bd);color:#f2f6fc;cursor:pointer;display:flex;flex-direction:column}
 .ocThumb{position:relative;width:100%;height:108px;overflow:hidden;background:radial-gradient(circle at 50% 45%,rgba(255,255,255,.22),rgba(24,18,34,.85))}
 .ocThumb img{position:absolute;left:50%;transform:translateX(-50%);width:92%;height:auto;top:-66px;pointer-events:none}
@@ -422,6 +423,7 @@ body.grp #grpHistBtn{display:grid}
 .memoTabs,.memoSecTabs{display:flex;gap:6px;margin-bottom:8px}
 .memoTab,.memoSecTab{flex:1;padding:7px 4px;font-size:12px;text-align:center}
 #memoArea{min-height:130px;resize:vertical}
+.memoSubHint{font-size:11px;line-height:1.55;color:var(--txt-md);margin:6px 0 8px}
 .logHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
 .logHeadBtns{display:flex;gap:7px}
 .logClearTop{padding:6px 10px;border-radius:10px;font-size:11.5px;color:#ff9ba8;background:rgba(210,36,64,.16);border:1px solid rgba(255,105,125,.32);cursor:pointer}
@@ -471,7 +473,11 @@ body.grp #grpHistBtn{display:grid}
 #grpToast.phLight{background:rgba(240,248,255,.94);border-color:rgba(138,186,238,.65);color:#1b3656;font-weight:600}
 
 @keyframes ebPopFade{from{opacity:0}to{opacity:1}}
+@keyframes ebPopFadeOut{from{opacity:1}to{opacity:0}}
 @keyframes ebPopIn{from{opacity:0;transform:translateY(14px) scale(.95)}to{opacity:1;transform:none}}
+@keyframes ebPopOut{from{opacity:1;transform:none}to{opacity:0;transform:translateY(10px) scale(.95)}}
+.ebPopMask.closing{animation:ebPopFadeOut .18s ease forwards!important;pointer-events:none!important}
+.ebPopMask.closing .ebPopCard{animation:ebPopOut .18s cubic-bezier(.4,0,1,1) forwards!important}
 .ebPopMask{position:fixed;inset:0;z-index:9998;background:rgba(8,10,18,.56);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:18px;animation:ebPopFade .22s ease both}
 .ebPopCard{width:100%;max-width:340px;padding:16px 16px 14px;border-radius:18px;background:var(--g-card);border:none;backdrop-filter:blur(26px);-webkit-backdrop-filter:blur(26px);box-shadow:var(--g-sh-lg);color:var(--txt-hi);animation:ebPopIn .28s cubic-bezier(.22,1,.36,1) both}
 .ebPopTitle{font-size:14.5px;font-weight:600;margin-bottom:8px;color:var(--txt-accent)}

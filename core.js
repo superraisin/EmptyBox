@@ -93,7 +93,7 @@ if(!S.calendar || typeof S.calendar !== 'object') S.calendar = {};
 
 let CFG = Object.assign({
   herName:'', gameName:'', herBirthday:'', userPersona:'',
-  base:'', model:'', key:'', temp:0.85, histN:20, maxTokens:4096,
+  base:'', model:'', key:'', temp:0.85, histN:20, maxTokens:200000, memSumPrompt:'',
   figScale:100, autoApiMode:'balanced',
   phApiMode:'follow', phApiBase:'', phApiKey:'', phApiModel:'',
   memApiMode:'follow', memApiBase:'', memApiKey:'', memApiModel:'',
@@ -115,7 +115,6 @@ function ebModelsEndpoint(base){
   return /\/v1$/i.test(b) ? (b + '/models') : (b + '/v1/models');
 }
 function _pickSubApi(mode, base, key, model){
-  if(mode === 'off') return { enabled:false, base:'', key:'', model:'' };
   if(mode === 'custom' && base && key) return { enabled:true, base:ebApiEndpoint(base), key, model:model || CFG.model };
   const ok = !!(CFG.base && CFG.key);
   return { enabled:ok, base:ebApiEndpoint(CFG.base), key:CFG.key, model:CFG.model };
@@ -124,15 +123,22 @@ const getPhoneApi = ()=> _pickSubApi(CFG.phApiMode || 'follow', CFG.phApiBase, C
 const getMemApi   = ()=> _pickSubApi(CFG.memApiMode || 'follow', CFG.memApiBase, CFG.memApiKey, CFG.memApiModel);
 const getGameApi  = ()=> _pickSubApi(CFG.gmApiMode || 'follow', CFG.gmApiBase, CFG.gmApiKey, CFG.gmApiModel);
 const getTouchApi = ()=> _pickSubApi(CFG.touchApiMode || 'follow', CFG.touchApiBase, CFG.touchApiKey, CFG.touchApiModel);
-const ebMaxTok    = minTok => Math.max(minTok || 0, Math.min(32768, parseInt(CFG.maxTokens, 10) || 4096));
+const ebMaxTok    = minTok => Math.max(minTok || 0, Math.min(200000, parseInt(CFG.maxTokens, 10) || 200000));
 const isLoadOmni  = ()=> CFG.loadOmniscient !== false;
+const RT_KEYS = ['touch','outfit','map','intimate','group','wx_daily','wx_shop','wx_jealous','memo_sum','cal_ai'];
+if(!CFG.rtFlags || typeof CFG.rtFlags !== 'object'){
+  const defOn = !(CFG.autoApiMode === 'preset' || CFG.autoApiMode === 'off');
+  CFG.rtFlags = {};
+  RT_KEYS.forEach(k=>{ CFG.rtFlags[k] = defOn; });
+}
+window._ebRtV2 = true;
 window.ebShouldRt = function(kind){
-  const m = CFG.autoApiMode || 'balanced';
-  if(m === 'preset' || m === 'off') return false;
-  if(m === 'api') return true;
-  if(kind === 'touch_single') return !!CFG.rtTouchSingle;
-  if(kind === 'phone_event') return !!CFG.rtPhoneAll;
-  return false;
+  if(window.ebCreatorOn) return true;
+  const f = CFG.rtFlags || {};
+  if(kind === 'touch_single') return f.touch !== false;
+  if(kind === 'intimate_open') return f.intimate !== false;
+  if(kind === 'phone_event') return f.wx_daily !== false || f.wx_shop !== false || f.wx_jealous !== false;
+  return f[kind] !== false;
 };
 
 const ebIdb = (function(){
@@ -327,8 +333,7 @@ function ebModalPrompt({ title, fields, okText }){
         + '</div>').join('')
       + '<div class="ebPopBtns"><button type="button" class="ebPopBtn" data-c="1">取消</button><button type="button" class="ebPopBtn pri" data-ok="1">'+escHtml(okText||'确定')+'</button></div></div>';
     document.body.appendChild(mask);
-    const done = v => { mask.remove(); resolve(v); };
-    mask.onclick = e=>{ if(e.target === mask) done(null); };
+    const done = v => { if(mask.classList.contains('closing')) return; mask.classList.add('closing'); setTimeout(()=>{ mask.remove(); resolve(v); }, 185); };
     mask.querySelector('[data-c]').onclick = ()=>done(null);
     mask.querySelector('[data-ok]').onclick = ()=>{ const out = {}; flds.forEach(f=>{ const el = mask.querySelector('[data-k="'+f.key+'"]'); out[f.key] = el ? el.value : ''; }); done(out); };
     const first = mask.querySelector('input,textarea'); if(first) setTimeout(()=>first.focus(), 60);
@@ -343,8 +348,7 @@ function ebModalConfirm({ title, msg, danger, okText }){
       + (msg ? '<div class="ebPopMsg">'+escHtml(msg)+'</div>' : '')
       + '<div class="ebPopBtns"><button type="button" class="ebPopBtn" data-c="1">取消</button><button type="button" class="ebPopBtn '+(danger?'danger':'pri')+'" data-ok="1">'+escHtml(okText||'确定')+'</button></div></div>';
     document.body.appendChild(mask);
-    const done = v => { mask.remove(); resolve(v); };
-    mask.onclick = e=>{ if(e.target === mask) done(false); };
+    const done = v => { if(mask.classList.contains('closing')) return; mask.classList.add('closing'); setTimeout(()=>{ mask.remove(); resolve(v); }, 185); };
     mask.querySelector('[data-c]').onclick = ()=>done(false);
     mask.querySelector('[data-ok]').onclick = ()=>done(true);
   });
@@ -924,6 +928,7 @@ async function soloSend(optsArg){
       if(p.invGame && typeof openInviteModal === 'function') setTimeout(()=>openInviteModal(p.invGame, p.invMsg), 420);
       if(p.intimateEnd && typeof window.finishIntimateNormal === 'function') window.finishIntimateNormal(S.cur);
       if(typeof window.checkIntimateTrigger === 'function') window.checkIntimateTrigger();
+      if(!window.ebCreatorOn && typeof window.maybeAutoSummarizeNormal === 'function') window.maybeAutoSummarizeNormal(S.cur);
       save();
     }, trg);
     if(typeof holdCheck === 'function') holdCheck();
@@ -1222,7 +1227,7 @@ function saveMemoAreaToData(k){
         updateLocPill();
 
         let line = fb.text, emo = fb.emo || ch.base;
-        if(CFG.base && CFG.key && (CFG.autoApiMode !== 'off' && CFG.autoApiMode !== 'preset')){
+        if(CFG.base && CFG.key && ebShouldRt('map')){
           clearText();
           const wait = document.createElement('p'); wait.style.cssText = 'color:#8f8296;font-size:13px'; wait.textContent = '……';
           textEl.appendChild(wait);
@@ -1386,7 +1391,7 @@ function saveMemoAreaToData(k){
     $('calClose').onclick = ()=>{ save(); $('mCalendar').classList.remove('on'); grpToast('日程已保存'); };
   }
   if($('calAddBtn')) $('calAddBtn').onclick = async ()=>{
-    const r = await ebModalPrompt({ title:'手动添加日程', fields:[{key:'d', label:'日期（YYYY-MM-DD）', value:calMode==='month'?calSel:bjDateKey()},{key:'t', label:'日程内容', placeholder:'例如：和 Load 去图书馆'},{key:'tm', label:'时段（上午/下午/晚上）', value:'下午'}], okText:'添加' });
+    const r = await ebModalPrompt({ title:'手动添加日程', fields:[{key:'d', label:'日期（YYYY-MM-DD）', value:calMode==='month'?calSel:bjDateKey()},{key:'t', label:'日程内容', placeholder:'例如：和 Load 去图书馆'},{key:'tm', label:'时间或时段（如 19:30 或 上午/下午/晚上）', value:'下午'}], okText:'添加' });
     if(!r || !r.t.trim()) return;
     const dk = /^\d{4}-\d{2}-\d{2}$/.test(r.d.trim()) ? r.d.trim() : bjDateKey();
     S.calendar[dk] = S.calendar[dk] || []; S.calendar[dk].push({t:r.t.trim(), tm:(r.tm||'下午').trim()}); save(); paintCal();
@@ -1437,8 +1442,8 @@ function saveMemoAreaToData(k){
 
   if($('setBtn')) $('setBtn').onclick = ()=>{
     $('sBase').value = CFG.base||''; $('sModel').value = CFG.model||''; $('sKey').value = CFG.key||'';
-    $('sTemp').value = CFG.temp||0.85; $('sTv').textContent = CFG.temp||0.85;
-    if($('sHistN')) $('sHistN').value = CFG.histN||20; if($('sMaxTok')) $('sMaxTok').value = CFG.maxTokens||4096;
+    $('sTemp').value = CFG.temp!=null ? CFG.temp : 0.85; if($('sTv')) $('sTv').textContent = $('sTemp').value;
+    if($('sHistN')) $('sHistN').value = CFG.histN||20; if($('sMaxTok')) $('sMaxTok').value = CFG.maxTokens||200000;
     if($('phApiBase')) $('phApiBase').value = CFG.phApiBase||''; if($('phApiKey')) $('phApiKey').value = CFG.phApiKey||''; if($('phApiModel')) $('phApiModel').value = CFG.phApiModel||'';
     if($('memApiBase')) $('memApiBase').value = CFG.memApiBase||''; if($('memApiKey')) $('memApiKey').value = CFG.memApiKey||''; if($('memApiModel')) $('memApiModel').value = CFG.memApiModel||'';
     if($('gmApiBase')) $('gmApiBase').value = CFG.gmApiBase||''; if($('gmApiKey')) $('gmApiKey').value = CFG.gmApiKey||''; if($('gmApiModel')) $('gmApiModel').value = CFG.gmApiModel||'';
@@ -1448,11 +1453,11 @@ function saveMemoAreaToData(k){
     if(typeof ttsPaint==='function') ttsPaint();
     $('mSet').classList.add('on');
   };
-  if($('sTemp')) $('sTemp').oninput = e=>$('sTv').textContent = e.target.value;
+  if($('sTemp')) $('sTemp').oninput = e=>{ if($('sTv')) $('sTv').textContent = e.target.value; };
   if($('setCancel')) $('setCancel').onclick = ()=>$('mSet').classList.remove('on');
   if($('setSave')) $('setSave').onclick = ()=>{
     CFG.base = $('sBase').value.trim(); CFG.model = $('sModel').value.trim(); CFG.key = $('sKey').value.trim();
-    CFG.temp = +$('sTemp').value || 0.85; CFG.histN = parseInt($('sHistN').value,10) || 20; CFG.maxTokens = parseInt($('sMaxTok').value,10) || 4096;
+    const _tv = parseFloat($('sTemp').value); CFG.temp = isNaN(_tv) ? 0.85 : Math.max(0, Math.min(2, _tv)); CFG.histN = parseInt($('sHistN').value,10) || 20; CFG.maxTokens = parseInt($('sMaxTok').value,10) || 200000;
     if($('phApiBase')) CFG.phApiBase = $('phApiBase').value.trim(); if($('phApiKey')) CFG.phApiKey = $('phApiKey').value.trim(); if($('phApiModel')) CFG.phApiModel = $('phApiModel').value.trim();
     if($('memApiBase')) CFG.memApiBase = $('memApiBase').value.trim(); if($('memApiKey')) CFG.memApiKey = $('memApiKey').value.trim(); if($('memApiModel')) CFG.memApiModel = $('memApiModel').value.trim();
     if($('gmApiBase')) CFG.gmApiBase = $('gmApiBase').value.trim(); if($('gmApiKey')) CFG.gmApiKey = $('gmApiKey').value.trim(); if($('gmApiModel')) CFG.gmApiModel = $('gmApiModel').value.trim();
@@ -1521,7 +1526,6 @@ window.addEventListener('load', ()=>{
     $('mItem').classList.remove('on');
     $('itActImg').src = s; $('itActName').textContent = name; $('mItemAct').classList.add('on');
   };
-  if($('mItemAct')) $('mItemAct').onclick = e=>{ if(e.target===$('mItemAct')) $('mItemAct').classList.remove('on'); };
   if($('itActView')) $('itActView').onclick = ()=>{ if(!curItemAct) return; $('mItemAct').classList.remove('on'); showItem(curItemAct.k); };
   if($('itActSend')) $('itActSend').onclick = async ()=>{
     if(!curItemAct) return;
@@ -1611,6 +1615,120 @@ window.addEventListener('load', ()=>{
     const r = await ebModalPrompt({ title:'粘贴导入记忆 / 存档', fields:[{key:'v', label:'JSON 文本', type:'textarea', placeholder:'请粘贴之前导出的 JSON 文本'}], okText:'导入' });
     if(r && r.v.trim()) applyImportedJson(r.v.trim());
   };
+  const DEFAULT_NORM_SUM_PROMPT = '请把下面这段她与角色的近期对话浓缩成一段详细摘要（120～180字，不要换行、不要加前缀）。务必保留：1. 发生了什么事/聊了什么核心话题；2. 角色的关键态度、情绪波动、吃醋或亲密互动细节与原话关键词；3. 两人之间是否定下了后续约定，方便之后自然接话。';
+  let normSumBusy = false;
+  async function summarizeNormalMemory(key, manual){
+    if(normSumBusy) return;
+    const d = memoTargetObj(key);
+    if(!d) return;
+    const rawList = key === 'grp'
+      ? (d.msgs || []).slice(-20)
+      : (d.msgs || []).filter(m => !m.g && !m.wx).slice(-20);
+    if(rawList.length < 2){
+      if(manual) grpToast('近期对话太少，暂无需总结');
+      return;
+    }
+    const api = getMemApi();
+    if(!api.enabled){
+      if(manual) grpToast('请先在接口设置中开启记忆 API');
+      return;
+    }
+    normSumBusy = true;
+    if(manual) grpToast('正在总结近期对话…');
+    try{
+      const whoNm = key === 'grp' ? '众人' : ((CHARS.find(c=>c.key===key)||CHARS[0]).disp || '他');
+      const transcript = rawList.map(m => (m.r === 'user' ? '她' : (m.k ? ((CHARS.find(c=>c.key===m.k)||{}).disp || whoNm) : whoNm)) + '：' + stripMeta(m.c)).join('\n');
+      const sysPrompt = (CFG.memSumPrompt && CFG.memSumPrompt.trim()) ? CFG.memSumPrompt.trim() : DEFAULT_NORM_SUM_PROMPT;
+      const res = await fetch(api.base, {
+        method:'POST',
+        headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + api.key },
+        body: JSON.stringify({ model:api.model, temperature:0.3, max_tokens:ebMaxTok(1024), messages:[{ role:'system', content:sysPrompt }, { role:'user', content:transcript }] })
+      });
+      const out = (await res.json())?.choices?.[0]?.message?.content?.trim();
+      if(out){
+        d.dailySummary = d.dailySummary || [];
+        d.dailySummary.push({ date: bjDateKey(), text: out.replace(/\s+/g, ' ').slice(0, 320) });
+        if(d.dailySummary.length > 24) d.dailySummary.shift();
+        d._lastSumCount = (d.msgs || []).filter(m => !m.g && !m.wx).length;
+        save();
+        if($('mMemo') && $('mMemo').classList.contains('on')) paintMemoModal();
+        if(manual) grpToast('对话总结已写入每日时间轴 ✓');
+      }
+    }catch(e){
+      if(manual) grpToast('总结失败：请检查记忆 API 设置');
+    }finally{
+      normSumBusy = false;
+    }
+  }
+  window.maybeAutoSummarizeNormal = function(ci){
+    const ch = CHARS[ci], d = S.data[ci];
+    if(!ch || !d) return;
+    const cnt = (d.msgs || []).filter(m => !m.g && !m.wx).length;
+    const last = d._lastSumCount | 0;
+    if(cnt - last >= 20 && ebShouldRt('memo_sum')){
+      d._lastSumCount = cnt;
+      summarizeNormalMemory(ch.key, false);
+    }
+  };
+  const _oPaintMemo2 = paintMemoModal;
+  paintMemoModal = function(){
+    _oPaintMemo2();
+    if($('memoSumPrompt')) $('memoSumPrompt').value = CFG.memSumPrompt || '';
+  };
+  if($('memoSumPrompt')) $('memoSumPrompt').onchange = ()=>{ CFG.memSumPrompt = $('memoSumPrompt').value.trim(); saveCfg(); grpToast('总结要求已保存'); };
+  if($('memoSumNowBtn')) $('memoSumNowBtn').onclick = ()=>{
+    if($('memoSumPrompt')){ CFG.memSumPrompt = $('memoSumPrompt').value.trim(); saveCfg(); }
+    summarizeNormalMemory(memoCurKey, true);
+  };
+
+  // 日程提前 5 分钟主动提醒引擎（支持具体时间 HH:MM 及 上午/下午/晚上 时段）
+  function checkCalendarReminders(){
+    try{
+      if(document.querySelector('.ebPopMask')) return;
+      const dk = bjDateKey();
+      const evs = (S.calendar && S.calendar[dk]) || [];
+      if(!evs.length) return;
+      const hm = bjTimeHM().split(':');
+      const nowMin = (parseInt(hm[0], 10) || 0) * 60 + (parseInt(hm[1], 10) || 0);
+      let remMap = {};
+      try{ remMap = JSON.parse(localStorage.getItem('eb_cal_reminded') || '{}'); }catch(e){}
+      if(remMap._dk !== dk) remMap = { _dk: dk };
+      for(let i = 0; i < evs.length; i++){
+        const ev = evs[i];
+        if(!ev || !ev.t) continue;
+        const tmStr = String(ev.tm || '').trim();
+        let targetMin = -1, dispTm = tmStr;
+        const mt = tmStr.match(/(\d{1,2})[:：](\d{2})/);
+        if(mt){
+          targetMin = (parseInt(mt[1], 10) || 0) * 60 + (parseInt(mt[2], 10) || 0);
+          dispTm = String(mt[1]).padStart(2,'0') + ':' + mt[2];
+        }else if(tmStr.includes('上午')){ targetMin = 9 * 60; dispTm = '上午 09:00'; }
+        else if(tmStr.includes('下午')){ targetMin = 14 * 60; dispTm = '下午 14:00'; }
+        else if(tmStr.includes('晚上')){ targetMin = 19 * 60 + 30; dispTm = '晚上 19:30'; }
+        if(targetMin < 0) continue;
+        const diff = targetMin - nowMin;
+        const rk = dk + '|' + tmStr + '|' + ev.t;
+        if(diff >= 0 && diff <= 5 && !remMap[rk]){
+          remMap[rk] = 1;
+          try{ localStorage.setItem('eb_cal_reminded', JSON.stringify(remMap)); }catch(e){}
+          const mask = document.createElement('div');
+          mask.className = 'ebPopMask';
+          mask.innerHTML = '<div class="ebPopCard">'
+            + '<div class="ebPopTitle">日程提醒 · ' + escHtml(dispTm) + '</div>'
+            + '<div class="ebPopMsg">' + (diff === 0 ? '到时间啦：' : ('还有 ' + diff + ' 分钟：')) + '\n' + escHtml(ev.t) + '</div>'
+            + '<div class="ebPopBtns"><button type="button" class="ebPopBtn pri" data-ok="1">知道了</button></div>'
+            + '</div>';
+          document.body.appendChild(mask);
+          const closeRem = ()=>{ if(mask.classList.contains('closing')) return; mask.classList.add('closing'); setTimeout(()=>mask.remove(), 185); };
+          mask.querySelector('[data-ok]').onclick = closeRem;
+          break;
+        }
+      }
+    }catch(e){}
+  }
+  setTimeout(checkCalendarReminders, 5000);
+  setInterval(checkCalendarReminders, 30000);
+
   if($('memoAiCleanBtn')) $('memoAiCleanBtn').onclick = async ()=>{
     const ta = $('memoArea'), raw = ta ? ta.value.trim() : ''; if(!raw){ grpToast('当前永久档案为空'); return; }
     const api = getMemApi();
@@ -1628,7 +1746,7 @@ window.addEventListener('load', ()=>{
     const b = new Date(bjDateKey()+'T00:00:00'), mon = new Date(b.getTime() - ((b.getDay()||7)-1)*86400000);
     const wks = [0,1,2,3,4,5,6].map(i=>{ const d = new Date(mon.getTime()+i*86400000); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); });
     const api = getMemApi();
-    if(!api.enabled){
+    if(!api.enabled || !ebShouldRt('cal_ai')){
       const demo = [['睡懒觉','去图书馆','逛夜市'],['画画','喝奶茶','听歌'],['整理房间','驿站拿快递','追剧'],['出门散步','去画室','写日记'],['逛街','咖啡馆','听乐队演出'],['补觉','做甜品','看电影'],['买菜','做饭','早点休息']];
       wks.forEach((dk, i)=>{ S.calendar[dk] = [{tm:'上午',t:demo[i][0]},{tm:'下午',t:demo[i][1]},{tm:'晚上',t:demo[i][2]}]; });
       save(); if($('calTabWeek')) $('calTabWeek').click(); grpToast('已按默认模板填入本周日程'); return;
@@ -1648,26 +1766,33 @@ window.addEventListener('load', ()=>{
   // 6. 接口设置：独立 API 开关、自动互动三档、拉取模型列表/选模型弹窗/测试连接
   function syncApiSegs(){
     const setSeg = (segId, attr, val, boxId)=>{
-      document.querySelectorAll('#'+segId+' .segBtn').forEach(b=>b.classList.toggle('on', b.getAttribute(attr)===val));
-      if(boxId && $(boxId)) $(boxId).style.display = val==='custom' ? 'block' : 'none';
+      const v = val === 'custom' ? 'custom' : 'follow';
+      document.querySelectorAll('#'+segId+' .segBtn').forEach(b=>b.classList.toggle('on', b.getAttribute(attr)===v));
+      if(boxId && $(boxId)) $(boxId).style.display = v==='custom' ? 'block' : 'none';
     };
     setSeg('phApiModeSeg', 'data-pm', CFG.phApiMode||'follow', 'phApiCustomBox');
     setSeg('memApiModeSeg', 'data-mm', CFG.memApiMode||'follow', 'memApiCustomBox');
     setSeg('gmApiModeSeg', 'data-gm', CFG.gmApiMode||'follow', 'gmApiCustomBox');
     setSeg('touchApiModeSeg', 'data-tm', CFG.touchApiMode||'follow', 'touchApiCustomBox');
-    const am = CFG.autoApiMode || 'balanced';
-    setSeg('autoApiSeg', 'data-m', am);
-    if($('autoApiHint')) $('autoApiHint').textContent = am==='preset' ? '全预设 · 全部秒出文案，不消耗额度' : (am==='api' ? '全实时 · 除开屏与固定CG外全走 API' : '均衡 · 关键触发走 API');
-    if($('sRtTouchSw')) $('sRtTouchSw').classList.toggle('on', am==='api' || !!CFG.rtTouchSingle);
-    if($('sRtPhoneSw')) $('sRtPhoneSw').classList.toggle('on', am==='api' || !!CFG.rtPhoneAll);
+    const f = CFG.rtFlags || {};
+    document.querySelectorAll('#rtDetails .safeSw[data-rt]').forEach(sw=>{
+      sw.classList.toggle('on', f[sw.dataset.rt] !== false);
+    });
   }
-  if($('sRtTouchSw')) $('sRtTouchSw').onclick = ()=>{ CFG.rtTouchSingle = !CFG.rtTouchSingle; saveCfg(); syncApiSegs(); };
-  if($('sRtPhoneSw')) $('sRtPhoneSw').onclick = ()=>{ CFG.rtPhoneAll = !CFG.rtPhoneAll; saveCfg(); syncApiSegs(); };
+  document.querySelectorAll('#rtDetails .safeSw[data-rt]').forEach(sw=>{
+    sw.onclick = ()=>{
+      CFG.rtFlags = CFG.rtFlags || {};
+      const k = sw.dataset.rt;
+      CFG.rtFlags[k] = !(CFG.rtFlags[k] !== false);
+      saveCfg(); syncApiSegs();
+    };
+  });
+  if($('rtAllOnBtn')) $('rtAllOnBtn').onclick = ()=>{ CFG.rtFlags = CFG.rtFlags || {}; RT_KEYS.forEach(k=>{ CFG.rtFlags[k] = true; }); saveCfg(); syncApiSegs(); grpToast('已全部开启实时 API 互动'); };
+  if($('rtAllOffBtn')) $('rtAllOffBtn').onclick = ()=>{ CFG.rtFlags = CFG.rtFlags || {}; RT_KEYS.forEach(k=>{ CFG.rtFlags[k] = false; }); saveCfg(); syncApiSegs(); grpToast('已全部关闭（仅走本地预设）'); };
   document.querySelectorAll('#phApiModeSeg .segBtn').forEach(b=>{ b.onclick = ()=>{ CFG.phApiMode = b.dataset.pm; syncApiSegs(); }; });
   document.querySelectorAll('#memApiModeSeg .segBtn').forEach(b=>{ b.onclick = ()=>{ CFG.memApiMode = b.dataset.mm; syncApiSegs(); }; });
   document.querySelectorAll('#gmApiModeSeg .segBtn').forEach(b=>{ b.onclick = ()=>{ CFG.gmApiMode = b.dataset.gm; syncApiSegs(); }; });
   document.querySelectorAll('#touchApiModeSeg .segBtn').forEach(b=>{ b.onclick = ()=>{ CFG.touchApiMode = b.dataset.tm; syncApiSegs(); }; });
-  document.querySelectorAll('#autoApiSeg .segBtn').forEach(b=>{ b.onclick = ()=>{ CFG.autoApiMode = b.dataset.m; saveCfg(); syncApiSegs(); }; });
   const _oSetBtn = $('setBtn') && $('setBtn').onclick;
   if($('setBtn')) $('setBtn').onclick = ()=>{ _oSetBtn && _oSetBtn(); syncApiSegs(); };
 
@@ -1974,9 +2099,9 @@ const INTIMATE_PROMPT_CORE = _T.intimatePromptCore || '';
       + '<button type="button" class="ebPopBtn" data-k="peck">轻吻</button>'
       + '<button type="button" class="ebPopBtn" data-k="tease">逗吻</button>'
       + '<button type="button" class="ebPopBtn pri" data-k="deep">深吻</button>'
-      + '</div></div>';
+      + '</div><div class="ebPopBtns" style="margin-top:8px"><button type="button" class="ebPopBtn" data-c="1">取消</button></div></div>';
     document.body.appendChild(mask);
-    mask.onclick = e=>{ if(e.target === mask) mask.remove(); };
+    const cBtn = mask.querySelector('[data-c]'); if(cBtn) cBtn.onclick = ()=>{ mask.classList.add('closing'); setTimeout(()=>mask.remove(), 185); };
     mask.querySelectorAll('[data-k]').forEach(btn=>{
       btn.onclick = ()=>{ const k = btn.dataset.k; mask.remove(); triggerKiss(k, x, y); };
     });
@@ -1999,7 +2124,7 @@ const INTIMATE_PROMPT_CORE = _T.intimatePromptCore || '';
 
     let line = ebTpl(fb.t);
     const tApi = getTouchApi();
-    if(tApi.enabled && (CFG.autoApiMode !== 'off' && CFG.autoApiMode !== 'preset')){
+    if(tApi.enabled && ebShouldRt('touch')){
       showTouchBubble('嘴唇 · ' + KLABEL[kind], '……', kind==='deep' || kind==='tease');
       try{
         const msgs = buildMessages();
@@ -2030,9 +2155,9 @@ const INTIMATE_PROMPT_CORE = _T.intimatePromptCore || '';
       + '<div class="ebPopMsg">' + escHtml(cfg.msg) + '</div>'
       + '<div class="ebPopBtns" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'
       + cfg.opts.map(o=>'<button type="button" class="ebPopBtn'+(o[2]?' pri':'')+'" data-b="'+o[0]+'">'+o[1]+'</button>').join('')
-      + '</div></div>';
+      + '</div><div class="ebPopBtns" style="margin-top:8px"><button type="button" class="ebPopBtn" data-c="1">取消</button></div></div>';
     document.body.appendChild(mask);
-    mask.onclick = e=>{ if(e.target === mask) mask.remove(); };
+    const cBtn = mask.querySelector('[data-c]'); if(cBtn) cBtn.onclick = ()=>{ mask.classList.add('closing'); setTimeout(()=>mask.remove(), 185); };
     mask.querySelectorAll('[data-b]').forEach(btn=>{
       btn.onclick = ()=>{ const k = btn.dataset.b; mask.remove(); triggerBarePart(zone, k, x, y); };
     });
@@ -2054,7 +2179,7 @@ const INTIMATE_PROMPT_CORE = _T.intimatePromptCore || '';
 
     let line = ebTpl(fb.t);
     const tApi = getTouchApi();
-    if(tApi.enabled && (CFG.autoApiMode !== 'off' && CFG.autoApiMode !== 'preset')){
+    if(tApi.enabled && ebShouldRt('touch')){
       showTouchBubble(ZONE_LABEL[zone] + ' · ' + actLbl, '……', isIntense);
       try{
         const msgs = buildMessages();
@@ -2088,9 +2213,9 @@ const INTIMATE_PROMPT_CORE = _T.intimatePromptCore || '';
       + '<button type="button" class="ebPopBtn" data-n="bite">轻咬</button>'
       + '<button type="button" class="ebPopBtn" data-n="lick">舔舐</button>'
       + '<button type="button" class="ebPopBtn pri" data-n="suck">吮吸</button>'
-      + '</div></div>';
+      + '</div><div class="ebPopBtns" style="margin-top:8px"><button type="button" class="ebPopBtn" data-c="1">取消</button></div></div>';
     document.body.appendChild(mask);
-    mask.onclick = e=>{ if(e.target === mask) mask.remove(); };
+    const cBtn = mask.querySelector('[data-c]'); if(cBtn) cBtn.onclick = ()=>{ mask.classList.add('closing'); setTimeout(()=>mask.remove(), 185); };
     mask.querySelectorAll('[data-n]').forEach(btn=>{
       btn.onclick = ()=>{ const k = btn.dataset.n; mask.remove(); triggerNeck(k, x, y); };
     });
@@ -2112,7 +2237,7 @@ const INTIMATE_PROMPT_CORE = _T.intimatePromptCore || '';
 
     let line = ebTpl(fb.t);
     const tApi = getTouchApi();
-    if(tApi.enabled && (CFG.autoApiMode !== 'off' && CFG.autoApiMode !== 'preset')){
+    if(tApi.enabled && ebShouldRt('touch')){
       showTouchBubble('喉结 · ' + NLABEL[kind], '……', isIntense);
       try{
         const msgs = buildMessages();
@@ -2141,7 +2266,7 @@ const INTIMATE_PROMPT_CORE = _T.intimatePromptCore || '';
     const fb = (SPEC[ch.key] && SPEC[ch.key][oKey]) || GEN[ch.key] || GEN.c;
     let line = ebTpl(fb.t), emo = fb.emo || ch.base;
 
-    if(CFG.base && CFG.key && (CFG.autoApiMode !== 'off' && CFG.autoApiMode !== 'preset')){
+    if(CFG.base && CFG.key && ebShouldRt('outfit')){
       clearText();
       const wait = document.createElement('p'); wait.style.cssText = 'color:#8f8296;font-size:13px'; wait.textContent = '……';
       textEl.appendChild(wait);
@@ -2191,7 +2316,7 @@ const INTIMATE_PROMPT_CORE = _T.intimatePromptCore || '';
       : (dk + ' 在「' + scName + '」和她度过了一段亲密时光');
 
     const api = (typeof getMemApi === 'function') ? getMemApi() : { enabled: !!(CFG.base && CFG.key), base: ebApiEndpoint(CFG.base), key: CFG.key, model: CFG.model };
-    if(!api.enabled || slice.length < 2){
+    if(!api.enabled || !ebShouldRt('memo_sum') || slice.length < 2){
       addCoreMemo(ci, fallback);
       save();
       return;
@@ -2388,7 +2513,7 @@ const INTIMATE_PROMPT_CORE = _T.intimatePromptCore || '';
 
     let line = fb.t;
     const tApi = getTouchApi();
-    if(tApi.enabled && (CFG.autoApiMode !== 'off' && CFG.autoApiMode !== 'preset')){
+    if(tApi.enabled && ebShouldRt('touch')){
       showTouchBubble(ZONE_LABEL[zone] + (isBurst ? ' · 连触升温' : ''), '……', isBurst);
       try{
         const msgs = buildMessages();

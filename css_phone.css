@@ -28,9 +28,17 @@
 .phFrame .safeSw::after{background:#fff!important}
 
 /* 左边缘右滑返回指示器 & 底部 HomeBar */
-.phEdgeBackInd{position:absolute;left:0;top:50%;z-index:45;width:26px;height:48px;margin-top:-24px;border-radius:0 14px 14px 0;display:grid;place-items:center;pointer-events:none;background:rgba(255,255,255,.78);border:1px solid rgba(154,198,242,.65);border-left:none;box-shadow:4px 0 14px rgba(88,146,210,.22);color:#356291;opacity:0;transform:translateX(-100%);transition:opacity .12s ease, background .15s ease}
-.phEdgeBackInd.ready{background:linear-gradient(135deg,#6eb2f7,#8ec5fc);color:#fff;border-color:#fff}
-.phEdgeBackInd svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.phEdgeBackInd{display:none!important}
+@keyframes phPageIn{from{opacity:.35;transform:translateX(26px)}to{opacity:1;transform:none}}
+@keyframes phPageBack{from{opacity:.55;transform:translateX(-18px)}to{opacity:1;transform:none}}
+@keyframes phPageFade{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:none}}
+@keyframes phAppOpen{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+#phBody.animIn{animation:phPageIn .24s cubic-bezier(.22,1,.36,1) both}
+#phBody.animBack{animation:phPageBack .22s cubic-bezier(.22,1,.36,1) both}
+#phBody.animFade{animation:phPageFade .22s ease both}
+#phBody.animApp{animation:phAppOpen .24s cubic-bezier(.22,1,.36,1) both}
+#phBody.swiping{transition:none!important;will-change:transform}
+#phBody.swipeSnap{transition:transform .24s cubic-bezier(.22,1,.36,1), opacity .24s ease!important}
 .phHomeBarWrap{width:100%;padding:8px 0 10px;display:grid;place-items:center;cursor:pointer;background:rgba(255,255,255,.82);border-top:1px solid rgba(168,206,244,.22)}
 .phHomeBar{width:112px;height:4.5px;border-radius:999px;background:rgba(102,150,204,.45);transition:width .18s ease}
 .phHomeBarWrap:active .phHomeBar{width:88px}
@@ -52,7 +60,10 @@
 .phLockNotice small{display:block;font-size:11px;color:#5c7a9c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:210px}
 
 /* 密码键盘 */
-.phPinOverlay{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:34px 24px 22px;background:rgba(225,238,252,.78);backdrop-filter:blur(26px) saturate(145%);-webkit-backdrop-filter:blur(26px) saturate(145%)}
+@keyframes phPinIn{from{opacity:0;transform:scale(1.03)}to{opacity:1;transform:none}}
+@keyframes phPinOut{from{opacity:1;transform:none}to{opacity:0;transform:scale(1.03)}}
+.phPinOverlay{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:34px 24px 22px;background:rgba(225,238,252,.78);backdrop-filter:blur(26px) saturate(145%);-webkit-backdrop-filter:blur(26px) saturate(145%);animation:phPinIn .22s cubic-bezier(.22,1,.36,1) both}
+.phPinOverlay.closing{animation:phPinOut .18s ease forwards!important;pointer-events:none!important}
 .phPinTop{text-align:center;margin-top:8px}
 .phPinTitle{font-size:14.5px;color:#274566;font-weight:500;margin-bottom:14px}
 .phPinDots{display:flex;justify-content:center;gap:16px}
@@ -203,8 +214,8 @@
 .phIcoBtn{width:30px;height:30px;flex:0 0 30px;display:grid;place-items:center;background:transparent;border:none;color:#3d5f84;cursor:pointer;padding:0}
 .phIcoBtn svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .phFoot #phSend{height:34px;padding:0 14px;border-radius:999px;border:none;background:linear-gradient(135deg,#6eb2f7,#8ec5fc);color:#fff;font-size:12.5px;cursor:pointer;font-family:inherit}
-.phPanel{display:none;width:100%;padding:10px 10px 12px;border-top:1px solid rgba(168,206,244,.35);background:#f7fbff}
-.phPanel.on{display:block}
+.phPanel{display:block;width:100%;max-height:0;padding:0 10px;border-top:1px solid transparent;background:#f7fbff;overflow:hidden;opacity:0;pointer-events:none;transition:max-height .26s cubic-bezier(.22,1,.36,1),padding .24s ease,opacity .2s ease,border-color .2s ease}
+.phPanel.on{max-height:220px;padding:10px 10px 12px;border-top-color:rgba(168,206,244,.35);opacity:1;pointer-events:auto}
 .phToolGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 8px}
 .phToolBtn{display:flex;flex-direction:column;align-items:center;gap:5px;background:none;border:none;cursor:pointer;font-family:inherit}
 .phToolIco{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:#fff;color:#2f4c6e;border:1px solid rgba(176,210,244,.55)}
@@ -389,8 +400,14 @@
 .iosNoteDetail{background:#fff;border-radius:12px;padding:14px;min-height:240px;font-size:13px;line-height:1.7;white-space:pre-wrap}
 
 /* 小手机居中毛玻璃弹窗 */
-.phSheetMask{position:absolute;inset:0;z-index:96;background:rgba(18,34,56,.34);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px}
-.phSheet{width:92%;max-width:304px;max-height:82%;overflow-y:auto;padding:14px 14px 16px;background:rgba(244,249,255,.95);border:1px solid rgba(148,190,235,.55);border-radius:18px;box-shadow:0 16px 38px rgba(24,52,88,.24);color:#1c3552}
+@keyframes phShFadeIn{from{opacity:0}to{opacity:1}}
+@keyframes phShFadeOut{from{opacity:1}to{opacity:0}}
+@keyframes phShIn{from{opacity:0;transform:translateY(14px) scale(.95)}to{opacity:1;transform:none}}
+@keyframes phShOut{from{opacity:1;transform:none}to{opacity:0;transform:translateY(10px) scale(.95)}}
+.phSheetMask{position:absolute;inset:0;z-index:96;background:rgba(18,34,56,.34);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px;animation:phShFadeIn .2s ease both}
+.phSheet{width:92%;max-width:304px;max-height:82%;overflow-y:auto;padding:14px 14px 16px;background:rgba(244,249,255,.95);border:1px solid rgba(148,190,235,.55);border-radius:18px;box-shadow:0 16px 38px rgba(24,52,88,.24);color:#1c3552;animation:phShIn .24s cubic-bezier(.22,1,.36,1) both}
+.phSheetMask.closing{animation:phShFadeOut .18s ease forwards!important;pointer-events:none!important}
+.phSheetMask.closing .phSheet{animation:phShOut .18s cubic-bezier(.4,0,1,1) forwards!important}
 .phSheetTitle{font-size:14px;font-weight:700;text-align:center;color:#1b3554;margin-bottom:10px}
 .phSheetMsg{font-size:12.5px;line-height:1.6;color:#4a6788;text-align:center;margin:2px 4px 14px}
 .phSheetOpts{display:flex;flex-direction:column;gap:7px;margin-bottom:10px}
@@ -403,10 +420,16 @@
 .phSheetBtn{flex:1;height:38px;border-radius:11px;border:1px solid rgba(148,190,235,.55);background:rgba(255,255,255,.82);color:#466485;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit}
 .phSheetBtn.pri{background:#4a8ee2;border-color:#4a8ee2;color:#fff}
 .phSheetBtn.danger{background:#e03e52;border-color:#e03e52;color:#fff}
+.phAvGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 10px}
+.phAvOpt{position:relative;aspect-ratio:1/1;border-radius:12px;overflow:hidden;padding:0;background:#eef5fc;border:1.5px solid rgba(154,194,236,.52);cursor:pointer;transition:.16s}
+.phAvOpt.sel{border-color:#4a8ee2;box-shadow:0 0 0 2px rgba(74,142,226,.28)}
+.phAvOpt img{width:100%;height:100%;object-fit:cover;display:block}
+.phAvOpt span{position:absolute;left:0;right:0;bottom:0;padding:2px;font-size:10px;background:rgba(24,48,78,.68);color:#fff}
+.phAvUpBtn{width:100%;padding:9px;border-radius:11px;font-size:12px;color:#356291;background:rgba(255,255,255,.78);border:1px dashed rgba(94,148,206,.65);cursor:pointer;font-family:inherit}
 
 /* 语音通话 (#mCall) & 顶部消息横幅 (#metaBanner) —— 跟随主界面 6 套全局主题变量 */
-#mCall{position:fixed;inset:0;z-index:125;display:none;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top,0px) + 46px) 22px calc(env(safe-area-inset-bottom,0px) + 34px);background:var(--g-card);backdrop-filter:blur(28px) saturate(135%);-webkit-backdrop-filter:blur(28px) saturate(135%)}
-#mCall.on{display:flex}
+#mCall{position:fixed;inset:0;z-index:125;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top,0px) + 46px) 22px calc(env(safe-area-inset-bottom,0px) + 34px);background:var(--g-card);backdrop-filter:blur(28px) saturate(135%);-webkit-backdrop-filter:blur(28px) saturate(135%);opacity:0;visibility:hidden;pointer-events:none;transform:scale(.97);transition:opacity .24s ease,transform .26s cubic-bezier(.22,1,.36,1),visibility .24s ease}
+#mCall.on{opacity:1;visibility:visible;pointer-events:auto;transform:none}
 .callTop{text-align:center}
 .callAvWrap{position:relative;width:96px;height:96px;margin:0 auto 14px}
 .callAv{width:96px;height:96px;border-radius:26px;overflow:hidden;border:2px solid var(--g-bd);box-shadow:0 12px 32px rgba(0,0,0,.38)}

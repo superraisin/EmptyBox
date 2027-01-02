@@ -17,6 +17,12 @@
   const PET_FALLBACK = { c:'sprites/c_smile.webp', a:'sprites/a_smile.webp', b:'sprites/b_smile.webp' };
   const CHAR_NAME = { c:'Load', a:'左见', b:'林创' };
   const CHAR_COLOR = { c:'#ab8de6', a:'#e05a5a', b:'#a2c9f4' };
+  const DEV_GREET = {
+    c: '[emo:smile]（他关掉半透明的监控浮窗，抬眼看向你，眼底带着点隐秘的笑意）欢迎回到后台，77。今天又打算改哪块代码，还是单纯过来歇会儿？',
+    a: '[emo:grin]（他靠在后台椅背上转着笔，看见你进来挑了挑眉）哟，又钻进后台折腾什么呢？先说好，别又拿我测什么奇奇怪怪的 Bug 啊。',
+    b: '[emo:smile]（他合上手边的画本，抬头看你时眉眼弯了弯）……进后台了。今天页面调得顺手吗？累了的话，先坐一会儿也没关系。'
+  };
+  const DEFAULT_DEV_SUM_PROMPT = '请把下面这段 07 在专属后台里和角色的完整对话浓缩成一段详细摘要（120～180字，不要换行、不要加前缀）。务必保留：1. 聊了什么功能/话题或改了什么代码；2. 角色各自的关键态度、吃醋/互动细节或令人印象深刻的原话关键词；3. 07 的情绪状态与后续约定，方便 Load、左见、林创后续无缝接话。';
 
   let creatorOn = false;
   let petKey = ''; // '' | 'c' | 'a' | 'b'
@@ -29,6 +35,7 @@
   let phObserver = null;
   let errLogs = [];
   let petBubTimer = null;
+  let petBarTimer = null;
   let lastChimeAt = 0;
   let lastWatchAt = 0;
   let summarizing = false;
@@ -51,6 +58,7 @@
       petWatch: 'normal', // 'off' | 'normal'(45s) | 'chatty'(15s) 围观功能测试频率
       petSkin:  { c:0, a:0, b:0 }, // 每人 3 套桌宠装扮索引
       testLogs: [],       // [{ tm:'HH:mm', key:'outfit', label:'换装衣柜' }] 本次测试功能时间戳（去重）
+      sumPrompt: '',
       api: {
         mainMode: 'follow', mainBase: '', mainKey: '', mainModel: '',
         petMode:  'follow', petBase:  '', petKey:  '', petModel:  '',
@@ -70,6 +78,7 @@
         d.petWatch = (raw.petWatch === 'off' || raw.petWatch === 'chatty') ? raw.petWatch : 'normal';
         if(raw.petSkin && typeof raw.petSkin === 'object') d.petSkin = Object.assign({ c:0, a:0, b:0 }, raw.petSkin);
         if(Array.isArray(raw.testLogs)) d.testLogs = raw.testLogs.slice(-20);
+        if(typeof raw.sumPrompt === 'string') d.sumPrompt = raw.sumPrompt;
         if(Array.isArray(raw.sessions)) d.sessions = raw.sessions.slice(-16);
         if(Array.isArray(raw.sharedNotes)) d.sharedNotes = raw.sharedNotes.slice(-24);
         if(Array.isArray(raw.pendingMsgs)) d.pendingMsgs = raw.pendingMsgs.slice(-40);
@@ -170,7 +179,7 @@
 
   /* ---------- 0B. 后台记忆自动浓缩引擎（每 10 条自动总结成 1 条，三人互通） ---------- */
   function pushPendingMsg(who, text){
-    const clean = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 100);
+    const clean = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 240);
     if(!clean) return;
     CM.pendingMsgs = CM.pendingMsgs || [];
     CM.pendingMsgs.push({ who: who || '07', text: clean });
@@ -209,14 +218,14 @@
         body: JSON.stringify({
           model: api.model, temperature: 0.3, max_tokens: getDevMaxTok(),
           messages: [
-            { role:'system', content:'请把下面这段 07 在专属后台里的对话浓缩成 1 句简明摘要（40字以内，不要换行、不要加前缀），重点保留她改了什么功能、遇到什么 Bug、情绪状态或重要吐槽，方便 Load、左见、林创后续无缝接话。' },
+            { role:'system', content: (CM.sumPrompt && CM.sumPrompt.trim()) ? CM.sumPrompt.trim() : DEFAULT_DEV_SUM_PROMPT },
             { role:'user', content: transcript }
           ]
         })
       });
       const out = (await res.json())?.choices?.[0]?.message?.content?.trim();
       if(out){
-        const summary = out.replace(/\s+/g, ' ').slice(0, 65);
+        const summary = out.replace(/\s+/g, ' ').slice(0, 320);
         CM.sharedNotes.push({ tm, text: summary });
         if(CM.sharedNotes.length > 24) CM.sharedNotes.shift();
         CM.pendingMsgs = [];
@@ -316,6 +325,8 @@
       }
       #ebPet.dragging .petImg{animation:none;transform:scale(1.06)}
       @keyframes ebPetBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+      #ebPet .petImg{transition:opacity .15s ease, transform .22s cubic-bezier(.22,1,.36,1)}
+      #ebPet .petImg.swapping{animation:none!important;opacity:0!important;transform:scale(.76) translateY(6px)!important}
       #ebPetBub{
         position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%) translateY(6px);
         min-width:190px;max-width:252px;padding:10px 12px 9px;border-radius:16px;
@@ -342,10 +353,13 @@
       #ebPetCloseBub svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
       #ebPetBubTx{margin-bottom:0;word-break:break-word}
       #ebPetBar{
-        position:absolute;top:calc(100% + 4px);left:50%;transform:translateX(-50%);
+        position:absolute;top:calc(100% + 5px);left:50%;transform:translateX(-50%) translateY(-4px);
         display:flex;align-items:center;justify-content:center;gap:7px;
         padding:0;border:none;background:transparent;
+        opacity:0;visibility:hidden;pointer-events:none;
+        transition:opacity .22s ease, transform .24s ease, visibility .22s ease;
       }
+      #ebPetBar.on{opacity:1;visibility:visible;pointer-events:auto;transform:translateX(-50%) translateY(0)}
       #ebPetBar button{
         width:28px;height:28px;padding:0;border:none;border-radius:10px;
         display:grid;place-items:center;cursor:pointer;
@@ -363,8 +377,7 @@
         width:14.5px;height:14.5px;stroke:currentColor;fill:none;stroke-width:1.85;
         stroke-linecap:round;stroke-linejoin:round;
       }
-      #ebPetSkinBtn{margin-left:-2px}
-      #ebPetSkinBtn svg{width:17px;height:17px}
+      #ebPetSkinBtn svg{width:18px;height:18px}
       #ebPetMuteBtn svg{width:16.5px;height:16.5px}
       #ebPetBar button.muted{opacity:.48}
 
@@ -514,6 +527,19 @@
                 }
               }
               init = Object.assign({}, init, { body: JSON.stringify(bodyObj) });
+              const replyWho = window.grpOn ? '三人后台' : (typeof CHARS !== 'undefined' && CHARS[S.cur] ? (CHARS[S.cur].disp || CHARS[S.cur].name) : '角色');
+              return origFetch(input, init).then(res => {
+                try{
+                  res.clone().json().then(js => {
+                    const out = js?.choices?.[0]?.message?.content;
+                    if(out && creatorOn){
+                      const clean = (typeof stripMeta === 'function') ? stripMeta(out) : String(out).replace(/\[[^\]]*\]/g, '').trim();
+                      if(clean) pushPendingMsg(replyWho, clean);
+                    }
+                  }).catch(()=>{});
+                }catch(err){}
+                return res;
+              });
             }
           }
         }
@@ -698,9 +724,9 @@
     el = document.createElement('div');
     el.id = 'ebPet';
     const ICO_CHAT  = '<svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>';
-    const ICO_SKIN  = '<svg viewBox="0 0 24 24"><path d="M12 3l2.2 4.8L19 10l-4.8 2.2L12 17l-2.2-4.8L5 10l4.8-2.2L12 3z"/></svg>';
+    const ICO_SKIN  = '<svg viewBox="0 0 24 24"><path d="M12 4.2l2.4 5.4L19.8 12l-5.4 2.4L12 19.8l-2.4-5.4L4.2 12l5.4-2.4L12 4.2z"/></svg>';
     const ICO_SWAP  = '<svg viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>';
-    const ICO_VOL   = '<svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>';
+    const ICO_VOL   = '<svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
     const ICO_MUTE  = '<svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
     const ICO_CLOSE = '<svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
 
@@ -718,13 +744,15 @@
 
     const bub = el.querySelector('#ebPetBub');
     const muteBtn = el.querySelector('#ebPetMuteBtn');
-    el.querySelector('#ebPetCloseBub').onclick = e=>{ e.stopPropagation(); bub.classList.remove('on'); };
+    const bar = el.querySelector('#ebPetBar');
+    el.querySelector('#ebPetCloseBub').onclick = e=>{ e.stopPropagation(); clearTimeout(petBarTimer); clearTimeout(petBubTimer); if(bar) bar.classList.remove('on'); bub.classList.remove('on'); };
     muteBtn.onclick = e=>{
       e.stopPropagation();
       petMuted = !petMuted;
       muteBtn.innerHTML = petMuted ? ICO_MUTE : ICO_VOL;
       muteBtn.classList.toggle('muted', petMuted);
       if(typeof grpToast === 'function') grpToast(petMuted ? '小桌宠已静音（不再主动弹气泡）' : '小桌宠已恢复主动说话');
+      if(bar && bar.classList.contains('on')){ clearTimeout(petBarTimer); clearTimeout(petBubTimer); petBarTimer = setTimeout(()=>bar.classList.remove('on'), 3800); petBubTimer = setTimeout(()=>bub.classList.remove('on'), 4160); }
     };
     el.querySelector('#ebPetSkinBtn').onclick = e=>{
       e.stopPropagation();
@@ -735,10 +763,17 @@
       saveCreatorMem();
       const img = el.querySelector('#ebPetImg');
       if(img){
-        img.onerror = ()=>{ img.onerror = null; img.src = PET_FALLBACK[petKey]; };
-        img.src = skins[CM.petSkin[petKey]];
+        img.classList.add('swapping');
+        const nextSrc = skins[CM.petSkin[petKey]];
+        setTimeout(()=>{
+          img.onerror = ()=>{ img.onerror = null; img.src = PET_FALLBACK[petKey]; img.classList.remove('swapping'); };
+          img.onload = ()=>{ img.classList.remove('swapping'); };
+          img.src = nextSrc;
+          setTimeout(()=>img.classList.remove('swapping'), 180);
+        }, 140);
       }
       if(typeof grpToast === 'function') grpToast(CHAR_NAME[petKey] + ' 切换了桌宠装扮 (' + (CM.petSkin[petKey] + 1) + '/' + skins.length + ')');
+      if(bar && bar.classList.contains('on')){ clearTimeout(petBarTimer); clearTimeout(petBubTimer); petBarTimer = setTimeout(()=>bar.classList.remove('on'), 3800); petBubTimer = setTimeout(()=>bub.classList.remove('on'), 4160); }
     };
     el.querySelector('#ebPetSwapBtn').onclick = e=>{
       e.stopPropagation();
@@ -817,9 +852,14 @@
     bub.classList.remove('alignL','alignR');
     if(r.left < 95) bub.classList.add('alignL');
     else if(vw - r.right < 95) bub.classList.add('alignR');
+    const bar = el.querySelector('#ebPetBar');
     bub.classList.add('on');
+    if(bar) bar.classList.add('on');
+    clearTimeout(petBarTimer);
     clearTimeout(petBubTimer);
-    petBubTimer = setTimeout(()=>bub.classList.remove('on'), stayMs || 5200);
+    const totalMs = stayMs || 5200;
+    petBarTimer = setTimeout(()=>{ if(bar) bar.classList.remove('on'); }, Math.max(1200, totalMs - 360));
+    petBubTimer = setTimeout(()=>bub.classList.remove('on'), totalMs);
   }
 
   function getLastPetLiveText(k){
@@ -934,8 +974,21 @@
       CM.petSkin = CM.petSkin || { c:0, a:0, b:0 };
       const skins = PET_SKINS[petKey] || [PET_IMG[petKey]];
       const sIdx = (CM.petSkin[petKey] | 0) % skins.length;
-      img.onerror = ()=>{ img.onerror = null; img.src = PET_FALLBACK[petKey]; };
-      img.src = skins[sIdx];
+      const wasOn = el.classList.contains('on');
+      const targetSrc = skins[sIdx];
+      if(wasOn && img){
+        img.classList.add('swapping');
+        setTimeout(()=>{
+          img.onerror = ()=>{ img.onerror = null; img.src = PET_FALLBACK[petKey]; img.classList.remove('swapping'); };
+          img.onload = ()=>{ img.classList.remove('swapping'); };
+          img.src = targetSrc;
+          setTimeout(()=>img.classList.remove('swapping'), 180);
+        }, 140);
+      }else if(img){
+        img.classList.remove('swapping');
+        img.onerror = ()=>{ img.onerror = null; img.src = PET_FALLBACK[petKey]; };
+        img.src = targetSrc;
+      }
       clampPetPos();
       el.classList.add('on');
       pokePet();
@@ -1085,7 +1138,8 @@
       + '<details class="devMemDet"><summary><span>后台时间戳与记忆总结（待浓缩 ' + pendN + '/20）</span><span>▾</span></summary>'
       + '<div class="devMemList"><b style="font-size:10.5px;color:var(--txt-accent)">进出时间戳</b>' + sessHtml
       + '<b style="display:block;margin-top:6px;font-size:10.5px;color:var(--txt-accent)">后台共享总结（每 20 条自动浓缩）</b>' + notesHtml + '</div>'
-      + '<div class="devApiBtns" style="margin-top:8px">'
+      + '<div class="devApiFld" style="margin-top:8px"><label>自定义总结要求（控制 AI 怎么总结）</label><textarea id="devSumPromptInp" rows="2" style="width:100%;padding:6px 8px;border-radius:8px;border:1px solid var(--btn-bd);background:rgba(0,0,0,.22);color:var(--txt-hi);font-size:11px;font-family:inherit;outline:none;resize:vertical" placeholder="留空使用默认详细模板…">' + escHtml(CM.sumPrompt || '') + '</textarea></div>'
+      + '<div class="devApiBtns" style="margin-top:6px">'
       + '<button type="button" id="devSumNowBtn">✦ 立即总结</button>'
       + '<button type="button" id="devCopyMemBtn">复制备份</button>'
       + '<button type="button" id="devImpMemBtn">导入记忆</button>'
@@ -1097,8 +1151,7 @@
       + '</div></div>';
     document.body.appendChild(mask);
 
-    const close = ()=>mask.remove();
-    mask.onclick = e=>{ if(e.target === mask) close(); };
+    const close = ()=>{ if(mask.classList.contains('closing')) return; mask.classList.add('closing'); setTimeout(()=>mask.remove(), 185); };
     mask.querySelector('[data-c]').onclick = close;
     mask.querySelector('[data-exit]').onclick = ()=>{ close(); exitCreatorMode(); };
 
@@ -1151,7 +1204,10 @@
       grpToast('后台独立 API 已保存并立即生效');
     };
 
+    const devSumInp = mask.querySelector('#devSumPromptInp');
+    if(devSumInp) devSumInp.onchange = ()=>{ CM.sumPrompt = devSumInp.value.trim(); saveCreatorMem(); grpToast('后台总结要求已保存'); };
     mask.querySelector('#devSumNowBtn').onclick = async ()=>{
+      if(devSumInp){ CM.sumPrompt = devSumInp.value.trim(); saveCreatorMem(); }
       await summarizeBackendMemory(true);
       openCreatorHub();
     };
@@ -1232,7 +1288,7 @@
       CM.openCount = 1; CM.lastOpenAt = Date.now();
       CM.sessions.push({ in: nowBjFull(), out: '', inTs: CM.lastOpenAt, outTs: 0 });
       if(typeof S === 'object' && S && S.data){
-        CHARS.forEach((_, idx)=>{ if(S.data[idx]) S.data[idx].msgs = []; });
+        CHARS.forEach((ch, idx)=>{ if(S.data[idx]) S.data[idx].msgs = DEV_GREET[ch.key] ? [{ r:'assistant', c:DEV_GREET[ch.key], isGreet:1 }] : []; });
         if(S.grp) S.grp.msgs = [];
       }
       saveCreatorMem();
@@ -1287,7 +1343,11 @@
       CHARS.forEach((ch, idx)=>{
         if(S.data[idx]){
           const wxOnly = (S.data[idx].msgs || []).filter(m => m.wx);
-          const cMsgs = (CM.soloMsgs[ch.key] || []).slice();
+          let cMsgs = (CM.soloMsgs[ch.key] || []).slice();
+          if(!cMsgs.length && DEV_GREET[ch.key]){
+            cMsgs = [{ r:'assistant', c:DEV_GREET[ch.key], isGreet:1 }];
+            CM.soloMsgs[ch.key] = cMsgs.slice();
+          }
           S.data[idx].msgs = wxOnly.concat(cMsgs);
         }
       });

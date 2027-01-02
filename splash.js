@@ -476,7 +476,7 @@
 
   function openSplash(force, roundNum){
     const el = document.getElementById('ebSplash'); if(!el) return;
-    if(!force && sessionStorage.getItem('eb_splash_done') === '1') return;
+    if(!force && localStorage.getItem('eb_splash_done') === '1') return;
     spRound = roundNum || 1;
     spR2Red = false;
     spAttempts = 0;
@@ -518,7 +518,7 @@
   }
 
   function finishSplash(k){
-    sessionStorage.setItem('eb_splash_done', '1');
+    localStorage.setItem('eb_splash_done', '1');
     if(spFleeCleanup){ spFleeCleanup(); spFleeCleanup = null; }
     spClearSnapTimers();
     spClearTypeFlood();
