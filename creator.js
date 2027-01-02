@@ -273,8 +273,8 @@
       #ebDevPill{
         position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);transform:translateX(-50%);
         z-index:85;display:none;align-items:center;gap:6px;height:30px;padding:0 11px;border-radius:999px;
-        background:var(--g-bg);border:1px solid var(--sel-bd);color:var(--txt-accent);
-        box-shadow:0 6px 20px rgba(0,0,0,.32), 0 0 12px -3px var(--sel-glow);
+        background:var(--g-bg);border:none;color:var(--txt-accent);
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.22), inset 0 -1px 0 rgba(255,255,255,.14), 0 6px 20px rgba(0,0,0,.30);
         backdrop-filter:blur(20px) saturate(135%);-webkit-backdrop-filter:blur(20px) saturate(135%);
         font-size:11px;font-family:ui-monospace,"SF Mono",monospace;letter-spacing:.08em;cursor:pointer;
       }
@@ -317,11 +317,11 @@
       #ebPet.dragging .petImg{animation:none;transform:scale(1.06)}
       @keyframes ebPetBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
       #ebPetBub{
-        position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%) translateY(6px);
-        min-width:176px;max-width:242px;padding:9px 11px;border-radius:14px;
-        background:var(--g-card);border:1px solid var(--g-bd);color:#f5f2fc;
+        position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%) translateY(6px);
+        min-width:190px;max-width:252px;padding:10px 12px 9px;border-radius:16px;
+        background:var(--g-card);border:none;color:#f5f2fc;
         backdrop-filter:blur(22px) saturate(140%);-webkit-backdrop-filter:blur(22px) saturate(140%);
-        box-shadow:0 12px 30px rgba(0,0,0,.46);font-size:12px;line-height:1.55;
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.22), inset 0 -1px 0 rgba(255,255,255,.14), 0 12px 30px rgba(0,0,0,.44);font-size:12px;line-height:1.58;
         opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s ease, transform .22s ease;
       }
       #ebPetBub.on{opacity:1;visibility:visible;pointer-events:auto;transform:translateX(-50%) translateY(0)}
@@ -329,15 +329,44 @@
       #ebPetBub.alignL.on{transform:translateY(0)}
       #ebPetBub.alignR{left:auto;right:0;transform:translateY(6px)}
       #ebPetBub.alignR.on{transform:translateY(0)}
-      #ebPetBub .petBubTop{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px;font-size:10.5px;color:var(--txt-accent)}
-      #ebPetBub .petBubActs{display:flex;align-items:center;gap:4px}
-      #ebPetBub .petBubActs button{
-        width:22px;height:22px;padding:0;border-radius:50%;display:grid;place-items:center;
-        border:1px solid var(--btn-bd);background:var(--btn-bg);color:#eef4fc;cursor:pointer;transition:.16s;
+      #ebPetBub .petBubTop{
+        display:flex;align-items:center;justify-content:space-between;gap:8px;
+        margin-bottom:5px;font-size:11.5px;font-weight:600;letter-spacing:.05em;
       }
-      #ebPetBub .petBubActs button svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-      #ebPetBub .petBubActs button:active{transform:scale(.9)}
-      #ebPetBub .petBubActs button.muted{background:rgba(220,58,82,.28);border-color:rgba(255,110,130,.52);color:#ffb0bc}
+      #ebPetBubNm{white-space:nowrap;flex-shrink:0}
+      #ebPetCloseBub{
+        width:20px;height:20px;padding:0;border:none;background:transparent;
+        color:rgba(240,244,252,.58);display:grid;place-items:center;cursor:pointer;border-radius:6px;transition:.16s;
+      }
+      #ebPetCloseBub:active{transform:scale(.88);color:#fff}
+      #ebPetCloseBub svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+      #ebPetBubTx{margin-bottom:0;word-break:break-word}
+      #ebPetBar{
+        position:absolute;top:calc(100% + 4px);left:50%;transform:translateX(-50%);
+        display:flex;align-items:center;justify-content:center;gap:7px;
+        padding:0;border:none;background:transparent;
+      }
+      #ebPetBar button{
+        width:28px;height:28px;padding:0;border:none;border-radius:10px;
+        display:grid;place-items:center;cursor:pointer;
+        color:var(--pet-acc, #ab8de6);
+        background:linear-gradient(145deg, rgba(255,255,255,.20), rgba(255,255,255,.06));
+        backdrop-filter:blur(14px) saturate(160%);-webkit-backdrop-filter:blur(14px) saturate(160%);
+        box-shadow:
+          inset 0 1px 0 rgba(255,255,255,.22),
+          inset 0 -1px 0 rgba(255,255,255,.14),
+          0 4px 12px rgba(0,0,0,.26);
+        transition:transform .15s ease, opacity .18s ease, box-shadow .18s ease;
+      }
+      #ebPetBar button:active{transform:scale(.88)}
+      #ebPetBar button svg{
+        width:14.5px;height:14.5px;stroke:currentColor;fill:none;stroke-width:1.85;
+        stroke-linecap:round;stroke-linejoin:round;
+      }
+      #ebPetSkinBtn{margin-left:-2px}
+      #ebPetSkinBtn svg{width:17px;height:17px}
+      #ebPetMuteBtn svg{width:16.5px;height:16.5px}
+      #ebPetBar button.muted{opacity:.48}
 
       .devPetGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:8px 0 10px}
       .devPetCard{
@@ -675,13 +704,16 @@
     const ICO_MUTE  = '<svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
     const ICO_CLOSE = '<svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
 
-    el.innerHTML = '<div id="ebPetBub"><div class="petBubTop"><span id="ebPetBubNm"></span><div class="petBubActs">'
+    el.innerHTML = '<div id="ebPetBub">'
+      + '<div class="petBubTop"><span id="ebPetBubNm"></span><button type="button" id="ebPetCloseBub" title="收起">' + ICO_CLOSE + '</button></div>'
+      + '<div id="ebPetBubTx"></div>'
+      + '</div><img class="petImg" id="ebPetImg" alt="">'
+      + '<div id="ebPetBar">'
       + '<button type="button" id="ebPetAskBtn" title="聊一句">' + ICO_CHAT + '</button>'
       + '<button type="button" id="ebPetSkinBtn" title="换装扮">' + ICO_SKIN + '</button>'
       + '<button type="button" id="ebPetSwapBtn" title="切换角色">' + ICO_SWAP + '</button>'
       + '<button type="button" id="ebPetMuteBtn" title="静音/取消静音">' + ICO_VOL + '</button>'
-      + '<button type="button" id="ebPetCloseBub" title="收起">' + ICO_CLOSE + '</button>'
-      + '</div></div><div id="ebPetBubTx"></div></div><img class="petImg" id="ebPetImg" alt="">';
+      + '</div>';
     document.body.appendChild(el);
 
     const bub = el.querySelector('#ebPetBub');
@@ -728,7 +760,7 @@
 
     let dragging = false, moved = false, startX = 0, startY = 0, origL = 0, origT = 0;
     const onDown = e=>{
-      if(e.target.closest('#ebPetBub')) return;
+      if(e.target.closest('#ebPetBub, #ebPetBar')) return;
       dragging = true; moved = false;
       const pt = e.touches ? e.touches[0] : e;
       startX = pt.clientX; startY = pt.clientY;
@@ -773,9 +805,11 @@
     const nmEl = el.querySelector('#ebPetBubNm');
     const txEl = el.querySelector('#ebPetBubTx');
     if(!bub || !txEl) return;
+    const pCol = CHAR_COLOR[petKey] || '#ab8de6';
+    el.style.setProperty('--pet-acc', pCol);
     if(nmEl){
       nmEl.textContent = CHAR_NAME[petKey] || '';
-      nmEl.style.color = CHAR_COLOR[petKey] || '';
+      nmEl.style.color = pCol;
     }
     txEl.innerHTML = (typeof fmt === 'function') ? fmt(text) : escHtml(text);
     const r = el.getBoundingClientRect();
@@ -805,7 +839,7 @@
     const api = getCreatorPetApi();
     if(api.enabled){
       const lastTx = getLastPetLiveText(petKey);
-      showPetBubble(lastTx || '（已连上接口，点右上角「聊一句」直接跟我说话）', 6800);
+      showPetBubble(lastTx || '（已连上接口，点下方对话图标直接跟我说话）', 6800);
       return;
     }
     const pool = PET_LINES[petKey] || PET_LINES.c;
@@ -877,7 +911,7 @@
       const rawL = typeof petPos.rx === 'number' ? Math.round(petPos.rx * vw) : petPos.l;
       const rawT = typeof petPos.ry === 'number' ? Math.round(petPos.ry * vh) : petPos.t;
       const safeL = Math.max(4, Math.min(vw - w - 4, rawL));
-      const safeT = Math.max(42, Math.min(vh - h - 8, rawT));
+      const safeT = Math.max(42, Math.min(vh - h - 42, rawT));
       el.style.left = safeL + 'px';
       el.style.top  = safeT + 'px';
       el.style.right = 'auto'; el.style.bottom = 'auto';
@@ -896,6 +930,7 @@
     el.classList.remove('pet-c','pet-a','pet-b');
     if(petKey && creatorOn){
       el.classList.add('pet-' + petKey);
+      el.style.setProperty('--pet-acc', CHAR_COLOR[petKey] || '#ab8de6');
       CM.petSkin = CM.petSkin || { c:0, a:0, b:0 };
       const skins = PET_SKINS[petKey] || [PET_IMG[petKey]];
       const sIdx = (CM.petSkin[petKey] | 0) % skins.length;
