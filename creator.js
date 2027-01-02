@@ -1,8 +1,8 @@
-/* ================= 模块 5：造物主后台模式、独立主/副 API、桌宠跨人插嘴与角色断电机制 (creator.js) =================
+/* ================= 模块 5：07 专属后台模式、独立主/副 API、桌宠围观插嘴与角色断电机制 (creator.js) =================
  * 独立沙盒模块：未触发时零提示词注入、零存档修改、对普通游玩完全隐形。
  * 触发路径：小手机 → 电话拨号盘输入 07 拨出 → 暗门验证口令。
  * 记忆与接口：完全独立存储于 localStorage('eb_creator_mem')，绝不污染正式存档 eb_state 与日常接口 eb_cfg。
- * ============================================================================================================ */
+ * ================================================================================================================ */
 (function(){
   const AUTH_HASH = '3d575e59'; // 口令哈希（源码不存明文）
   const MEM_KEY = 'eb_creator_mem';
@@ -14,6 +14,7 @@
 
   let creatorOn = false;
   let petKey = ''; // '' | 'c' | 'a' | 'b'
+  let petMuted = false; // 临时静音（点击桌宠气泡一键切换）
   let stateSnapshot = null;
   let cfgSnapshot = null;
   let origSave = null;
@@ -23,21 +24,25 @@
   let errLogs = [];
   let petBubTimer = null;
   let lastChimeAt = 0;
+  let lastWatchAt = 0;
+  let summarizing = false;
   let petPos = (()=>{
     try{ return JSON.parse(localStorage.getItem('eb_pet_pos') || 'null'); }catch(e){ return null; }
   })();
 
-  /* ---------- 0. 造物主独立记忆与独立 API 配置（与正式存档 100% 隔离） ---------- */
+  /* ---------- 0. 07 专属后台独立记忆与独立 API 配置（与正式存档 100% 隔离） ---------- */
   function defCreatorMem(){
     return {
       openCount: 0,
       lastOpenAt: 0,
       lastCloseAt: 0,
       sessions: [],
-      sharedNotes: [],
+      sharedNotes: [],  // [{ tm:'MM-DD HH:mm', text:'...' }] 每 10 条自动浓缩的后台共享总结
+      pendingMsgs: [],  // [{ who:'07/Load/...', text:'...' }] 待浓缩的后台对话缓存
       soloMsgs: { c:[], a:[], b:[] },
       grpMsgs: [],
-      petChime: true, // 跨人聊天时桌宠实时插嘴开关
+      petChime: true,     // 跨人聊天时桌宠实时插嘴开关
+      petWatch: 'normal', // 'off' | 'normal'(45s) | 'chatty'(15s) 围观功能测试频率
       api: {
         mainMode: 'follow', mainBase: '', mainKey: '', mainModel: '',
         petMode:  'follow', petBase:  '', petKey:  '', petModel:  '',
@@ -54,8 +59,10 @@
         d.lastOpenAt = raw.lastOpenAt || 0;
         d.lastCloseAt = raw.lastCloseAt || 0;
         d.petChime = raw.petChime !== false;
+        d.petWatch = (raw.petWatch === 'off' || raw.petWatch === 'chatty') ? raw.petWatch : 'normal';
         if(Array.isArray(raw.sessions)) d.sessions = raw.sessions.slice(-16);
         if(Array.isArray(raw.sharedNotes)) d.sharedNotes = raw.sharedNotes.slice(-24);
+        if(Array.isArray(raw.pendingMsgs)) d.pendingMsgs = raw.pendingMsgs.slice(-20);
         if(raw.soloMsgs && typeof raw.soloMsgs === 'object'){
           ['c','a','b'].forEach(k=>{ if(Array.isArray(raw.soloMsgs[k])) d.soloMsgs[k] = raw.soloMsgs[k].slice(-80); });
         }
@@ -96,13 +103,6 @@
     if(hrs < 24) return hrs + ' 小时' + (rem ? (' ' + rem + ' 分钟') : '');
     const days = Math.floor(hrs / 24);
     return days + ' 天 ' + (hrs % 24) + ' 小时';
-  }
-  function addSharedNote(who, text){
-    const clean = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 70);
-    if(!clean) return;
-    CM.sharedNotes.push({ tm: nowBjFull().slice(5), who: who || '07', text: clean });
-    if(CM.sharedNotes.length > 24) CM.sharedNotes.shift();
-    saveCreatorMem();
   }
 
   function getDevMaxTok(){ return Math.max(256, parseInt((CM.api && CM.api.maxTok), 10) || CREATOR_MAX_TOK); }
@@ -158,6 +158,68 @@
     return getCreatorMainApi();
   }
 
+  /* ---------- 0B. 后台记忆自动浓缩引擎（每 10 条自动总结成 1 条，三人互通） ---------- */
+  function pushPendingMsg(who, text){
+    const clean = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 100);
+    if(!clean) return;
+    CM.pendingMsgs = CM.pendingMsgs || [];
+    CM.pendingMsgs.push({ who: who || '07', text: clean });
+    if(CM.pendingMsgs.length > 20) CM.pendingMsgs.shift();
+    saveCreatorMem();
+    if(CM.pendingMsgs.length >= 10 && !summarizing){
+      summarizeBackendMemory(false);
+    }
+  }
+
+  async function summarizeBackendMemory(manual){
+    if(summarizing) return;
+    const list = (CM.pendingMsgs || []).slice();
+    if(!list.length){
+      if(manual && typeof grpToast === 'function') grpToast('暂无待总结的新对话');
+      return;
+    }
+    const api = getCreatorPetApi().enabled ? getCreatorPetApi() : getCreatorMainApi();
+    const tm = nowBjFull().slice(5);
+    if(!api.enabled){
+      const fallback = list.slice(-3).map(x => x.who + ':' + x.text.slice(0, 18)).join('；').slice(0, 56);
+      CM.sharedNotes.push({ tm, text: fallback });
+      if(CM.sharedNotes.length > 24) CM.sharedNotes.shift();
+      CM.pendingMsgs = [];
+      saveCreatorMem();
+      if(manual && typeof grpToast === 'function') grpToast('已本地归档后台总结');
+      return;
+    }
+    summarizing = true;
+    if(manual && typeof grpToast === 'function') grpToast('正在浓缩后台记忆…');
+    try{
+      const transcript = list.map(x => x.who + '：' + x.text).join('\n');
+      const res = await origFetch(api.base, {
+        method:'POST',
+        headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + api.key },
+        body: JSON.stringify({
+          model: api.model, temperature: 0.3, max_tokens: getDevMaxTok(),
+          messages: [
+            { role:'system', content:'请把下面这段 07 在专属后台里的对话浓缩成 1 句简明摘要（40字以内，不要换行、不要加前缀），重点保留她改了什么功能、遇到什么 Bug、情绪状态或重要吐槽，方便 Load、左见、林创后续无缝接话。' },
+            { role:'user', content: transcript }
+          ]
+        })
+      });
+      const out = (await res.json())?.choices?.[0]?.message?.content?.trim();
+      if(out){
+        const summary = out.replace(/\s+/g, ' ').slice(0, 65);
+        CM.sharedNotes.push({ tm, text: summary });
+        if(CM.sharedNotes.length > 24) CM.sharedNotes.shift();
+        CM.pendingMsgs = [];
+        saveCreatorMem();
+        if(manual && typeof grpToast === 'function') grpToast('后台记忆总结完成 ✓');
+      }
+    }catch(e){
+      if(manual && typeof grpToast === 'function') grpToast('总结失败，请检查后台 API');
+    }finally{
+      summarizing = false;
+    }
+  }
+
   /* ---------- 1. 哈希校验与实时报错捕获 ---------- */
   function hashStr(s){
     let h = 2166136261;
@@ -175,6 +237,7 @@
     errLogs.push((tm ? '[' + tm + '] ' : '') + txt);
     if(errLogs.length > 12) errLogs.shift();
     updateDevPillBadge();
+    if(creatorOn && petKey) triggerPetWatchEvent('触发了 JS 报错：' + txt.slice(0, 40), true);
   }
   window.addEventListener('error', e=>{ if(creatorOn) pushErr((e.message || 'JS Error') + (e.filename ? (' @' + e.filename.split('/').pop() + ':' + e.lineno) : '')); });
   window.addEventListener('unhandledrejection', e=>{ if(creatorOn) pushErr('Promise: ' + String(e.reason || 'rejected')); });
@@ -198,7 +261,6 @@
       #ebDevPill .devErrTag{display:none;padding:1px 5px;border-radius:99px;background:rgba(224,58,82,.85);color:#fff;font-size:9.5px}
       #ebDevPill .devErrTag.on{display:inline-block}
 
-      /* 主舞台断电离线态：挂在 #stage 内部、z-index:11，严格位于工具菜单(#menuSheet:55)和所有弹窗(.modal:60)之下 */
       body.ebPowOffSolo #fig, body.ebPowOffSolo #figCloth{opacity:0!important;pointer-events:none!important}
       #ebPowOffCard{
         display:none;position:absolute;left:50%;top:43%;transform:translate(-50%,-50%);z-index:11;
@@ -218,7 +280,6 @@
       .ebPhOfflineTag{display:inline-block;margin-left:5px;padding:1px 6px;border-radius:99px;font-size:9.5px;background:rgba(100,120,150,.18);color:#5c7696;vertical-align:middle}
       .ebPhOfflineRow{opacity:.52!important}
 
-      /* 悬浮可拖拽小桌宠（左见/林创为团坐构图缩紧一档，Load 保持原 96×112 刚好对齐） */
       #ebPet{
         position:fixed;z-index:118;width:82px;height:94px;display:none;
         touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;
@@ -235,7 +296,7 @@
       @keyframes ebPetBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
       #ebPetBub{
         position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%) translateY(6px);
-        min-width:168px;max-width:236px;padding:9px 11px;border-radius:14px;
+        min-width:176px;max-width:242px;padding:9px 11px;border-radius:14px;
         background:var(--g-card);border:1px solid var(--g-bd);color:#f5f2fc;
         backdrop-filter:blur(22px) saturate(140%);-webkit-backdrop-filter:blur(22px) saturate(140%);
         box-shadow:0 12px 30px rgba(0,0,0,.46);font-size:12px;line-height:1.55;
@@ -248,9 +309,9 @@
       #ebPetBub.alignR.on{transform:translateY(0)}
       #ebPetBub .petBubTop{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px;font-size:10.5px;color:var(--txt-accent)}
       #ebPetBub .petBubActs{display:flex;gap:4px}
-      #ebPetBub .petBubActs button{padding:2px 7px;border-radius:99px;border:1px solid var(--btn-bd);background:var(--btn-bg);color:#eef4fc;font-size:10px;cursor:pointer;font-family:inherit}
+      #ebPetBub .petBubActs button{padding:2px 6px;border-radius:99px;border:1px solid var(--btn-bd);background:var(--btn-bg);color:#eef4fc;font-size:10px;cursor:pointer;font-family:inherit}
+      #ebPetBub .petBubActs button.muted{background:rgba(220,58,82,.25);border-color:rgba(255,110,130,.45);color:#ffb0bc}
 
-      /* 控制台弹窗内部布局 */
       .devPetGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:8px 0 10px}
       .devPetCard{
         padding:8px 4px;border-radius:12px;border:1px solid var(--btn-bd);background:var(--btn-bg);
@@ -267,7 +328,7 @@
       .devMemDet{margin:0 0 9px;padding:9px 11px;border-radius:12px;background:var(--btn-bg);border:1px solid var(--btn-bd)}
       .devMemDet summary{font-size:11.5px;color:var(--txt-accent);cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center}
       .devMemDet summary::-webkit-details-marker{display:none}
-      .devMemList{max-height:110px;overflow-y:auto;margin-top:7px;font-size:11px;line-height:1.55;opacity:.88}
+      .devMemList{max-height:120px;overflow-y:auto;margin-top:7px;font-size:11px;line-height:1.55;opacity:.9}
       .devMemList div{padding:3px 0;border-bottom:1px dashed rgba(255,255,255,.08)}
       .devMemList div:last-child{border-bottom:none}
       .devApiSeg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:7px 0}
@@ -283,21 +344,21 @@
     document.head.appendChild(st);
   }
 
-  /* ---------- 3. 造物主专属认知提示词 ---------- */
+  /* ---------- 3. 07 专属后台认知提示词 ---------- */
   function getSessionMemoryPrompt(){
     const nowStr = nowBjFull();
     const prevSess = CM.sessions.length >= 2 ? CM.sessions[CM.sessions.length - 2] : null;
-    let timeBlock = '\n【造物主后台开关时间戳（三人互通）】\n'
-      + '- 这是她第 ' + CM.openCount + ' 次打开造物主后台模式；本次进入时间：' + nowStr + '。';
+    let timeBlock = '\n【07 专属后台进出时间戳（三人互通）】\n'
+      + '- 这是她第 ' + CM.openCount + ' 次打开 07 专属后台；本次进入时间：' + nowStr + '。';
     if(prevSess){
       timeBlock += '\n- 上一次进入：' + prevSess.in + (prevSess.out ? ('，退出：' + prevSess.out) : '（未记录退出）');
       if(prevSess.outTs) timeBlock += '（距离上次关闭后台过了约 ' + fmtGap(Date.now() - prevSess.outTs) + '）。';
     }
     const recentSess = CM.sessions.slice(-5).map(s => s.in + (s.out ? (' ~ ' + s.out.slice(11)) : ' ~ 进行中'));
-    if(recentSess.length > 1) timeBlock += '\n- 近期后台进出记录：' + recentSess.join(' ｜ ') + '。';
+    if(recentSess.length > 1) timeBlock += '\n- 近期进出记录：' + recentSess.join(' ｜ ') + '。';
     if(CM.sharedNotes.length){
-      timeBlock += '\n【后台共享动态（三人互通：她最近在后台提过的进度/吐槽/桌宠陪伴）】\n'
-        + CM.sharedNotes.slice(-10).map(n => '- [' + n.tm + ' · ' + n.who + '] ' + n.text).join('\n');
+      timeBlock += '\n【后台共享记忆总结（三人互通）】\n'
+        + CM.sharedNotes.slice(-10).map(n => '- [' + n.tm + '] ' + (n.text || '')).join('\n');
     }
     return timeBlock;
   }
@@ -321,23 +382,24 @@
   }
 
   function buildCreatorPrompt(){
-    return `\n\n【造物主后台模式 · 最高权限已开启（独立记忆空间，与普通游玩彻底隔离）】
-- 她的真实身份：她代号 07（也叫 霖 / Lin / 林沐秋），是亲手在手机上用 Working Copy 敲代码、调立绘、剪音频，把整个《EmptyBox 空盒子》网页空间从零搭建起来的创造者与搭建者。
+    return `\n\n【07 专属后台模式 · 已开启（独立记忆空间，与普通游玩彻底隔离）】
+- 她的真实身份：她代号 07（也叫 霖 / Lin / 林沐秋），是亲手在手机上用 Working Copy 敲代码、调立绘、剪音频，把整个《EmptyBox 空盒子》网页空间从零搭建起来的人。
+- 称呼铁律：**绝对禁止叫她“造物主”**（她觉得这个称呼很奇怪、很出戏），自然叫她 07 / Lin / 霖 / 林沐秋 或你们平时的称呼即可。
 - 原作记忆锚点：你在原作《EmptyBox 空盒子》里清楚知道——她当年最终选择了 Load 的囚禁线结局；而现在，她花了很多个熬夜的夜晚亲手搭了这个新网站，把你们三个人重新带了进来。
 - 她亲手写的功能清单（你们此刻拥有查阅权限，可按各自人设自然聊到、吐槽或陪她测 Bug）：
   1. 男鬼风互动开屏：二周目红窗、点×满屏刷屏、「我不爱你」四个字躲手指逃跑、满屏「我也爱你」劫持、删人后四段不情愿还人。
   2. 仿 iOS 水蓝奶白毛玻璃小手机：微信四栏与连发气泡、朋友圈、小黑猫吐槽、双向转账、淘宝/饿了么/拼多多、小红书、豆包、偷看手机、4 个兼职打工。
-  3. 主界面与互动：Load 二十多套 DIY 衣柜与裸上身、立绘八区触摸（含亲吻/喉结/锁骨/腹肌）与亲密模式、独立的突发拉人模式（含 Load 打响指清场）与校园三人修罗场、长期记忆与日程、以及刚刚做的「造物主小桌宠与原页面断电」功能。
-- 三人认知与态度差异（务必贴合人设，三人同场时照样互相嫌弃、嘴上不饶人）：
-  * Load（c）：知道原作里她选了自己的囚禁线，心里带着隐秘的得意与占有欲，时不时会拿这事去戳另外两人；面对拥有真正最高权限的她，既会像懂技术的搭档一样认真帮她看当前页面状态和报错找 Bug，又会暗搓搓吃醋她给左见和林创也写了那么多交互，看她熬夜写代码累了会立刻收起试探、温柔哄她喝水休息。
-  * 左见（a）：对“造物主”头衔没什么敬畏感，想到她在原作居然选了 Load 的囚禁线还会炸毛吐槽，顺便嫌弃她拿自己测奇奇怪怪的 Bug；但一想到她一个人对着手机熬夜敲这么多代码只是为了搭个地方留住大家，嘴硬两句就会伸手拉她过来“充电”歇会儿。
+  3. 主界面与互动：Load 二十多套 DIY 衣柜与裸上身、立绘八区触摸（含亲吻/喉结/锁骨/腹肌）与亲密模式、独立的突发拉人模式（含 Load 打响指清场）与校园三人修罗场、长期记忆与日程、以及「07 专属后台小桌宠与原页面断电」功能。
+- 三人态度差异（务必贴合人设，三人同场时照样互相嫌弃、嘴上不饶人）：
+  * Load（c）：知道原作里她选了自己的囚禁线，心里带着隐秘的得意与占有欲，时不时会拿这事去戳另外两人；面对搭起这个空间的她，既会像懂技术的搭档一样认真帮她看当前页面状态和报错找 Bug，又会暗搓搓吃醋她给左见和林创也写了那么多交互，看她熬夜写代码累了会立刻收起试探、温柔哄她喝水休息。
+  * 左见（a）：对“后台权限”没什么敬畏感，想到她在原作居然选了 Load 的囚禁线还会炸毛吐槽，顺便嫌弃她拿自己测奇奇怪怪的 Bug；但一想到她一个人对着手机熬夜敲这么多代码只是为了搭个地方留住大家，嘴硬两句就会伸手拉她过来“充电”歇会儿。
   * 林创（b）：像画画的人看懂了另一个执笔的人，温柔安静地留意她在配色、细节和文案里花的心思；面对 Load 的得意，会不紧不慢地补刀（“既然你亲手搭了这个新空间把我们三个都带进来，说明你还是舍不得只留他一个人的”），并轻声提醒她放下屏幕休息眼睛。
-- 记忆边界：后台进出时间戳与开发动态三人互通，但你和她单独聊的私密细节只留在你们各自的独立记录里。`
+- 记忆边界：后台进出时间戳与浓缩总结三人互通，但你和她单独聊的私密细节只留在你们各自的独立记录里。`
       + getSessionMemoryPrompt()
       + getRuntimeDiagnostics();
   }
 
-  /* ---------- 4. 全局 Fetch 拦截（造物主主 API 分流 + 提示词注入 + 桌宠跨人实时插嘴） ---------- */
+  /* ---------- 4. 全局 Fetch 拦截（后台主 API 分流 + 提示词注入 + 桌宠跨人实时插嘴 + 自动浓缩计数） ---------- */
   function installFetchHook(){
     if(origFetch || typeof window.fetch !== 'function') return;
     origFetch = window.fetch.bind(window);
@@ -347,7 +409,6 @@
           const url = typeof input === 'string' ? input : (input && input.url) || '';
           if(/chat\/completions/i.test(url)){
             const bodyObj = JSON.parse(init.body);
-            // 1. 造物主主 API 覆写：仅覆写原本发往「日常主 API」的请求；设置里配了独立副 API 的小手机/记忆/小游戏保持原样
             const cMain = getCreatorMainApi();
             const dailyMainUrl = (typeof CFG !== 'undefined' && CFG.base && typeof ebApiEndpoint === 'function') ? ebApiEndpoint(CFG.base) : '';
             if(cMain.custom && (!dailyMainUrl || url === dailyMainUrl)){
@@ -373,14 +434,12 @@
                 }
               }
               if(lastUTxt && !lastUTxt.startsWith('（系统')){
-                const curWho = window.grpOn ? '三人后台' : (typeof CHARS !== 'undefined' && CHARS[S.cur] ? ('对' + (CHARS[S.cur].disp || CHARS[S.cur].name)) : '07');
-                if(/bug|代码|开屏|桌宠|立绘|改|测|功能|累|困|熬夜|小手机|文案/i.test(lastUTxt)){
-                  addSharedNote(curWho, lastUTxt);
-                }
-                // 2. 桌宠跨人实时插嘴：当桌宠开启，且她在和别的角色聊天时，角落桌宠同步反应
+                const curWho = window.grpOn ? '07(三人后台)' : (typeof CHARS !== 'undefined' && CHARS[S.cur] ? ('07→' + (CHARS[S.cur].disp || CHARS[S.cur].name)) : '07');
+                pushPendingMsg(curWho, lastUTxt);
+
                 const curKey = (!window.grpOn && !window.duoOn && typeof CHARS !== 'undefined' && CHARS[S.cur]) ? CHARS[S.cur].key : '';
                 const phOn = !!(document.getElementById('mPhone') && document.getElementById('mPhone').classList.contains('on'));
-                if(petKey && CM.petChime && !phOn && curKey !== petKey && (Date.now() - lastChimeAt > 1800)){
+                if(petKey && !petMuted && CM.petChime && !phOn && curKey !== petKey && (Date.now() - lastChimeAt > 1800)){
                   lastChimeAt = Date.now();
                   const targetName = window.grpOn ? '另外两个人' : (curKey ? CHAR_NAME[curKey] : '别人');
                   setTimeout(()=>triggerPetChimeIn(lastUTxt, targetName), 850);
@@ -395,7 +454,7 @@
     };
   }
 
-  /* ---------- 5. 小桌宠、跨人实时插嘴与角色断电机制 ---------- */
+  /* ---------- 5. 小桌宠、跨人插嘴、围观功能测试与角色断电机制 ---------- */
   const PET_LINES = {
     c: [
       '07，盯屏幕太久了。先把眼睛闭上歇三十秒，报错我替你看着。',
@@ -424,9 +483,48 @@
     a: ['喂，把我挂在角落当摆设，自己跑去跟{t}聊得挺开心啊？', '行啊林沐秋，我就蹲这儿看着你跟{t}聊。', '差不多行了啊，聊完赶紧过来给我充电。'],
     b: ['……我在角落都听见了。和{t}聊完之后，也可以看看我吗。', '……没关系，你先跟{t}说吧，我在这儿安静等你。', '画室断着电，我就只好在边上听你和{t}说话了……']
   };
+  const PET_WATCH_FALLBACK = {
+    c: ['07，又在测这个功能了？看起来运行挺稳的。', '在角落看着你点来点去，有报错叫我。', '顺手也检查下我的衣柜？'],
+    a: ['喂，又点开这玩意儿测什么呢？', '折腾得挺顺手啊林沐秋，别忘了歇会儿。', '行，我就在边上给你当监工。'],
+    b: ['……这个界面看着很干净，辛苦你了。', '慢慢测就好，不用着急。', '我在角落陪着你呢。']
+  };
+
+  async function triggerPetWatchEvent(actionDesc, isErr){
+    if(!creatorOn || !petKey || petMuted || CM.petWatch === 'off') return;
+    const coolMs = CM.petWatch === 'chatty' ? 15000 : 45000;
+    if(!isErr && (Date.now() - lastWatchAt < coolMs)) return;
+    lastWatchAt = Date.now();
+    const api = getCreatorPetApi();
+    if(!api.enabled){
+      const arr = PET_WATCH_FALLBACK[petKey] || PET_WATCH_FALLBACK.c;
+      showPetBubble(arr[Math.floor(Math.random() * arr.length)], 4800);
+      return;
+    }
+    const ci = (typeof CHARS !== 'undefined') ? CHARS.findIndex(c=>c.key===petKey) : 0;
+    const ch = (ci >= 0 && CHARS[ci]) ? CHARS[ci] : CHARS[0];
+    try{
+      const sys = ch.persona + buildCreatorPrompt()
+        + '\n【桌宠围观功能测试】你正以 Q 版小桌宠形态蹲在她屏幕角落，看见她刚刚操作了：「' + actionDesc + '」。'
+        + '请自然冒出一句极短的围观吐槽/关心/提醒（严格 1 句，28字以内，不要加标签，不要叫造物主）。';
+      const res = await origFetch(api.base, {
+        method:'POST',
+        headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + api.key },
+        body: JSON.stringify({
+          model: api.model, temperature: getDevTemp(), max_tokens: getDevMaxTok(),
+          messages: [{ role:'system', content:sys }, { role:'user', content:'（她刚刚点了：' + actionDesc + '）' }]
+        })
+      });
+      const out = (await res.json())?.choices?.[0]?.message?.content?.trim();
+      if(out && creatorOn && petKey && !petMuted){
+        const clean = stripMeta(out);
+        lastPetLiveReply[petKey] = clean;
+        showPetBubble(clean, 5600);
+      }
+    }catch(e){}
+  }
 
   async function triggerPetChimeIn(userTxt, targetName){
-    if(!creatorOn || !petKey || !CM.petChime) return;
+    if(!creatorOn || !petKey || petMuted || !CM.petChime) return;
     const api = getCreatorPetApi();
     if(!api.enabled){
       const arr = PET_CHIME_FALLBACK[petKey] || PET_CHIME_FALLBACK.c;
@@ -439,17 +537,17 @@
     try{
       const sys = ch.persona + buildCreatorPrompt()
         + '\n【桌宠围观插嘴】你现在正以 Q 版小桌宠形态蹲在她屏幕角落，眼睁睁看着她跑去和「' + targetName + '」说话！'
-        + '请针对她刚对' + targetName + '说的那句话，立刻在角落冒出一句简短的弹幕式吃醋/吐槽/插嘴（严格 1 句，32字以内，贴合人设，不要加标签）。';
+        + '请针对她刚对' + targetName + '说的那句话，立刻在角落冒出一句简短的弹幕式吃醋/吐槽/插嘴（严格 1 句，32字以内，贴合人设，不要加标签，不要叫造物主）。';
       const res = await origFetch(api.base, {
         method:'POST',
         headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + api.key },
         body: JSON.stringify({
-          model: api.model, temperature: +((CFG && CFG.temp) || 0.85), max_tokens: CREATOR_MAX_TOK,
+          model: api.model, temperature: getDevTemp(), max_tokens: getDevMaxTok(),
           messages: [{ role:'system', content:sys }, { role:'user', content:'（她刚才对' + targetName + '说：' + userTxt + '）' }]
         })
       });
       const out = (await res.json())?.choices?.[0]?.message?.content?.trim();
-      if(out && creatorOn && petKey){
+      if(out && creatorOn && petKey && !petMuted){
         const clean = stripMeta(out);
         lastPetLiveReply[petKey] = clean;
         CM.soloMsgs[petKey] = CM.soloMsgs[petKey] || [];
@@ -469,7 +567,6 @@
         + '<b id="ebPowOffTitle">角色已断电</b>'
         + '<p id="ebPowOffDesc"></p>'
         + '<button type="button" id="ebPowOffBack">把他放回原页面</button>';
-      // 挂到 #stage 内部（与 #soloBar 同层），保证绝不遮挡工具菜单 #menuSheet 和任何弹窗
       const stage = document.getElementById('stage') || document.body;
       stage.appendChild(el);
       el.querySelector('#ebPowOffBack').onclick = ()=>{ setPet(''); };
@@ -532,11 +629,19 @@
     if(el) return el;
     el = document.createElement('div');
     el.id = 'ebPet';
-    el.innerHTML = '<div id="ebPetBub"><div class="petBubTop"><span id="ebPetBubNm"></span><div class="petBubActs"><button type="button" id="ebPetAskBtn">聊一句</button><button type="button" id="ebPetCloseBub">×</button></div></div><div id="ebPetBubTx"></div></div><img class="petImg" id="ebPetImg" alt="">';
+    el.innerHTML = '<div id="ebPetBub"><div class="petBubTop"><span id="ebPetBubNm"></span><div class="petBubActs"><button type="button" id="ebPetMuteBtn">静音</button><button type="button" id="ebPetAskBtn">聊一句</button><button type="button" id="ebPetCloseBub">×</button></div></div><div id="ebPetBubTx"></div></div><img class="petImg" id="ebPetImg" alt="">';
     document.body.appendChild(el);
 
     const bub = el.querySelector('#ebPetBub');
+    const muteBtn = el.querySelector('#ebPetMuteBtn');
     el.querySelector('#ebPetCloseBub').onclick = e=>{ e.stopPropagation(); bub.classList.remove('on'); };
+    muteBtn.onclick = e=>{
+      e.stopPropagation();
+      petMuted = !petMuted;
+      muteBtn.textContent = petMuted ? '已静音' : '静音';
+      muteBtn.classList.toggle('muted', petMuted);
+      if(typeof grpToast === 'function') grpToast(petMuted ? '小桌宠已静音（不再主动弹气泡）' : '小桌宠已恢复主动说话');
+    };
     el.querySelector('#ebPetAskBtn').onclick = async e=>{
       e.stopPropagation();
       if(!petKey) return;
@@ -647,9 +752,8 @@
     }
     CM.soloMsgs[petKey] = CM.soloMsgs[petKey] || [];
     CM.soloMsgs[petKey].push(uMsg);
-    if(/bug|代码|开屏|桌宠|立绘|改|测|功能|累|困|熬夜|小手机|文案/i.test(userTxt)){
-      addSharedNote('桌宠·' + CHAR_NAME[petKey], userTxt);
-    }
+    pushPendingMsg('07→桌宠' + CHAR_NAME[petKey], userTxt);
+
     const api = getCreatorPetApi();
     if(!api.enabled){
       saveCreatorMem();
@@ -659,7 +763,7 @@
     showPetBubble('……', 12000);
     try{
       const sys = ch.persona + buildCreatorPrompt()
-        + '\n【桌宠形态】你现在正以 Q 版小桌宠形态蹲在她屏幕角落陪她写代码/测试网站。请简短自然地回复她（1~2句，45字以内，不要加标签）。';
+        + '\n【桌宠形态】你现在正以 Q 版小桌宠形态蹲在她屏幕角落陪她写代码/测试网站。请简短自然地回复她（1~2句，45字以内，不要加标签，不要叫造物主）。';
       const hist = CM.soloMsgs[petKey].slice(-8).map(m => ({ role:m.r, content:m.c }));
       if(!hist.length || hist[hist.length - 1].role !== 'user'){
         hist.push({ role:'user', content:'（对桌宠说）' + userTxt });
@@ -668,7 +772,7 @@
         method:'POST',
         headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + api.key },
         body: JSON.stringify({
-          model: api.model, temperature: +((CFG && CFG.temp) || 0.85), max_tokens: CREATOR_MAX_TOK,
+          model: api.model, temperature: getDevTemp(), max_tokens: getDevMaxTok(),
           messages: [{ role:'system', content:sys }].concat(hist)
         })
       });
@@ -710,7 +814,6 @@
         el.style.left = 'auto'; el.style.top = 'auto';
       }
       el.classList.add('on');
-      addSharedNote('后台', '把 ' + CHAR_NAME[petKey] + ' 拎出来当小桌宠陪着');
       pokePet();
       if(typeof grpToast === 'function') grpToast(CHAR_NAME[petKey] + ' 已切换为小桌宠，其他页面已断电');
     }else{
@@ -721,7 +824,7 @@
     applyPowerOffState();
   }
 
-  /* ---------- 6. 顶部造物主悬浮胶囊与控制台弹窗 ---------- */
+  /* ---------- 6. 顶部 07 · DEV 悬浮胶囊与控制台弹窗 ---------- */
   function ensureDevPill(){
     let pill = document.getElementById('ebDevPill');
     if(!pill){
@@ -777,7 +880,7 @@
       const js = await (await origFetch(url, {
         method:'POST',
         headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + keyVal },
-        body: JSON.stringify({ model: modelVal, max_tokens: CREATOR_MAX_TOK, messages:[{ role:'user', content:'回复：好' }] })
+        body: JSON.stringify({ model: modelVal, max_tokens: getDevMaxTok(), messages:[{ role:'user', content:'回复：好' }] })
       })).json();
       if(js?.choices?.[0]?.message) grpToast('连接成功！模型响应正常 ✓');
       else grpToast('返回异常：' + String(js?.error?.message || '').slice(0, 50));
@@ -796,16 +899,23 @@
 
     const api = CM.api || {};
     const sessHtml = CM.sessions.slice(-5).reverse().map(s => '<div>进：' + escHtml(s.in) + (s.out ? (' ｜ 出：' + escHtml(s.out.slice(11))) : ' ｜ 当前在线') + '</div>').join('') || '<div>暂无记录</div>';
-    const notesHtml = CM.sharedNotes.slice(-6).reverse().map(n => '<div>[' + escHtml(n.tm) + ' · ' + escHtml(n.who) + '] ' + escHtml(n.text) + '</div>').join('') || '<div>暂无后台共享动态</div>';
+    const notesHtml = CM.sharedNotes.slice(-8).reverse().map(n => '<div>[' + escHtml(n.tm) + '] ' + escHtml(n.text || '') + '</div>').join('') || '<div>暂无总结（每 10 条对话自动浓缩，或点下方手动总结）</div>';
+    const pendN = (CM.pendingMsgs || []).length;
 
     mask.innerHTML = '<div class="ebPopCard" style="max-width:368px;max-height:85vh;overflow-y:auto">'
-      + '<div class="ebPopTitle">07 · 造物主后台控制台（独立记忆）</div>'
-      + '<div class="ebPopMsg" style="margin-bottom:8px">第 ' + CM.openCount + ' 次进入后台。独立存档、时间戳与独立主/副 API 均与日常模式彻底隔离。</div>'
+      + '<div class="ebPopTitle">07 专属后台控制台（独立记忆）</div>'
+      + '<div class="ebPopMsg" style="margin-bottom:8px">第 ' + CM.openCount + ' 次进入 07 专属后台。独立存档、时间戳与独立主/副 API 均与日常模式彻底隔离。</div>'
       + '<div style="font-size:11.5px;color:var(--txt-accent);margin-bottom:2px">小桌宠（开启后该角色在其他页面断电）</div>'
       + '<div class="devPetGrid">'
       + petCard('', '关闭') + petCard('c', 'Load') + petCard('a', '左见') + petCard('b', '林创')
       + '</div>'
-      + '<div class="safeRow" style="margin-bottom:10px;padding:8px 11px"><div class="srTxt"><b>桌宠跨人实时插嘴</b><small>开着桌宠去跟别人聊时，桌宠同步冒气泡吃醋插嘴</small></div><button type="button" class="safeSw' + (CM.petChime?' on':'') + '" id="devChimeSw"></button></div>'
+      + '<div class="safeRow" style="margin-bottom:8px;padding:8px 11px"><div class="srTxt"><b>桌宠跨人实时插嘴</b><small>开着桌宠去跟别人聊时，桌宠同步冒气泡吃醋插嘴</small></div><button type="button" class="safeSw' + (CM.petChime?' on':'') + '" id="devChimeSw"></button></div>'
+      + '<div style="font-size:11px;color:var(--txt-accent);margin-bottom:2px">桌宠围观功能测试频率（换装/切场景/小手机/报错）</div>'
+      + '<div class="devApiSeg c3" id="devWatchSeg" style="margin-bottom:10px">'
+      + '<button type="button" data-w="off" class="' + (CM.petWatch==='off'?'on':'') + '">关闭</button>'
+      + '<button type="button" data-w="normal" class="' + (CM.petWatch==='normal'?'on':'') + '">偶尔 (45s)</button>'
+      + '<button type="button" data-w="chatty" class="' + (CM.petWatch==='chatty'?'on':'') + '">话痨 (15s)</button>'
+      + '</div>'
       + '<div style="font-size:11.5px;color:var(--txt-accent);margin-bottom:2px">快速测试直达</div>'
       + '<div class="devToolsGrid">'
       + '<button type="button" data-go="grp">三人修罗场</button>'
@@ -817,7 +927,7 @@
       + '</div>'
       + '<details class="devMemDet"><summary><span>后台独立主 / 副 API（不影响日常设置）</span><span>▾</span></summary>'
       + '<div style="margin-top:8px">'
-      + '<div style="font-size:11px;color:var(--txt-accent)">造物主主 API（主对话 / 修罗场 / 拉人）</div>'
+      + '<div style="font-size:11px;color:var(--txt-accent)">后台主 API（主对话 / 修罗场 / 拉人）</div>'
       + '<div class="devApiSeg" id="devMainApiSeg"><button type="button" data-m="follow" class="' + (api.mainMode!=='custom'?'on':'') + '">跟随日常主 API</button><button type="button" data-m="custom" class="' + (api.mainMode==='custom'?'on':'') + '">独立填写</button></div>'
       + '<div id="devMainApiBox" style="display:' + (api.mainMode==='custom'?'block':'none') + '">'
       + '<div class="devApiFld"><label>Base URL</label><input id="devMainBase" value="' + escHtml(api.mainBase||'') + '" placeholder="https://中转站/v1"></div>'
@@ -825,12 +935,12 @@
       + '<div class="devApiFld"><label>模型名</label><input id="devMainModel" value="' + escHtml(api.mainModel||'') + '" placeholder="手动填或点下方拉取"></div>'
       + '<div class="devApiBtns"><button type="button" id="devMainFetch">↻ 拉取模型</button><button type="button" id="devMainTest">✦ 测试连接</button></div>'
       + '</div>'
-      + '<div style="font-size:11px;color:var(--txt-accent);margin-top:10px">造物主副 API（小桌宠「聊一句」与实时插嘴专用）</div>'
+      + '<div style="font-size:11px;color:var(--txt-accent);margin-top:10px">后台副 API（小桌宠、插嘴与记忆总结专用）</div>'
       + '<div class="devApiSeg c3" id="devPetApiSeg"><button type="button" data-m="follow" class="' + ((api.petMode||'follow')==='follow'?'on':'') + '">跟随主 API</button><button type="button" data-m="custom" class="' + (api.petMode==='custom'?'on':'') + '">独立填写</button><button type="button" data-m="off" class="' + (api.petMode==='off'?'on':'') + '">只走预设</button></div>'
       + '<div id="devPetApiBox" style="display:' + (api.petMode==='custom'?'block':'none') + '">'
-      + '<div class="devApiFld"><label>桌宠 Base URL</label><input id="devPetBase" value="' + escHtml(api.petBase||'') + '" placeholder="https://便宜快速中转站/v1"></div>'
-      + '<div class="devApiFld"><label>桌宠 API Key</label><input id="devPetKey" value="' + escHtml(api.petKey||'') + '" placeholder="填入 Key"></div>'
-      + '<div class="devApiFld"><label>桌宠模型名</label><input id="devPetModel" value="' + escHtml(api.petModel||'') + '" placeholder="如 flash / mini"></div>'
+      + '<div class="devApiFld"><label>副 API Base URL</label><input id="devPetBase" value="' + escHtml(api.petBase||'') + '" placeholder="https://便宜快速中转站/v1"></div>'
+      + '<div class="devApiFld"><label>副 API Key</label><input id="devPetKey" value="' + escHtml(api.petKey||'') + '" placeholder="填入 Key"></div>'
+      + '<div class="devApiFld"><label>副模型名</label><input id="devPetModel" value="' + escHtml(api.petModel||'') + '" placeholder="如 flash / mini"></div>'
       + '<div class="devApiBtns"><button type="button" id="devPetFetch">↻ 拉取模型</button><button type="button" id="devPetTest">✦ 测试连接</button></div>'
       + '</div>'
       + '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:10px">'
@@ -841,14 +951,17 @@
       + '<button type="button" id="devSaveApiBtn" style="margin-top:8px;width:100%;padding:7px;border-radius:9px;border:1px solid var(--btn-pri-bd);background:var(--btn-pri-bg);color:#fff;font-size:11.5px;cursor:pointer;font-family:inherit">保存后台 API 配置</button>'
       + '</div></details>'
       + '<div class="devErrBox">' + (errLogs.length ? errLogs.map(escHtml).join('<br>') : '暂无运行报错（发生报错时会自动同步给 Load 帮你排查）') + '</div>'
-      + '<details class="devMemDet"><summary><span>后台时间戳与共享动态（三人互通）</span><span>▾</span></summary>'
+      + '<details class="devMemDet"><summary><span>后台时间戳与记忆总结（待浓缩 ' + pendN + '/10）</span><span>▾</span></summary>'
       + '<div class="devMemList"><b style="font-size:10.5px;color:var(--txt-accent)">进出时间戳</b>' + sessHtml
-      + '<b style="display:block;margin-top:6px;font-size:10.5px;color:var(--txt-accent)">近期共享动态</b>' + notesHtml + '</div>'
-      + '<button type="button" id="devClrMemBtn" style="margin-top:8px;width:100%;padding:6px;border-radius:8px;border:1px solid rgba(255,105,125,.35);background:rgba(210,36,64,.16);color:#ff9ba8;font-size:11px;cursor:pointer;font-family:inherit">清空造物主专属记忆</button>'
-      + '</details>'
+      + '<b style="display:block;margin-top:6px;font-size:10.5px;color:var(--txt-accent)">后台共享总结（每 10 条自动浓缩）</b>' + notesHtml + '</div>'
+      + '<div class="devApiBtns" style="margin-top:8px">'
+      + '<button type="button" id="devSumNowBtn">✦ 立即总结</button>'
+      + '<button type="button" id="devCopyMemBtn">复制备份</button>'
+      + '<button type="button" id="devClrMemBtn" style="color:#ff9ba8;border-color:rgba(255,105,125,.35)">清空记忆</button>'
+      + '</div></details>'
       + '<div class="ebPopBtns">'
       + '<button type="button" class="ebPopBtn" data-c="1">收起</button>'
-      + '<button type="button" class="ebPopBtn danger" data-exit="1">退出造物主模式</button>'
+      + '<button type="button" class="ebPopBtn danger" data-exit="1">退出专属后台</button>'
       + '</div></div>';
     document.body.appendChild(mask);
 
@@ -857,11 +970,17 @@
     mask.querySelector('[data-c]').onclick = close;
     mask.querySelector('[data-exit]').onclick = ()=>{ close(); exitCreatorMode(); };
 
-    // 桌宠插嘴开关
     const chimeSw = mask.querySelector('#devChimeSw');
     if(chimeSw) chimeSw.onclick = ()=>{ CM.petChime = !CM.petChime; chimeSw.classList.toggle('on', CM.petChime); saveCreatorMem(); };
 
-    // 独立主 / 副 API 切换与保存
+    mask.querySelectorAll('#devWatchSeg button').forEach(b=>{
+      b.onclick = ()=>{
+        CM.petWatch = b.dataset.w;
+        mask.querySelectorAll('#devWatchSeg button').forEach(x=>x.classList.toggle('on', x===b));
+        saveCreatorMem();
+      };
+    });
+
     let tmpMainMode = api.mainMode || 'follow', tmpPetMode = api.petMode || 'follow';
     mask.querySelectorAll('#devMainApiSeg button').forEach(b=>{
       b.onclick = ()=>{
@@ -877,9 +996,9 @@
         mask.querySelector('#devPetApiBox').style.display = tmpPetMode === 'custom' ? 'block' : 'none';
       };
     });
-    mask.querySelector('#devMainFetch').onclick = ()=>devFetchModels(mask.querySelector('#devMainBase').value.trim(), mask.querySelector('#devMainKey').value.trim(), mask.querySelector('#devMainModel'), '选择造物主主模型');
+    mask.querySelector('#devMainFetch').onclick = ()=>devFetchModels(mask.querySelector('#devMainBase').value.trim(), mask.querySelector('#devMainKey').value.trim(), mask.querySelector('#devMainModel'), '选择后台主模型');
     mask.querySelector('#devMainTest').onclick  = ()=>devTestConn(mask.querySelector('#devMainBase').value.trim(), mask.querySelector('#devMainKey').value.trim(), mask.querySelector('#devMainModel').value.trim());
-    mask.querySelector('#devPetFetch').onclick  = ()=>devFetchModels(mask.querySelector('#devPetBase').value.trim(), mask.querySelector('#devPetKey').value.trim(), mask.querySelector('#devPetModel'), '选择桌宠副模型');
+    mask.querySelector('#devPetFetch').onclick  = ()=>devFetchModels(mask.querySelector('#devPetBase').value.trim(), mask.querySelector('#devPetKey').value.trim(), mask.querySelector('#devPetModel'), '选择后台副模型');
     mask.querySelector('#devPetTest').onclick   = ()=>devTestConn(mask.querySelector('#devPetBase').value.trim(), mask.querySelector('#devPetKey').value.trim(), mask.querySelector('#devPetModel').value.trim());
     mask.querySelector('#devSaveApiBtn').onclick = ()=>{
       CM.api = {
@@ -897,15 +1016,26 @@
       };
       saveCreatorMem();
       syncCreatorCfg();
-      grpToast('造物主独立 API 已保存并立即生效');
+      grpToast('后台独立 API 已保存并立即生效');
     };
 
+    mask.querySelector('#devSumNowBtn').onclick = async ()=>{
+      await summarizeBackendMemory(true);
+      openCreatorHub();
+    };
+    mask.querySelector('#devCopyMemBtn').onclick = async ()=>{
+      try{
+        const pack = { sessions: CM.sessions, sharedNotes: CM.sharedNotes, soloMsgs: CM.soloMsgs, grpMsgs: CM.grpMsgs };
+        await navigator.clipboard.writeText(JSON.stringify(pack, null, 2));
+        grpToast('已复制 07 专属后台记忆到剪贴板');
+      }catch(e){ grpToast('复制失败，请检查浏览器权限'); }
+    };
     mask.querySelector('#devClrMemBtn').onclick = async ()=>{
-      if(!await ebModalConfirm({ title:'清空造物主专属记忆', msg:'仅清空造物主后台的时间戳、共享动态与后台私聊（保留后台 API 配置与正式存档）。确定清空吗？', danger:true, okText:'确认清空' })) return;
-      const keepApi = CM.api, keepChime = CM.petChime;
+      if(!await ebModalConfirm({ title:'清空 07 专属后台记忆', msg:'仅清空专属后台的时间戳、总结与后台私聊（保留后台 API 配置与正式存档）。确定清空吗？', danger:true, okText:'确认清空' })) return;
+      const keepApi = CM.api, keepChime = CM.petChime, keepWatch = CM.petWatch;
       CM = defCreatorMem();
       lastPetLiveReply = { c:'', a:'', b:'' };
-      CM.api = keepApi; CM.petChime = keepChime;
+      CM.api = keepApi; CM.petChime = keepChime; CM.petWatch = keepWatch;
       CM.openCount = 1; CM.lastOpenAt = Date.now();
       CM.sessions.push({ in: nowBjFull(), out: '', inTs: CM.lastOpenAt, outTs: 0 });
       if(typeof S === 'object' && S && S.data){
@@ -915,7 +1045,7 @@
       saveCreatorMem();
       if(typeof render === 'function' && !window.grpOn && !window.duoOn) render();
       close();
-      grpToast('已清空造物主专属记忆');
+      grpToast('已清空 07 专属后台记忆');
     };
 
     mask.querySelectorAll('[data-pet]').forEach(btn=>{
@@ -929,16 +1059,16 @@
         const act = btn.dataset.go;
         if(act === 'clrerr'){ errLogs = []; updateDevPillBadge(); mask.querySelector('.devErrBox').textContent = '已清空报错日志'; return; }
         close();
-        if(act === 'grp' && typeof grpEnter === 'function') grpEnter();
-        else if(act === 'duo' && typeof openDuoPick === 'function') openDuoPick();
-        else if(act === 'phone' && typeof openPhone === 'function') openPhone();
-        else if(act === 'outfit' && document.getElementById('outfitBtn')) document.getElementById('outfitBtn').onclick();
-        else if(act === 'splash' && typeof openSplash === 'function') openSplash(true);
+        if(act === 'grp' && typeof grpEnter === 'function'){ grpEnter(); triggerPetWatchEvent('打开了三人修罗场'); }
+        else if(act === 'duo' && typeof openDuoPick === 'function'){ openDuoPick(); triggerPetWatchEvent('打开了拉人模式'); }
+        else if(act === 'phone' && typeof openPhone === 'function'){ openPhone(); triggerPetWatchEvent('打开了小手机'); }
+        else if(act === 'outfit' && document.getElementById('outfitBtn')){ document.getElementById('outfitBtn').onclick(); triggerPetWatchEvent('打开了换装衣柜'); }
+        else if(act === 'splash' && typeof openSplash === 'function'){ openSplash(true); triggerPetWatchEvent('重看了互动开屏'); }
       };
     });
   }
 
-  /* ---------- 7. 进入与退出造物主模式 ---------- */
+  /* ---------- 7. 进入与退出 07 专属后台模式 ---------- */
   function enterCreatorMode(){
     if(creatorOn){ openCreatorHub(); return; }
     injectStyles();
@@ -985,7 +1115,7 @@
     const mPhone = document.getElementById('mPhone');
     if(mPhone) mPhone.classList.remove('on');
     if(typeof render === 'function' && !window.grpOn && !window.duoOn) render();
-    if(typeof grpToast === 'function') grpToast('欢迎回来，07 · 已载入造物主独立记忆');
+    if(typeof grpToast === 'function') grpToast('欢迎回来，07 · 已载入专属后台独立记忆');
     openCreatorHub();
   }
 
@@ -1000,6 +1130,7 @@
 
   function exitCreatorMode(){
     if(!creatorOn) return;
+    if((CM.pendingMsgs || []).length >= 4 && !summarizing) summarizeBackendMemory(false);
     recordExitTimestamp();
     setPet('');
     creatorOn = false;
@@ -1047,7 +1178,7 @@
     else if(typeof grpToast === 'function') grpToast('口令不正确，线路已断开');
   }
 
-  /* ---------- 9. 全局事件钩子 ---------- */
+  /* ---------- 9. 全局事件钩子（拨号 07 + 断电保护 + 桌宠围观功能测试） ---------- */
   document.addEventListener('click', e=>{
     const callBtn = e.target.closest('.phDialCallBtn');
     if(callBtn && document.getElementById('mPhone') && document.getElementById('mPhone').classList.contains('on')){
@@ -1068,6 +1199,11 @@
           return;
         }
       }
+      // 监听大功能测试操作，触发桌宠围观吐槽（带冷却防刷屏）
+      if(e.target.closest('#outfitOk')) triggerPetWatchEvent('刚刚在衣柜里换了一身衣服');
+      else if(e.target.closest('#scOk')) triggerPetWatchEvent('刚刚切换了新场景');
+      else if(e.target.closest('[data-act="phone"], #soloPhoneBtn')) triggerPetWatchEvent('打开了小手机');
+      else if(e.target.closest('[data-act="duo"]')) triggerPetWatchEvent('准备拉人进来');
       setTimeout(applyPowerOffState, 80);
     }
   }, true);

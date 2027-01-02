@@ -98,6 +98,7 @@ let CFG = Object.assign({
   phApiMode:'follow', phApiBase:'', phApiKey:'', phApiModel:'',
   memApiMode:'follow', memApiBase:'', memApiKey:'', memApiModel:'',
   gmApiMode:'follow', gmApiBase:'', gmApiKey:'', gmApiModel:'',
+  touchApiMode:'follow', touchApiBase:'', touchApiKey:'', touchApiModel:'',
   fishBase:'https://api.fish.audio/v1/tts', fishKey:'', fishVc:'', fishVa:'', fishVb:'',
   theme:'ice', autoCharTheme:false, newSpaceMode:false, immersionMode:false, rtTouchSingle:false, rtPhoneAll:false, fontSize:'md', actPov:'he', inStyle:'auto'
 }, (()=>{ try{ return JSON.parse(localStorage.getItem('eb_cfg')||'{}'); }catch(e){ return {}; } })());
@@ -122,6 +123,7 @@ function _pickSubApi(mode, base, key, model){
 const getPhoneApi = ()=> _pickSubApi(CFG.phApiMode || 'follow', CFG.phApiBase, CFG.phApiKey, CFG.phApiModel);
 const getMemApi   = ()=> _pickSubApi(CFG.memApiMode || 'follow', CFG.memApiBase, CFG.memApiKey, CFG.memApiModel);
 const getGameApi  = ()=> _pickSubApi(CFG.gmApiMode || 'follow', CFG.gmApiBase, CFG.gmApiKey, CFG.gmApiModel);
+const getTouchApi = ()=> _pickSubApi(CFG.touchApiMode || 'follow', CFG.touchApiBase, CFG.touchApiKey, CFG.touchApiModel);
 const ebMaxTok    = minTok => Math.max(minTok || 0, Math.min(32768, parseInt(CFG.maxTokens, 10) || 4096));
 const isLoadOmni  = ()=> CFG.loadOmniscient !== false;
 window.ebShouldRt = function(kind){
@@ -272,9 +274,8 @@ function getBeijingTime(){
 function timePromptOf(lastAt, chKey){
   const bj = getBeijingTime();
   const mins = lastAt ? Math.floor(Math.max(0, Date.now() - lastAt) / 60000) : 0;
-  let absStr = (!lastAt || mins < (chKey==='c'?5:30)) ? '你们刚才一直在连续聊天。' : ('距离她上次开口过了约 ' + (mins < 60 ? (mins+' 分钟') : (Math.floor(mins/60)+' 小时')) + '。');
-  if(bj.hour >= 0 && bj.hour < 5) absStr += '现在已是凌晨 ' + bjTimeHM() + '，可顺口关心并催她早点睡觉。';
-  return '【当前现实时间】北京时间 ' + bj.str + '。' + absStr;
+  let absStr = (!lastAt || mins < (chKey==='c'?15:45)) ? '你们刚才一直在连续聊天。' : ('距离她上次开口过了约 ' + (mins < 60 ? (mins+' 分钟') : (Math.floor(mins/60)+' 小时')) + '。');
+  return '【背景时间参考（严禁每句报时、严禁像客服一样每轮催睡/催吃饭，仅在聊到或隔了很久时顺嘴提一句）】北京时间 ' + bj.str + '。' + absStr;
 }
 function loadBdayOf(){
   const d = S.data[0]; if(!d) return '';
@@ -472,79 +473,195 @@ function bubble(who, txt, isSys){
   if(isSys) p.style.cssText = 'color:#9b8ea6;font-size:13px';
   p.innerHTML = fmt(txt); textEl.appendChild(p); textEl.scrollTop = textEl.scrollHeight;
 }
-function clearText(){ textEl.innerHTML = ''; optsEl.innerHTML = ''; }
+function ensureActBar(){
+  let el = $('actBar');
+  if(!el && $('box') && $('name')){
+    el = document.createElement('div');
+    el.id = 'actBar';
+    $('box').insertBefore(el, $('name'));
+  }
+  return el;
+}
+function setActBar(txt){
+  const el = ensureActBar();
+  if(!el) return;
+  const clean = String(txt || '').trim();
+  if(clean){
+    el.textContent = clean;
+    el.classList.add('on');
+  }else{
+    el.classList.remove('on');
+    el.textContent = '';
+  }
+}
+function ensureVnHint(){
+  let el = $('vnNextHint');
+  if(!el && $('box') && textEl){
+    el = document.createElement('div');
+    el.id = 'vnNextHint';
+    el.textContent = '轻触继续 ▸';
+    textEl.insertAdjacentElement('afterend', el);
+  }
+  return el;
+}
+function setVnHint(on){
+  const el = ensureVnHint();
+  if(el) el.classList.toggle('on', !!on);
+}
 
-let typing = false, typeTimer = null, typeFullRaw = '', typeDoneCb = null;
-function splitShortSegs(raw){
-  const s = String(raw || '').replace(/\r/g, '').trim();
-  if(!s) return [''];
+function clearText(){
+  textEl.innerHTML = '';
+  optsEl.innerHTML = '';
+  setActBar('');
+  setVnHint(false);
+  vnWaitClick = false;
+}
+
+let typing = false, typeTimer = null, vnQueue = [], vnIdx = 0, vnWaitClick = false, vnDoneCb = null, vnTrigs = [], vnTotalChars = 0;
+
+function splitPureSentences(str){
+  const s = String(str || '').replace(/\r/g, '').trim();
+  if(!s) return [];
   const segs = [];
-  let buf = '', depth = 0;
+  let buf = '';
   for(let i = 0; i < s.length; i++){
     const ch = s[i];
-    if(ch === '（' || ch === '(') depth++;
-    else if((ch === '）' || ch === ')') && depth > 0) depth--;
-    if(ch === '\n' && depth === 0){
+    if(ch === '\n'){
       if(buf.trim()) segs.push(buf.trim());
       buf = ''; continue;
     }
     buf += ch;
-    if(depth === 0 && /[。！？!?]/.test(ch)){
-      while(i + 1 < s.length && /[。！？!?…~”"’'）)]/.test(s[i + 1])){ buf += s[++i]; }
-      if(buf.trim().length >= 4){ segs.push(buf.trim()); buf = ''; }
+    if(/[。！？!?]/.test(ch)){
+      while(i + 1 < s.length && /[。！？!?…~”"’']/.test(s[i + 1])){ buf += s[++i]; }
+      if(buf.trim().length >= 3){ segs.push(buf.trim()); buf = ''; }
     }
   }
   if(buf.trim()) segs.push(buf.trim());
-  return segs.length ? segs : [s];
+  return segs;
 }
-function finishTypeNow(){
-  if(!typing) return;
-  typing = false; clearTimeout(typeTimer);
-  const segs = splitShortSegs(typeFullRaw);
-  textEl.innerHTML = segs.map(seg => '<p>' + fmt(seg) + '</p>').join('');
-  textEl.scrollTop = textEl.scrollHeight;
-  const cb = typeDoneCb; typeDoneCb = null;
-  if(cb) cb();
+
+function parseVnBeats(raw){
+  let s = String(raw || '').trim();
+  if(!s) return [{ act:'', line:'' }];
+  // 去掉最外层包裹的弯引号，便于拆分单句后再按句还原
+  if((s.startsWith('“') && s.endsWith('”')) || (s.startsWith('"') && s.endsWith('"'))){
+    s = s.slice(1, -1).trim();
+  }
+  const re = /[（(]([^）)]+)[）)]/g;
+  const beats = [];
+  let curAct = '', lastPos = 0, m;
+  const pushLines = txt => {
+    const clean = String(txt || '').replace(/^[”"’'\s]+|[“"‘'\s]+$/g, '').trim();
+    if(!clean) return;
+    splitPureSentences(clean).forEach(seg => {
+      const bare = seg.replace(/^[“"]+|[”"]+$/g, '').trim();
+      if(bare) beats.push({ act: curAct, line: '“' + bare + '”' });
+    });
+  };
+  while((m = re.exec(s)) !== null){
+    const before = s.slice(lastPos, m.index).trim();
+    if(before) pushLines(before);
+    curAct = (m[1] || '').trim();
+    lastPos = re.lastIndex;
+  }
+  const tail = s.slice(lastPos).trim();
+  if(tail) pushLines(tail);
+  if(!beats.length && curAct) beats.push({ act: curAct, line: '……' });
+  return beats.length ? beats : [{ act:'', line: quoteLine(s) }];
 }
-function skipTyping(){ if(typing){ typing = false; clearTimeout(typeTimer); typeDoneCb = null; } }
-function typeOut(raw, done, trigs){
-  skipTyping();
-  typeFullRaw = String(raw || '');
-  typeDoneCb = done || null;
-  const segs = splitShortSegs(typeFullRaw), trig = (trigs||[]).slice();
+
+function skipTyping(){
+  if(typing){ typing = false; clearTimeout(typeTimer); }
+  vnWaitClick = false;
+  vnDoneCb = null;
+  setVnHint(false);
+}
+
+function playVnBeat(idx){
+  const beat = vnQueue[idx] || { act:'', line:'' };
+  setActBar(beat.act);
+  setVnHint(false);
+  vnWaitClick = false;
   textEl.innerHTML = '';
-  let segIdx = 0, charIdx = 0, totalChars = 0;
-  let curP = document.createElement('p');
-  textEl.appendChild(curP);
+  const p = document.createElement('p');
+  p.dataset.raw = beat.line;
+  textEl.appendChild(p);
+  const plain = beat.line.replace(/\{b\}|\{\/b\}/g, '');
+  let ci = 0;
   typing = true;
   const step = ()=>{
     if(!typing) return;
-    const seg = segs[segIdx] || '';
-    const plain = seg.replace(/\{b\}|\{\/b\}/g, '');
-    charIdx++; totalChars++;
-    curP.textContent = plain.slice(0, charIdx);
-    while(trig.length && totalChars >= trig[0].pos){ const t = trig.shift(); if(window.ttsOn) ttsPlayClip(t.clip); }
+    ci++; vnTotalChars++;
+    p.textContent = plain.slice(0, ci);
+    while(vnTrigs.length && vnTotalChars >= vnTrigs[0].pos){ const t = vnTrigs.shift(); if(window.ttsOn) ttsPlayClip(t.clip); }
     textEl.scrollTop = textEl.scrollHeight;
-    if(charIdx < plain.length){
+    if(ci < plain.length){
       typeTimer = setTimeout(step, 46);
     }else{
-      curP.innerHTML = fmt(seg);
-      segIdx++;
-      if(segIdx < segs.length){
-        charIdx = 0;
-        curP = document.createElement('p');
-        textEl.appendChild(curP);
-        typeTimer = setTimeout(step, 380);
+      p.innerHTML = fmt(beat.line);
+      typing = false;
+      if(vnIdx + 1 < vnQueue.length){
+        vnWaitClick = true;
+        setVnHint(true);
       }else{
-        typing = false;
-        const cb = typeDoneCb; typeDoneCb = null;
+        const cb = vnDoneCb; vnDoneCb = null;
         if(cb) cb();
       }
     }
   };
   step();
 }
-textEl.addEventListener('click', ()=>{ if(typing) finishTypeNow(); });
+
+function advanceVn(){
+  if(typing){
+    typing = false; clearTimeout(typeTimer);
+    const beat = vnQueue[vnIdx] || { act:'', line:'' };
+    const p = textEl.lastElementChild;
+    if(p) p.innerHTML = fmt(beat.line);
+    if(vnIdx + 1 < vnQueue.length){
+      vnWaitClick = true;
+      setVnHint(true);
+    }else{
+      const cb = vnDoneCb; vnDoneCb = null;
+      if(cb) cb();
+    }
+    return true;
+  }
+  if(vnWaitClick){
+    vnIdx++;
+    if(vnIdx < vnQueue.length){
+      playVnBeat(vnIdx);
+      return true;
+    }
+    vnWaitClick = false;
+    setVnHint(false);
+    const cb = vnDoneCb; vnDoneCb = null;
+    if(cb) cb();
+    return true;
+  }
+  return false;
+}
+
+function typeOut(raw, done, trigs){
+  skipTyping();
+  vnQueue = parseVnBeats(raw);
+  vnIdx = 0;
+  vnDoneCb = done || null;
+  vnTrigs = (trigs || []).slice();
+  vnTotalChars = 0;
+  playVnBeat(0);
+}
+
+document.addEventListener('click', e=>{
+  if(!typing && !vnWaitClick) return;
+  if(window.grpOn || window.duoOn || document.body.classList.contains('soloHome')) return;
+  if(document.querySelector('.modal.on, .ebPopMask, #menuSheet.on, #mPhone.on, #pickWho.on, #mPeek.on, #mInvite.on, #mItemAct.on, #itview.on')) return;
+  if(e.target.closest('#inrow,#wxDrawer,#opts,#imgPrev,#quickHistPop,#top,#hud,#hudFoldBtn,#touchBub,#ebPet,#ebDevPill,.nameActs,button,input,textarea,a')) return;
+  if(e.target.closest('#stage, #boxwrap')){
+    e.stopImmediatePropagation();
+    advanceVn();
+  }
+}, true);
 
 function render(){
   clearText();
@@ -553,7 +670,14 @@ function render(){
   const soloMsgs = (d.msgs||[]).filter(m=>!m.g && !m.wx);
   if(!soloMsgs.length){ d.msgs.push({r:'assistant', c:ch.greet, isGreet:1}); save(); }
   const lastM = [...(d.msgs||[])].filter(m=>!m.g && !m.wx).reverse().find(m=>m.r==='assistant');
-  if(lastM){ const p = document.createElement('p'); p.innerHTML = fmt(quoteLine(stripMeta(lastM.c))); textEl.appendChild(p); }
+  if(lastM){
+    const beats = parseVnBeats(stripMeta(lastM.c));
+    const lastBeat = beats[beats.length - 1] || { act:'', line:'' };
+    setActBar(lastBeat.act);
+    const p = document.createElement('p');
+    p.innerHTML = fmt(lastBeat.line);
+    textEl.appendChild(p);
+  }
   let emo = ch.base;
   if(lastM){ const mt = lastM.c.match(/\[emo:\s*([a-zA-Z_]+)/); if(mt) emo = mt[1].toLowerCase(); }
   d.lastEmo = emo; showFig(emo, true); updHud();
@@ -678,11 +802,11 @@ function buildMessages(imgDataUrl){
     + nameRule
     + (CFG.userPersona ? ('\n【她的人设】'+CFG.userPersona) : '') + '\n【' + pov + '】'
     + '\n【状态】好感 '+d.love+'，情欲 '+(d.mood|0)+'，失控 '+(d.anger|0)+'。'
-    + ((d.mood|0) >= 66 ? '\n【情欲高涨】你现在情欲极高、呼吸发沉，克制不住想亲近和反撩她，语气温热暧昧。' : ((d.mood|0) >= 31 ? '\n【微微动情】你现在有些动情，容易脸红，语气变软或暗中试探。' : ''))
+    + ((d.mood|0) >= 66 ? '\n【情欲偏高】你现在有些动情、语气温热黏人，但日常聊天仍以自然说话为主，不要硬套油腻动作模板。' : ((d.mood|0) >= 31 ? '\n【微微动情】你现在有些动情，语气比平时更软一点。' : ''))
     + (d.lastTouchHint ? ('\n【刚刚的肢体互动】' + d.lastTouchHint + '（请自然承接刚才被她触碰的反应）') : '')
     + (typeof window.getIntimatePrompt === 'function' ? window.getIntimatePrompt(S.cur) : '')
     + (isL ? ('\n【专属喜好】\n' + favText(S.cur)) : '')
-    + '\n【输出格式】严格控制在 1~2 句短句（总共不超过 55 字，禁止长篇大论）；日常聊天自然说话即可，不必每句都加动作描写，只在神态或肢体明显变化时偶尔加一处简短圆括号动作；两句之间用句号或换行隔开。结尾可加 [emo:'+ch.emos.join('/')+'] [love:±数] [desire:±数] [anger:±数]。'
+    + '\n【输出格式与活人语感】严格控制在 1~2 句短句（总共不超过 55 字，允许三五个字极短回复）；日常聊天像真人自然口语说话，默认不加括号动作，只在神态或肢体明显变化时偶尔带一处简短动作；严禁“想极了、扣腕、收臂、耳廓、发顶、指尖、眸色、将你拉进怀里、耳尖发烫”等网文/AI套话，禁止每句以“快去睡/记得吃饭/拍给我看”这类客服式叮嘱结尾；短句之间用句号或换行隔开以便逐句显示。结尾可加 [emo:'+ch.emos.join('/')+'] [love:±数] [desire:±数] [anger:±数]。'
     + '\n' + timePromptOf(d._prevAt != null ? d._prevAt : d.lastAt, ch.key)
     + sceneOutfitPrompt(S.cur) + memoryPromptOf(S.cur) + getCalLightPrompt();
   if(S.cur === 0 && typeof loadSurveillancePrompt === 'function') sys += loadSurveillancePrompt();
@@ -1318,6 +1442,7 @@ function saveMemoAreaToData(k){
     if($('phApiBase')) $('phApiBase').value = CFG.phApiBase||''; if($('phApiKey')) $('phApiKey').value = CFG.phApiKey||''; if($('phApiModel')) $('phApiModel').value = CFG.phApiModel||'';
     if($('memApiBase')) $('memApiBase').value = CFG.memApiBase||''; if($('memApiKey')) $('memApiKey').value = CFG.memApiKey||''; if($('memApiModel')) $('memApiModel').value = CFG.memApiModel||'';
     if($('gmApiBase')) $('gmApiBase').value = CFG.gmApiBase||''; if($('gmApiKey')) $('gmApiKey').value = CFG.gmApiKey||''; if($('gmApiModel')) $('gmApiModel').value = CFG.gmApiModel||'';
+    if($('touchApiBase')) $('touchApiBase').value = CFG.touchApiBase||''; if($('touchApiKey')) $('touchApiKey').value = CFG.touchApiKey||''; if($('touchApiModel')) $('touchApiModel').value = CFG.touchApiModel||'';
     if($('fishBase')) $('fishBase').value = CFG.fishBase||'https://api.fish.audio/v1/tts'; if($('fishKey')) $('fishKey').value = CFG.fishKey||'';
     if($('fishVc')) $('fishVc').value = CFG.fishVc||''; if($('fishVa')) $('fishVa').value = CFG.fishVa||''; if($('fishVb')) $('fishVb').value = CFG.fishVb||'';
     if(typeof ttsPaint==='function') ttsPaint();
@@ -1331,6 +1456,7 @@ function saveMemoAreaToData(k){
     if($('phApiBase')) CFG.phApiBase = $('phApiBase').value.trim(); if($('phApiKey')) CFG.phApiKey = $('phApiKey').value.trim(); if($('phApiModel')) CFG.phApiModel = $('phApiModel').value.trim();
     if($('memApiBase')) CFG.memApiBase = $('memApiBase').value.trim(); if($('memApiKey')) CFG.memApiKey = $('memApiKey').value.trim(); if($('memApiModel')) CFG.memApiModel = $('memApiModel').value.trim();
     if($('gmApiBase')) CFG.gmApiBase = $('gmApiBase').value.trim(); if($('gmApiKey')) CFG.gmApiKey = $('gmApiKey').value.trim(); if($('gmApiModel')) CFG.gmApiModel = $('gmApiModel').value.trim();
+    if($('touchApiBase')) CFG.touchApiBase = $('touchApiBase').value.trim(); if($('touchApiKey')) CFG.touchApiKey = $('touchApiKey').value.trim(); if($('touchApiModel')) CFG.touchApiModel = $('touchApiModel').value.trim();
     if($('fishBase')) CFG.fishBase = $('fishBase').value.trim(); if($('fishKey')) CFG.fishKey = $('fishKey').value.trim();
     if($('fishVc')) CFG.fishVc = $('fishVc').value.trim(); if($('fishVa')) CFG.fishVa = $('fishVa').value.trim(); if($('fishVb')) CFG.fishVb = $('fishVb').value.trim();
     saveCfg(); $('mSet').classList.remove('on'); grpToast('接口设置已保存');
@@ -1528,6 +1654,7 @@ window.addEventListener('load', ()=>{
     setSeg('phApiModeSeg', 'data-pm', CFG.phApiMode||'follow', 'phApiCustomBox');
     setSeg('memApiModeSeg', 'data-mm', CFG.memApiMode||'follow', 'memApiCustomBox');
     setSeg('gmApiModeSeg', 'data-gm', CFG.gmApiMode||'follow', 'gmApiCustomBox');
+    setSeg('touchApiModeSeg', 'data-tm', CFG.touchApiMode||'follow', 'touchApiCustomBox');
     const am = CFG.autoApiMode || 'balanced';
     setSeg('autoApiSeg', 'data-m', am);
     if($('autoApiHint')) $('autoApiHint').textContent = am==='preset' ? '全预设 · 全部秒出文案，不消耗额度' : (am==='api' ? '全实时 · 除开屏与固定CG外全走 API' : '均衡 · 关键触发走 API');
@@ -1539,6 +1666,7 @@ window.addEventListener('load', ()=>{
   document.querySelectorAll('#phApiModeSeg .segBtn').forEach(b=>{ b.onclick = ()=>{ CFG.phApiMode = b.dataset.pm; syncApiSegs(); }; });
   document.querySelectorAll('#memApiModeSeg .segBtn').forEach(b=>{ b.onclick = ()=>{ CFG.memApiMode = b.dataset.mm; syncApiSegs(); }; });
   document.querySelectorAll('#gmApiModeSeg .segBtn').forEach(b=>{ b.onclick = ()=>{ CFG.gmApiMode = b.dataset.gm; syncApiSegs(); }; });
+  document.querySelectorAll('#touchApiModeSeg .segBtn').forEach(b=>{ b.onclick = ()=>{ CFG.touchApiMode = b.dataset.tm; syncApiSegs(); }; });
   document.querySelectorAll('#autoApiSeg .segBtn').forEach(b=>{ b.onclick = ()=>{ CFG.autoApiMode = b.dataset.m; saveCfg(); syncApiSegs(); }; });
   const _oSetBtn = $('setBtn') && $('setBtn').onclick;
   if($('setBtn')) $('setBtn').onclick = ()=>{ _oSetBtn && _oSetBtn(); syncApiSegs(); };
@@ -1587,6 +1715,9 @@ window.addEventListener('load', ()=>{
   if($('gmFetchModels')) $('gmFetchModels').onclick = ()=>fetchModelsFor($('gmApiBase'), $('gmApiKey'), $('gmApiModel'), '选择小游戏模型');
   if($('gmOpenModelPick')) $('gmOpenModelPick').onclick = ()=>fetchModelsFor($('gmApiBase'), $('gmApiKey'), $('gmApiModel'), '选择小游戏模型');
   if($('gmTestConn')) $('gmTestConn').onclick = ()=>testConnFor($('gmApiBase'), $('gmApiKey'), $('gmApiModel'));
+  if($('touchFetchModels')) $('touchFetchModels').onclick = ()=>fetchModelsFor($('touchApiBase'), $('touchApiKey'), $('touchApiModel'), '选择触摸互动模型');
+  if($('touchOpenModelPick')) $('touchOpenModelPick').onclick = ()=>fetchModelsFor($('touchApiBase'), $('touchApiKey'), $('touchApiModel'), '选择触摸互动模型');
+  if($('touchTestConn')) $('touchTestConn').onclick = ()=>testConnFor($('touchApiBase'), $('touchApiKey'), $('touchApiModel'));
 })();
 
 
@@ -1867,14 +1998,15 @@ const INTIMATE_PROMPT_CORE = _T.intimatePromptCore || '';
     d.lastTouchHint = '她刚才凑过来对你「' + KLABEL[kind] + '」（' + KDESC[kind] + '），气氛很暧昧。';
 
     let line = ebTpl(fb.t);
-    if(CFG.base && CFG.key && (CFG.autoApiMode !== 'off' && CFG.autoApiMode !== 'preset')){
+    const tApi = getTouchApi();
+    if(tApi.enabled && (CFG.autoApiMode !== 'off' && CFG.autoApiMode !== 'preset')){
       showTouchBubble('嘴唇 · ' + KLABEL[kind], '……', kind==='deep' || kind==='tease');
       try{
         const msgs = buildMessages();
         msgs.push({ role:'user', content:'（系统隐形触碰：她刚刚凑过来对你「'+KLABEL[kind]+'」（'+KDESC[kind]+'）。请直接给出符合人设的实时反应，1~2句，撩人自然，不要加多余标签。）' });
-        const res = await fetch(ebApiEndpoint(CFG.base), {
-          method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+CFG.key},
-          body: JSON.stringify({ model:CFG.model, temperature:+CFG.temp||0.88, max_tokens:ebMaxTok(300), messages:msgs })
+        const res = await fetch(tApi.base, {
+          method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+tApi.key},
+          body: JSON.stringify({ model:tApi.model, temperature:+CFG.temp||0.88, max_tokens:ebMaxTok(300), messages:msgs })
         });
         const out = (await res.json())?.choices?.[0]?.message?.content;
         if(out){ const p = parse(out); if(p.text) line = p.text; if(p.emo){ d.lastEmo = p.emo; showFig(p.emo, false); } }
@@ -1921,14 +2053,15 @@ const INTIMATE_PROMPT_CORE = _T.intimatePromptCore || '';
     d.lastTouchHint = '你正裸着上身，她刚才对你的「' + ZONE_LABEL[zone] + '」做了「' + actLbl + '」，气氛非常暧昧发烫。';
 
     let line = ebTpl(fb.t);
-    if(CFG.base && CFG.key && (CFG.autoApiMode !== 'off' && CFG.autoApiMode !== 'preset')){
+    const tApi = getTouchApi();
+    if(tApi.enabled && (CFG.autoApiMode !== 'off' && CFG.autoApiMode !== 'preset')){
       showTouchBubble(ZONE_LABEL[zone] + ' · ' + actLbl, '……', isIntense);
       try{
         const msgs = buildMessages();
         msgs.push({ role:'user', content:'（系统隐形触碰：你正裸着上身，她刚刚对你的「'+ZONE_LABEL[zone]+'」做了「'+actLbl+'」。请直接给出符合 Load 人设、色气撩人的实时反应，1~2句即可，不要加多余标签。）' });
-        const res = await fetch(ebApiEndpoint(CFG.base), {
-          method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+CFG.key},
-          body: JSON.stringify({ model:CFG.model, temperature:+CFG.temp||0.9, max_tokens:ebMaxTok(320), messages:msgs })
+        const res = await fetch(tApi.base, {
+          method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+tApi.key},
+          body: JSON.stringify({ model:tApi.model, temperature:+CFG.temp||0.9, max_tokens:ebMaxTok(320), messages:msgs })
         });
         const out = (await res.json())?.choices?.[0]?.message?.content;
         if(out){ const p = parse(out); if(p.text) line = p.text; if(p.emo){ d.lastEmo = p.emo; showFig(p.emo, false); } }
@@ -1978,14 +2111,15 @@ const INTIMATE_PROMPT_CORE = _T.intimatePromptCore || '';
     d.lastTouchHint = '她刚才凑近你的颈侧，对你的喉结「' + NLABEL[kind] + '」，气氛非常暧昧发烫。';
 
     let line = ebTpl(fb.t);
-    if(CFG.base && CFG.key && (CFG.autoApiMode !== 'off' && CFG.autoApiMode !== 'preset')){
+    const tApi = getTouchApi();
+    if(tApi.enabled && (CFG.autoApiMode !== 'off' && CFG.autoApiMode !== 'preset')){
       showTouchBubble('喉结 · ' + NLABEL[kind], '……', isIntense);
       try{
         const msgs = buildMessages();
         msgs.push({ role:'user', content:'（系统隐形触碰：她刚刚凑近你的颈侧，对你的喉结「'+NLABEL[kind]+'」。请直接给出符合人设、更色气撩人的实时反应，1~2句即可，不要加多余标签。）' });
-        const res = await fetch(ebApiEndpoint(CFG.base), {
-          method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+CFG.key},
-          body: JSON.stringify({ model:CFG.model, temperature:+CFG.temp||0.9, max_tokens:ebMaxTok(320), messages:msgs })
+        const res = await fetch(tApi.base, {
+          method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+tApi.key},
+          body: JSON.stringify({ model:tApi.model, temperature:+CFG.temp||0.9, max_tokens:ebMaxTok(320), messages:msgs })
         });
         const out = (await res.json())?.choices?.[0]?.message?.content;
         if(out){ const p = parse(out); if(p.text) line = p.text; if(p.emo){ d.lastEmo = p.emo; showFig(p.emo, false); } }
@@ -2253,14 +2387,15 @@ const INTIMATE_PROMPT_CORE = _T.intimatePromptCore || '';
     }
 
     let line = fb.t;
-    if(CFG.base && CFG.key && (CFG.autoApiMode !== 'off' && CFG.autoApiMode !== 'preset')){
+    const tApi = getTouchApi();
+    if(tApi.enabled && (CFG.autoApiMode !== 'off' && CFG.autoApiMode !== 'preset')){
       showTouchBubble(ZONE_LABEL[zone] + (isBurst ? ' · 连触升温' : ''), '……', isBurst);
       try{
         const msgs = buildMessages();
-        msgs.push({ role:'user', content: isBurst ? ('（系统隐形触碰：她在3秒内连续摸了你3次「'+ZONE_LABEL[zone]+'」！请给出比单次触碰更色气、更直白、反撩/A上去的实时反应，1~2句即可，不要加多余标签。）') : ('（系统隐形触碰：她刚刚轻轻碰了你的「'+ZONE_LABEL[zone]+'」。请给出符合人设的简短实时反应，1~2句即可，不要加多余标签。）') });
-        const res = await fetch(ebApiEndpoint(CFG.base), {
-          method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+CFG.key},
-          body: JSON.stringify({ model:CFG.model, temperature:+CFG.temp||0.9, max_tokens:ebMaxTok(320), messages:msgs })
+        msgs.push({ role:'user', content: isBurst ? ('（系统隐形触碰：她在3秒内连续摸了你3次「'+ZONE_LABEL[zone]+'」！请给出比单次触碰更色气、更直白、反撩/A上去的实时反应，1~2句即可，不要加多余标签。）') : ('（系统隐形触碰：她刚刚轻轻碰了你的「'+ZONE_LABEL[zone]+'」。请直接给出符合人设的简短实时反应，1~2句即可，不要加多余标签。）') });
+        const res = await fetch(tApi.base, {
+          method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+tApi.key},
+          body: JSON.stringify({ model:tApi.model, temperature:+CFG.temp||0.9, max_tokens:ebMaxTok(320), messages:msgs })
         });
         const out = (await res.json())?.choices?.[0]?.message?.content;
         if(out){ const p = parse(out); if(p.text) line = p.text; if(p.emo){ d.lastEmo = p.emo; showFig(p.emo, false); } }
@@ -2278,7 +2413,7 @@ const INTIMATE_PROMPT_CORE = _T.intimatePromptCore || '';
   let _ptStart = null;
   document.addEventListener('pointerdown', e=>{ _ptStart = { x:e.clientX, y:e.clientY }; }, { passive:true });
   document.addEventListener('click', e=>{
-    if(!fig || window.grpOn || window.duoOn || typing || document.body.classList.contains('soloHome')) return;
+    if(!fig || window.grpOn || window.duoOn || typing || vnWaitClick || document.body.classList.contains('soloHome')) return;
     if(typeof breakOn === 'function' && breakOn()) return;
     if(window.propOn) return;
     if(!e.target.closest('#stage, #boxwrap')) return;

@@ -295,6 +295,23 @@ window.__EB_VER = Date.now();
         </div>
       </div>
     </details>
+    <details class="favDetails" id="touchApiDetails">
+      <summary>触摸互动独立 API（选填 · 默认跟随主 API）</summary>
+      <p class="gsTip" style="margin:6px 0 8px;font-size:11px;line-height:1.5">负责：立绘触摸（摸头/耳朵/嘴唇/喉结/裸上身等）实时反应；选「仅走预设」则 100% 秒出本地文案不耗额度。</p>
+      <div class="segBtns" id="touchApiModeSeg" style="margin:8px 0">
+        <button type="button" class="segBtn on" data-tm="follow">跟随主 API</button>
+        <button type="button" class="segBtn" data-tm="custom">独立 API</button>
+        <button type="button" class="segBtn" data-tm="off">仅走预设</button>
+      </div>
+      <div id="touchApiCustomBox" style="display:none">
+        <div class="fld" style="margin-bottom:8px;padding-bottom:6px"><label>触摸 Base URL</label><input id="touchApiBase" placeholder="https://便宜快速中转站/v1"></div>
+        <div class="fld" style="margin-bottom:8px;padding-bottom:6px"><label>触摸 API Key</label><input id="touchApiKey" placeholder="填入 Key"></div>
+        <div class="fld" style="margin-bottom:4px;padding-bottom:0;border:none"><label>触摸模型</label>
+          <div class="mdlRow"><input id="touchApiModel" placeholder="点右侧选模型或先拉取"><button type="button" class="mdlPickBtn" id="touchOpenModelPick">选模型 ▾</button></div>
+          <div class="apiActRow"><button type="button" id="touchFetchModels">↻ 拉取模型</button><button type="button" id="touchTestConn">✦ 测试连接</button></div>
+        </div>
+      </div>
+    </details>
     <div class="fld"><label>上下文条数</label><input id="sHistN" type="number" min="6" max="200" step="2" placeholder="20"></div>
     <div class="fld"><label>最大回复 Token（思考模型建议 4096~8192，防 MAX_TOKENS）</label><input id="sMaxTok" type="number" min="256" max="32768" step="256" placeholder="4096"></div>
     <div class="safeRow">
