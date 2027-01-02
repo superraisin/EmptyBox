@@ -478,7 +478,7 @@ function ensureActBar(){
   if(!el && $('box') && $('name')){
     el = document.createElement('div');
     el.id = 'actBar';
-    $('box').insertBefore(el, $('name'));
+    $('name').insertAdjacentElement('afterend', el);
   }
   return el;
 }
