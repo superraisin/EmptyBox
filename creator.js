@@ -274,7 +274,7 @@
         position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);transform:translateX(-50%);
         z-index:85;display:none;align-items:center;gap:6px;height:30px;padding:0 11px;border-radius:999px;
         background:var(--g-bg);border:none;color:var(--txt-accent);
-        box-shadow:inset 0 1px 0 rgba(255,255,255,.22), inset 0 -1px 0 rgba(255,255,255,.14), 0 6px 20px rgba(0,0,0,.30);
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.13), inset 0 -1px 0 rgba(255,255,255,.07), 0 6px 16px rgba(0,0,0,.16);
         backdrop-filter:blur(20px) saturate(135%);-webkit-backdrop-filter:blur(20px) saturate(135%);
         font-size:11px;font-family:ui-monospace,"SF Mono",monospace;letter-spacing:.08em;cursor:pointer;
       }
@@ -321,7 +321,7 @@
         min-width:190px;max-width:252px;padding:10px 12px 9px;border-radius:16px;
         background:var(--g-card);border:none;color:#f5f2fc;
         backdrop-filter:blur(22px) saturate(140%);-webkit-backdrop-filter:blur(22px) saturate(140%);
-        box-shadow:inset 0 1px 0 rgba(255,255,255,.22), inset 0 -1px 0 rgba(255,255,255,.14), 0 12px 30px rgba(0,0,0,.44);font-size:12px;line-height:1.58;
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.13), inset 0 -1px 0 rgba(255,255,255,.07), 0 12px 26px rgba(0,0,0,.26);font-size:12px;line-height:1.58;
         opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s ease, transform .22s ease;
       }
       #ebPetBub.on{opacity:1;visibility:visible;pointer-events:auto;transform:translateX(-50%) translateY(0)}
@@ -350,12 +350,12 @@
         width:28px;height:28px;padding:0;border:none;border-radius:10px;
         display:grid;place-items:center;cursor:pointer;
         color:var(--pet-acc, #ab8de6);
-        background:linear-gradient(145deg, rgba(255,255,255,.20), rgba(255,255,255,.06));
+        background:linear-gradient(145deg, rgba(255,255,255,.14), rgba(255,255,255,.04));
         backdrop-filter:blur(14px) saturate(160%);-webkit-backdrop-filter:blur(14px) saturate(160%);
         box-shadow:
-          inset 0 1px 0 rgba(255,255,255,.22),
-          inset 0 -1px 0 rgba(255,255,255,.14),
-          0 4px 12px rgba(0,0,0,.26);
+          inset 0 1px 0 rgba(255,255,255,.13),
+          inset 0 -1px 0 rgba(255,255,255,.07),
+          0 4px 10px rgba(0,0,0,.14);
         transition:transform .15s ease, opacity .18s ease, box-shadow .18s ease;
       }
       #ebPetBar button:active{transform:scale(.88)}
